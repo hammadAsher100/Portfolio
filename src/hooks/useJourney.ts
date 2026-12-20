@@ -7,7 +7,7 @@ export function useJourney(animated: boolean) {
     const end = document.querySelector<HTMLElement>('#about')!
     const hero = document.querySelector<HTMLElement>('#hero')!
     const sections = Array.from(document.querySelectorAll('main section'))
-    const reading = document.querySelector<HTMLElement>('.gauge output')
+    const reading = document.querySelector<HTMLOutputElement>('.gauge output')
     let previous = ''
     const measure = () => {
       const y = scrollY,

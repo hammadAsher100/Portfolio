@@ -1,3 +1,4 @@
+import { dissolveMaterial } from '../lib/dissolve'
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 import { AnimationMixer, Group } from 'three'
@@ -75,6 +76,7 @@ export function Avatar({ model }: { model: Model | null }) {
   const body = useRef<Group>(null!)
   useLayoutEffect(() => {
     const root = body.current
+    const update = dissolveMaterial(root, !!model && !model.bones)
     const arms = [root.getObjectByName('arm-1'), root.getObjectByName('arm1')]
     const legs = [root.getObjectByName('leg-1'), root.getObjectByName('leg1')]
     const mixer = model?.bones ? new AnimationMixer(model.scene) : null
@@ -84,6 +86,7 @@ export function Avatar({ model }: { model: Model | null }) {
     const a = fall && mixer?.clipAction(fall).play()
     const b = sink && mixer?.clipAction(sink).play()
     rig.current = (t, d, wet) => {
+      update(t)
       if (mixer) {
         if (a && b && a !== b) {
           a.setEffectiveWeight(1 - wet)

@@ -375,3 +375,7 @@ h1 span:last-child:after {
     margin: 0;
   }
 }
+
+.stage {
+  z-index: 0;
+}
