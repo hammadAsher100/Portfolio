@@ -1,0 +1,141 @@
+import { useFrame } from '@react-three/fiber'
+import { useLayoutEffect, useRef } from 'react'
+import { AnimationMixer, Group } from 'three'
+import { journey, smooth } from '../lib/journey'
+import type { Model } from '../lib/loadAvatar'
+import { motion } from '../config'
+import { avatar } from '../config/avatar'
+
+function Suit() {
+  return (
+    <>
+      <mesh position-y={0.12}>
+        <capsuleGeometry args={[0.26, 0.31, 8, 16]} />
+        <meshStandardMaterial color="#255274" />
+      </mesh>
+      <mesh position={[0, 0.19, -0.23]}>
+        <boxGeometry args={[0.45, 0.58, 0.25]} />
+        <meshStandardMaterial color="#0b263b" />
+      </mesh>
+      <mesh position-y={0.71}>
+        <sphereGeometry args={[0.31, 32, 20]} />
+        <meshStandardMaterial color="#d3ecf8" metalness={0.35} />
+      </mesh>
+      <mesh position={[0, 0.71, 0.112]} scale={[1, 0.78, 0.84]}>
+        <sphereGeometry args={[0.288, 32, 16]} />
+        <meshStandardMaterial color="#001322" roughness={0.15} metalness={0.7} />
+      </mesh>
+      <mesh position={[0, 0.8, 0.33]}>
+        <boxGeometry args={[0.215, 0.02, 0.024]} />
+        <meshBasicMaterial color="#91f6ff" />
+      </mesh>
+      <mesh position={[0, 0.19, 0.26]}>
+        <boxGeometry args={[0.22, 0.12, 0.05]} />
+        <meshStandardMaterial color="#a1d4e9" />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <group key={side}>
+          <mesh position={[side * 0.298, 0.71, 0]}>
+            <sphereGeometry args={[0.073]} />
+            <meshStandardMaterial color="#228aa7" />
+          </mesh>
+          {[true, false].map((arm) => (
+            <group
+              key={String(arm)}
+              name={(arm ? 'arm' : 'leg') + side}
+              position={[side * (arm ? 0.297 : 0.143), arm ? 0.32 : -0.16, 0]}
+            >
+              <mesh position-y={-0.16}>
+                <capsuleGeometry args={[arm ? 0.105 : 0.125, 0.23]} />
+                <meshStandardMaterial color="#aacbdc" />
+              </mesh>
+              <group position-y={-0.36} rotation-x={arm ? -0.65 : 0.58}>
+                <mesh position-y={-0.14}>
+                  <capsuleGeometry args={[arm ? 0.09 : 0.11, 0.22]} />
+                  <meshStandardMaterial color="#416782" />
+                </mesh>
+                <mesh position-y={-0.23} rotation-x={Math.PI / 2}>
+                  <torusGeometry args={[arm ? 0.085 : 0.105, 0.018, 6, 16]} />
+                  <meshBasicMaterial color="#55eaff" />
+                </mesh>
+                <mesh position={[0, -0.37, arm ? 0 : 0.05]} scale={[1, 1, arm ? 1 : 1.6]}>
+                  <sphereGeometry args={[arm ? 0.087 : 0.118]} />
+                  <meshStandardMaterial color="#0b2336" />
+                </mesh>
+              </group>
+            </group>
+          ))}
+        </group>
+      ))}
+    </>
+  )
+}
+
+export function Avatar({ model }: { model: Model | null }) {
+  const body = useRef<Group>(null!)
+  useLayoutEffect(() => {
+    const root = body.current
+    const arms = [root.getObjectByName('arm-1'), root.getObjectByName('arm1')]
+    const legs = [root.getObjectByName('leg-1'), root.getObjectByName('leg1')]
+    const mixer = model?.bones ? new AnimationMixer(model.scene) : null
+    const clips = model?.animations
+    const fall = clips?.find((c) => c.name === avatar.animations.fall) ?? clips?.[0]
+    const sink = clips?.find((c) => c.name === avatar.animations.sink) ?? clips?.[1] ?? fall
+    const a = fall && mixer?.clipAction(fall).play()
+    const b = sink && mixer?.clipAction(sink).play()
+    rig.current = (t, d, wet) => {
+      if (mixer) {
+        if (a && b && a !== b) {
+          a.setEffectiveWeight(1 - wet)
+          b.setEffectiveWeight(wet)
+        }
+        mixer.update(d)
+      } else if (!model) {
+        for (let i = 0; i < 2; i++) {
+          const arm = arms[i]!,
+            leg = legs[i]!,
+            sign = i * 2 - 1
+          arm.rotation.z = sign * (2.27 - wet * 0.82 + 0.57 * Math.sin(t * 2.45 + sign))
+          arm.rotation.x = 0.43 * Math.cos(t * 2.1 + sign)
+          leg.rotation.x = -0.36 + 0.52 * Math.sin(t * 2.4 + sign)
+          leg.rotation.z = sign * (0.26 + 0.16 * Math.cos(t * 1.7))
+        }
+      }
+    }
+    return () => {
+      mixer?.stopAllAction()
+      if (mixer && model) mixer.uncacheRoot(model.scene)
+    }
+  }, [model])
+  const rig = useRef<(t: number, d: number, wet: number) => void>(() => {})
+  useFrame(({ clock, camera, size }, delta) => {
+    const { fall, depth } = journey
+    const object = body.current
+    const t = clock.elapsedTime
+    const dive = smooth(fall / motion.impact)
+    const wet = smooth((fall - motion.impact) / (1 - motion.impact))
+    const shake = Math.max(0, 1 - Math.abs(fall - 0.793) * 23)
+    camera.position.set(
+      shake * Math.sin(fall * 368) * 0.06,
+      -dive * 3 - depth * 13 + shake * 0.042 * Math.sin(fall * 267),
+      6,
+    )
+    object.visible = fall > 0.01 && depth < 1
+    if (!object.visible) return
+    const aspect = size.width / size.height
+    const offset = smooth((aspect - 0.7) / 0.6)
+    object.position.set(
+      0.21 * 4.85 * aspect * offset * smooth(depth / 0.12) + Math.sin(t * 0.65) * wet * 0.13,
+      camera.position.y + 3.8 - dive * 4.64 + wet * (1.22 - depth * 0.95 + Math.sin(t * 1.4) * 0.09),
+      0,
+    )
+    object.scale.setScalar((0.55 + 0.49 * wet) * (0.78 + 0.22 * offset))
+    object.rotation.set(
+      -0.21 + wet * 0.46,
+      -1.4 + dive * 2.13 + depth * 4.45 + wet * 0.3 * Math.sin(t * 0.61),
+      0.25 - dive * 0.56 + wet * (0.76 + 0.27 * Math.cos(t * 0.72)),
+    )
+    rig.current(t, delta, wet)
+  })
+  return <group ref={body}>{model ? <primitive object={model.scene} /> : <Suit />}</group>
+}
