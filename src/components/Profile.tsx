@@ -1,3 +1,4 @@
+import { useReading } from '../hooks/useReading'
 import { profile as p } from '../data/profile'
 import { Heading } from './Chapters'
 import { Arrow } from './Opening'
@@ -137,30 +138,80 @@ export function Education() {
     </section>
   )
 }
+function Constellation({ current }: { current: string }) {
+  const active = Math.max(
+    0,
+    p.skills.findIndex((_, i) => current === 'skill-' + i),
+  )
+  return (
+    <div className="constellation" role="navigation" aria-label="Explore skills">
+      <div className="star-map">
+        <div className="crystal" aria-hidden="true">
+          {Array.from({ length: 8 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                transform: 'rotateY(' + 90 * (i % 4) + 'deg) rotateX(' + (i < 4 ? 30 : 150) + 'deg)',
+              }}
+            />
+          ))}
+        </div>
+        {p.skills.map(({ title }, i) => {
+          const angle = (2 * Math.PI * i) / p.skills.length - Math.PI / 2
+          return (
+            <a
+              key={title}
+              href={'#skill-' + i}
+              title={title}
+              aria-label={'Jump to ' + title}
+              aria-current={active === i ? 'location' : undefined}
+              className="mono"
+              style={{ left: 50 + Math.cos(angle) * 50 + '%', top: 50 + Math.sin(angle) * 50 + '%' }}
+            >
+              {String(i + 1).padStart(2, '0')}
+            </a>
+          )
+        })}
+      </div>
+      <span className="mono" aria-hidden="true">
+        {p.skills[active].title}
+      </span>
+    </div>
+  )
+}
 export function Skills() {
+  const current = useReading('.skill-group')
   return (
     <>
       <section id="skills" className="chapter">
         <Heading id="skills" />
-        {p.skills.map((group) => (
-          <article className="skill-group" key={group.title}>
-            <h3>{group.title}</h3>
-            {group.levels.length ? (
-              <div className="levels">
-                {group.items.map((name, i) => (
-                  <div key={name}>
-                    {name} <span>{group.levels[i]}</span>
-                    <div className="level">
-                      <i style={{ width: group.levels[i] }} />
-                    </div>
+        <div className="atlas">
+          <Constellation current={current} />
+          <div>
+            {p.skills.map((group, i) => (
+              <article className="skill-group" id={'skill-' + i} tabIndex={-1} key={group.title}>
+                <span className="mono" aria-hidden="true">
+                  / {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3>{group.title}</h3>
+                {group.levels.length ? (
+                  <div className="levels">
+                    {group.items.map((name, i) => (
+                      <div key={name}>
+                        {name} <span>{group.levels[i]}</span>
+                        <div className="level">
+                          <i style={{ width: group.levels[i] }} />
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            ) : (
-              <Tags items={group.items} />
-            )}
-          </article>
-        ))}
+                ) : (
+                  <Tags items={group.items} />
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
       </section>
       <section id="tech-stack" className="chapter">
         <Heading id="tech-stack" />

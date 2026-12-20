@@ -520,3 +520,146 @@ footer:before {
     margin: 0;
   }
 }
+
+.atlas {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  gap: 9vw;
+}
+.constellation {
+  align-self: start;
+  position: sticky;
+  top: 22vh;
+  display: grid;
+  place-items: center;
+  gap: 52px;
+  padding: 42px 0;
+  perspective: 900px;
+}
+.constellation > span {
+  color: var(--accent);
+  text-align: center;
+}
+.star-map {
+  width: min(28vw, 45vh, 470px);
+  aspect-ratio: 1;
+  position: relative;
+  border: 1px solid #90d6ff66;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#65d5ff33, transparent 70%);
+  transform-style: preserve-3d;
+}
+.star-map:before,
+.star-map:after {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border: 1px dashed #8bc8e152;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.star-map:after {
+  inset: 28% -15%;
+  border-style: solid;
+  rotate: -34deg;
+}
+.star-map a {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #031223;
+  border: 1px solid #96c2de8a;
+  transition:
+    scale 0.4s var(--ease),
+    background 0.4s;
+}
+.star-map a:hover,
+.star-map a[aria-current],
+.star-map a:focus-visible {
+  scale: 1.13;
+  background: var(--accent);
+  color: #001320;
+  box-shadow: 0 0 24px #62e9ff5e;
+}
+.crystal {
+  position: absolute;
+  width: 27%;
+  height: 54%;
+  transform-style: preserve-3d;
+  transform: rotateZ(15deg) rotateY(25deg);
+}
+.crystal i {
+  position: absolute;
+  inset: 0 0 50%;
+  transform-origin: 50% 100%;
+  translate: 0 0 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(118deg, #efffff 20%, #80e9ff96 50%, #056098a3 76%, #d5ffff);
+}
+.crystal i:nth-child(2n) {
+  background: linear-gradient(63deg, #3184bd80, #90edffcc, #2aa1b853);
+}
+.crystal i:nth-child(n + 5) {
+  filter: brightness(0.66);
+}
+@keyframes turn-gem {
+  from {
+    transform: rotateZ(12deg) rotateX(-12deg) rotateY(0);
+  }
+  to {
+    transform: rotateZ(12deg) rotateX(-12deg) rotateY(360deg);
+  }
+}
+.cinematic .crystal {
+  animation: turn-gem 22s linear infinite;
+}
+.constellation:hover .crystal {
+  animation-play-state: paused;
+}
+.atlas .skill-group {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 9vh;
+  gap: 26px;
+  scroll-margin-top: 8vh;
+}
+.atlas .skill-group > .mono {
+  color: var(--accent);
+}
+.atlas .skill-group h3 {
+  font-size: clamp(30px, 4vw, 65px);
+  line-height: 1;
+}
+.atlas .levels {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 900px), (max-height: 500px) {
+  .atlas {
+    display: block;
+  }
+  .constellation {
+    position: relative;
+    top: 0;
+    margin-bottom: 36px;
+  }
+  .star-map {
+    width: min(62vw, 330px);
+  }
+  .atlas .skill-group {
+    padding-block: 38px;
+  }
+}
+@media print {
+  .constellation,
+  .work-index {
+    display: none;
+  }
+  .atlas {
+    display: block;
+  }
+}
