@@ -245,8 +245,8 @@ body:has(dialog[open]) {
 }
 h1 {
   font-weight: 700;
-  font-size: min(9.15vw, 16vh);
-  letter-spacing: -0.079em;
+  font-size: min(8.65vw, 15vh);
+  letter-spacing: -0.055em;
   line-height: 0.87;
   text-transform: uppercase;
   margin-left: -0.054em;

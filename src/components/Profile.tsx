@@ -1,0 +1,187 @@
+import { profile as p } from '../data/profile'
+import { Heading } from './Chapters'
+import { Arrow } from './Opening'
+
+export function Tags({ items }: { items: readonly string[] }) {
+  return (
+    <div className="tags">
+      {items.map((item) => (
+        <span key={item}>{item}</span>
+      ))}
+    </div>
+  )
+}
+function Socials({ footer = false }) {
+  return (
+    <div className="row social">
+      {(footer ? p.footer.social : p.hero.social).map((link) => (
+        <a key={link.href} href={link.href} target="_blank" rel="noreferrer" aria-label={link.aria}>
+          {link.title || link.aria}
+          <Arrow />
+        </a>
+      ))}
+    </div>
+  )
+}
+export function Profile() {
+  const { hero: h, about: a } = p
+  return (
+    <section className="chapter" id="about">
+      <Heading id="about" />
+      <div className="split biography">
+        <div>
+          <img className="portrait" loading="lazy" {...h.portrait} />
+          <Socials />
+        </div>
+        <div>
+          <span className="mono tag">{h.greeting}</span>
+          <h3>{h.student}</h3>
+          <p>{h.intro}</p>
+          <div className="row">
+            {h.actions.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="action"
+                download={link.href === p.resume.href}
+              >
+                {link.label}
+                <Arrow />
+              </a>
+            ))}
+            <button
+              className="action"
+              onClick={() => window.open(p.resume.href, '_blank', 'noopener,noreferrer')}
+            >
+              {h.print}
+              <Arrow />
+            </button>
+          </div>
+          <Tags items={h.proof} />
+          <Tags items={h.roles} />
+          <details>
+            <summary>{h.file}</summary>
+            <Tags items={h.snippets} />
+            <pre>{h.code}</pre>
+          </details>
+        </div>
+      </div>
+      <div className="profile-notes split">
+        <div>
+          <img loading="lazy" className="headshot" {...a.photo} />
+          {a.bio.map((b) => (
+            <p key={b}>{b}</p>
+          ))}
+          <Tags items={a.stats} />
+          <dl>
+            {a.info.map(([key, value]) => (
+              <div key={key}>
+                <dt>{key}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h4>{a.learning}</h4>
+          <Tags items={a.tags} />
+          <h4>{a.beyond}</h4>
+          <ul>
+            {a.facts.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}
+export function Education() {
+  return (
+    <section className="chapter" id="education">
+      <Heading id="education" />
+      <div className="timeline">
+        {p.education.map((entry) => (
+          <article key={entry.name}>
+            <span className="mono">
+              {entry.date} / {entry.badge}
+            </span>
+            <h3>{entry.name}</h3>
+            <h4>{entry.degree}</h4>
+            {entry.percent && (
+              <>
+                <p>{entry.gpa.join(' · ')}</p>
+                <div className="level">
+                  <i style={{ width: entry.percent + '%' }} />
+                </div>
+                <p>{entry.courses.join(' ')}</p>
+              </>
+            )}
+            <Tags items={entry.tags} />
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+export function Skills() {
+  return (
+    <>
+      <section id="skills" className="chapter">
+        <Heading id="skills" />
+        {p.skills.map((group) => (
+          <article className="skill-group" key={group.title}>
+            <h4>{group.title}</h4>
+            {group.levels.length ? (
+              <div className="levels">
+                {group.items.map((name, i) => (
+                  <div key={name}>
+                    {name} <span>{group.levels[i]}</span>
+                    <div className="level">
+                      <i style={{ width: group.levels[i] }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Tags items={group.items} />
+            )}
+          </article>
+        ))}
+      </section>
+      <section id="tech-stack" className="chapter">
+        <Heading id="tech-stack" />
+        <div className="ticker">
+          <div>
+            {p.stack.map((name, i) => (
+              <span key={i} aria-hidden={i >= p.stack.length / 2}>
+                {name}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+export function Footer() {
+  const now = new Date()
+  const [by, stats, study, copyright] = p.footer.lines
+  return (
+    <footer>
+      <div className="row">
+        <a href="#hero" aria-label="Back to top of page">
+          {p.footer.logo} ↑
+        </a>
+        <Socials footer />
+      </div>
+      <p>{by}</p>
+      <p>{stats}</p>
+      <p>{study}</p>
+      <p>
+        {copyright.replace('©', '© ' + now.getFullYear())}{' '}
+        {now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+      </p>
+    </footer>
+  )
+}

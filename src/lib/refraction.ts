@@ -1,0 +1,77 @@
+import {
+  Mesh,
+  PlaneGeometry,
+  Scene,
+  Camera,
+  ShaderMaterial,
+  Texture,
+  WebGLRenderer,
+  Vector2,
+  SRGBColorSpace,
+} from 'three'
+import vertexShader from '../shaders/fullscreen.glsl?raw'
+import fragmentShader from '../shaders/refraction.glsl?raw'
+
+// One reusable hover surface keeps the gallery independent of the number of records.
+export function refraction() {
+  const renderer = new WebGLRenderer({ alpha: true })
+  const canvas = renderer.domElement
+  const scene = new Scene(),
+    camera = new Camera()
+  const texture = new Texture()
+  texture.colorSpace = SRGBColorSpace
+  const uniforms = { photo: { value: texture }, pointer: { value: new Vector2() }, time: { value: 0 } }
+  const panel = new Mesh(
+    new PlaneGeometry(),
+    new ShaderMaterial({ uniforms, vertexShader, fragmentShader }),
+  )
+  panel.frustumCulled = false
+  scene.add(panel)
+  let frame = 0
+  const render = (time: number) => {
+    uniforms.time.value = time * 0.001
+    renderer.render(scene, camera)
+    frame = requestAnimationFrame(render)
+  }
+  function leave() {
+    cancelAnimationFrame(frame)
+    canvas.remove()
+  }
+  function move(e: PointerEvent) {
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    uniforms.pointer.value.set(
+      (e.clientX - rect.left) / rect.width,
+      1 - (e.clientY - rect.top) / rect.height,
+    )
+  }
+  function enter(e: PointerEvent) {
+    const el = e.currentTarget as HTMLElement
+    const image = el.querySelector('img')!
+    if (!image.naturalWidth || e.pointerType !== 'mouse') return
+    leave()
+    texture.image = image
+    texture.needsUpdate = true
+    renderer.setSize(image.clientWidth, image.clientHeight, false)
+    el.append(canvas)
+    move(e)
+    render(performance.now())
+  }
+  const elements = document.querySelectorAll<HTMLElement>('.preview')
+  elements.forEach((el) => {
+    el.addEventListener('pointerenter', enter)
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerleave', leave)
+  })
+  return () => {
+    elements.forEach((el) => {
+      el.removeEventListener('pointerenter', enter)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerleave', leave)
+    })
+    leave()
+    panel.geometry.dispose()
+    panel.material.dispose()
+    texture.dispose()
+    renderer.dispose()
+  }
+}

@@ -1,3 +1,7 @@
+import { Gallery } from './components/Gallery'
+import { Certificates } from './components/Certificates'
+import { Profile, Education, Skills, Footer } from './components/Profile'
+import { Contact } from './components/Contact'
 import { Cinema } from './components/Cinema'
 import { Descent } from './components/Chapters'
 import './descent.css'
@@ -16,9 +20,17 @@ function App() {
       <main id="main-content">
         <Opening />
         <Descent />
-        <section id="about" />
+        <Profile />
+        <Gallery />
+        <Education />
+        <Certificates />
+        <Skills />
+        <Contact />
       </main>
+      <Footer />
     </>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)
+
+import './sections.css'

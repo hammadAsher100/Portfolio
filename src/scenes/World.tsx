@@ -9,6 +9,7 @@ import {
   SRGBColorSpace,
   TextureLoader,
   type Texture,
+  type ShaderMaterial,
 } from 'three'
 import skySrc from '../ocean.webp'
 import { assets, motion } from '../config'
@@ -49,8 +50,11 @@ function Environment({ sky, quality, ready }: { sky: Texture; quality: number; r
     }),
     [sky],
   )
+  const sea = useRef<ShaderMaterial>(null!),
+    particles = useRef<ShaderMaterial>(null!)
   const first = useRef(true)
   useFrame(({ clock, size }) => {
+    sea.current.uniforms = particles.current.uniforms = uniforms
     uniforms.time.value = clock.elapsedTime
     uniforms.aspect.value = size.width / size.height
     uniforms.fall.value = journey.fall
@@ -68,17 +72,18 @@ function Environment({ sky, quality, ready }: { sky: Texture; quality: number; r
         <planeGeometry />
         <shaderMaterial
           depthWrite={false}
-          uniforms={uniforms}
+
+          ref={sea}
           vertexShader={fullscreen}
           fragmentShader={ocean}
         />
       </mesh>
       <mesh geometry={spray} renderOrder={10} frustumCulled={false}>
         <shaderMaterial
-          uniforms={uniforms}
           transparent
           depthWrite={false}
           depthTest={false}
+          ref={particles}
           vertexShader={sprayVertex}
           fragmentShader={sprayFragment}
         />

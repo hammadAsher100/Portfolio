@@ -13,8 +13,8 @@ float noise(vec2 p){
 float ring(float d,float radius,float w){return 1.-smoothstep(0.,w,abs(d-radius));}
 vec3 surface(vec2 p,float hit){
  float portrait=1.-smoothstep(.72,1.25,aspect);
- float scale=mix(1.,.84,portrait);
- vec2 uv=(p-vec2(.5,1.))/scale+vec2(.5,1.);
+ float scale=mix(1.,.61,portrait);
+ vec2 uv=(p-vec2(.5,1.-portrait*.045))/scale+vec2(.5,1.);
  float anchor=mix(.5,.72,portrait);
  uv.x=(uv.x-anchor)*min(aspect*.5,1.)+anchor;
  uv.y=(uv.y-.5)*min(2./aspect,1.)+.5;
@@ -24,7 +24,7 @@ vec3 surface(vec2 p,float hit){
  uv.x-=sign(p.x-.5)*drop*.08*smoothstep(.24,.39,uv.y)*(1.-smoothstep(.39,.56,uv.y));
  uv.y+=sea*.002*sin(uv.x*91.+time+sin(uv.y*311.+time));
  vec3 col=texture2D(sky,clamp(uv,.001,.999)).rgb;
- col*=smoothstep(-.03,.08,uv.y);
+ col*=smoothstep(.0,.09,uv.y);
  vec2 diff=(p-vec2(.5,.205))*vec2(aspect,3.5);
  float d=length(diff);
  float t=max(0.,hit);
@@ -66,3 +66,4 @@ void main(){
  gl_FragColor=vec4(color,1.);
  #include <colorspace_fragment>
 }
+
