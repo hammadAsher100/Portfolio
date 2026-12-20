@@ -1,9 +1,15 @@
+import { Impact } from './Impact'
+import canyonSrc from '../canyon.webp'
+import reefSrc from '../reef.webp'
+import { follow, phase } from '../lib/entry'
 import { EffectComposer, Bloom } from '@react-three/postprocessing'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { PerformanceMonitor } from '@react-three/drei'
+import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
+import { PerformanceMonitor, useFBO } from '@react-three/drei'
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import {
   DefaultLoadingManager as manager,
+  Scene,
+  UnsignedByteType,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   PlaneGeometry,
@@ -24,20 +30,31 @@ import sprayVertex from '../shaders/spray.vert.glsl?raw'
 import sprayFragment from '../shaders/spray.frag.glsl?raw'
 
 type Props = { ready: () => void; fail: () => void }
-type Resources = { sky: Texture; model: Model | null }
+type Resources = { sky: Texture; canyon: Texture; reef: Texture; model: Model | null }
 
 function createSpray() {
   const mesh = new InstancedBufferGeometry()
   const plane = new PlaneGeometry()
   mesh.index = plane.index
   mesh.attributes = plane.attributes
-  const seeds = new Float32Array(2200 * 3)
-  for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random()
+  let seed = 9449
+  const seeds = new Float32Array(6800 * 3)
+  for (let i = 0; i < seeds.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    seeds[i] = seed / 4294967296
+  }
   mesh.setAttribute('seed', new InstancedBufferAttribute(seeds, 3))
   return mesh
 }
 
-function Environment({ sky, quality, ready }: { sky: Texture; quality: number; ready: () => void }) {
+function Environment({
+  sky,
+  canyon,
+  reef,
+  diver,
+  quality,
+  ready,
+}: Omit<Resources, 'model'> & { diver: Texture; quality: number; ready: () => void }) {
   const spray = useMemo(createSpray, [])
   const uniforms = useMemo(
     () => ({
@@ -48,8 +65,12 @@ function Environment({ sky, quality, ready }: { sky: Texture; quality: number; r
       rise: { value: 0 },
       aspect: { value: 1 },
       sky: { value: sky },
+      canyon: { value: canyon },
+      reef: { value: reef },
+      diver: { value: diver },
+      track: { value: 0 },
     }),
-    [sky],
+    [sky, canyon, reef, diver],
   )
   const sea = useRef<ShaderMaterial>(null!),
     particles = useRef<ShaderMaterial>(null!)
@@ -62,7 +83,10 @@ function Environment({ sky, quality, ready }: { sky: Texture; quality: number; r
     uniforms.fall.value = journey.fall
     uniforms.depth.value = journey.depth
     uniforms.rise.value = journey.rise
-    spray.instanceCount = Math.floor(quality * 2200)
+    uniforms.track.value = follow(phase(journey.fall))
+    spray.instanceCount = Math.floor(
+      quality * (journey.fall >= motion.impact && phase(journey.fall) < 0.68 ? 6800 : 2300),
+    )
     if (first.current) {
       first.current = false
       requestAnimationFrame(ready)
@@ -96,28 +120,50 @@ function Environment({ sky, quality, ready }: { sky: Texture; quality: number; r
 
 function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quality: number }) {
   const gl = useThree((s) => s.gl)
+  const [actors] = useState(() => new Scene())
+  const target = useFBO({ type: UnsignedByteType, samples: quality === 1 ? 2 : 0 })
+  // Render just the body with alpha so reflected and submerged pixels use the exact pose.
+  useFrame(({ gl, camera }) => {
+    if (journey.fall < 0.01 || journey.depth >= 1) return
+    const previous = gl.getRenderTarget(),
+      alpha = gl.getClearAlpha()
+    gl.setRenderTarget(target)
+    gl.setClearAlpha(0)
+    gl.clear()
+    gl.render(actors, camera)
+    gl.setClearAlpha(alpha)
+    gl.setRenderTarget(previous)
+  }, -1)
   const [resources, setResources] = useState<Resources>()
   useEffect(() => {
     let cancelled = false
     let loaded: Resources | undefined
     const release = () => {
       loaded?.sky.dispose()
+      loaded?.canyon.dispose()
+      loaded?.reef.dispose()
       loaded?.model?.dispose()
     }
     gl.domElement.addEventListener('webglcontextlost', fail)
     manager.itemStart('fonts')
     const fonts = document.fonts.ready.finally(() => manager.itemEnd('fonts'))
     const model = assets.model
-      ? loadAvatar(assets.model, gl).catch((error) => {
+      ? loadAvatar(assets.model).catch((error) => {
           console.warn('GLB unavailable, using procedural avatar', error)
           return null
         })
       : null
     const poster = new TextureLoader().loadAsync(skySrc)
-    Promise.all([poster, model, fonts])
-      .then(([sky, model]) => {
-        sky.colorSpace = SRGBColorSpace
-        loaded = { sky, model }
+    Promise.all([
+      poster,
+      model,
+      new TextureLoader().loadAsync(canyonSrc),
+      new TextureLoader().loadAsync(reefSrc),
+      fonts,
+    ])
+      .then(([sky, model, canyon, reef]) => {
+        sky.colorSpace = canyon.colorSpace = reef.colorSpace = SRGBColorSpace
+        loaded = { sky, model, canyon, reef }
         if (cancelled) release()
         else setResources(loaded)
       })
@@ -131,11 +177,24 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
   if (!resources) return null
   return (
     <>
-      <Environment sky={resources.sky} quality={quality} ready={ready} />
-      <hemisphereLight intensity={1.4} color="#a2deff" groundColor="#0f355f" />
-      <directionalLight position={[2, 5, 4]} intensity={2} />
-      <directionalLight position={[0, 3, -2]} color="#76efff" intensity={6} />
-      <Avatar model={resources.model} />
+      <Environment
+        sky={resources.sky}
+        canyon={resources.canyon}
+        reef={resources.reef}
+        diver={target.texture}
+        quality={quality}
+        ready={ready}
+      />
+      <Impact low={quality < 1} />
+      {createPortal(
+        <>
+          <hemisphereLight intensity={1.9} color="#cee7ff" groundColor="#0f355f" />
+          <directionalLight position={[-2, 3, 5]} intensity={2.75} />
+          <directionalLight position={[0, 3, -2]} color="#76efff" intensity={10} />
+          <Avatar model={resources.model} />
+        </>,
+        actors,
+      )}
     </>
   )
 }

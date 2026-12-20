@@ -2,38 +2,58 @@ attribute vec3 seed;
 uniform float time,aspect,fall,depth,rise,impact;
 varying vec2 tex;
 varying float alpha,bubble;
+varying float air;
 void main(){
  tex=uv-.5;
  float hit=(fall-impact)/(1.-impact);
  float t=max(0.,hit);
- float a=seed.x*6.283;
- vec2 c=vec2(seed.x,fract(seed.y+time*.008+fall*.7+depth*2.-rise));
- float size=.0006+seed.z*seed.z*.0026;
- vec2 quad=vec2(size);
- alpha=seed.z*.55;
+ float a=seed.x*6.2831853;
+ float r=fract(seed.y*148.371);
+ float f=fract(seed.z*564.15);
+ float z=fract(seed.x*271.87);
+ alpha=0.;
  bubble=0.;
- if(seed.z<.36){
- c=vec2(.5,.205)+vec2(cos(a)*(.2+seed.y)*t/aspect,(1.2+seed.y*1.85)*t-3.8*t*t+sin(a)*.13*t);
- quad=vec2(.002+seed.z*.01,.006+seed.y*.007);
- alpha=step(0.,hit)*(1.-smoothstep(.38,.85,t));
- }else if(hit<0.){
- quad.y+=smoothstep(.04,.52,fall)*.046;
- alpha*=.45+.4*sin(time+seed.y*62.);
- }else{
- bubble=smoothstep(.05,.72,t);
- float b=fract(seed.y+time*.072+depth*3.);
- float x=.5+.21*smoothstep(0.,.12,depth)*smoothstep(.7,1.3,aspect);
- vec2 plume=vec2(x+(.1+b*.34)*sin(a+time*.5)/aspect,.56+b*.68-depth*.14);
- float burst=1.-smoothstep(.0,.085,depth);
- c=mix(c,mix(plume,vec2(.5,.2)+vec2(cos(a)*.36/aspect,seed.y)*t,burst),step(seed.z,.74)*(1.-smoothstep(.91,1.,depth)));
- if(seed.z>.963){quad*=4.;alpha*=.24;bubble*=.1;}
- quad*=1.+bubble*(1.+4.*pow(seed.x,9.));
- alpha*=.9;
- if(depth>.89 && seed.z>.81 && rise==0.){
- float k=smoothstep(.89,1.,depth);
- c=vec2(x,.39)+vec2(cos(a)*(.24+k*.55)/aspect,sin(a)*.41+k*.86)*seed.y;
- alpha=sin(k*3.14159);quad*=1.35;
+ air=0.;
+ if(seed.z<.67 && hit>=0. && t<.62){
+  float s=t-.118*pow(z,3.);
+  float speed=3.1+seed.y*5.9+1.65*sin(a*9.)+1.05*sin(a*17.);
+  float radius=.12+s*(1.2+3.83*r);
+  float y=s*(speed-18.4*s);
+  vec3 point=vec3(cos(a)*radius,-4.06+y,sin(a)*radius);
+  vec4 eye=viewMatrix*vec4(point,1.);
+  vec2 v=normalize(vec2(cos(a)*(1.2+3.83*r),speed-36.8*s));
+  float size=.006+.021*pow(f,4.)+.009*z;
+  vec2 plane=vec2(v.y,-v.x)*tex.x+v*tex.y*(1.+abs(speed-36.8*s)*.145);
+  eye.xy+=plane*size;
+  alpha=step(0.,s)*smoothstep(-.018,.026,y)*(1.-smoothstep(.31,.52,t))*(.38+.61*r);
+  air=1.;
+  gl_Position=projectionMatrix*eye;
+  return;
  }
+ vec2 c=vec2(seed.x,fract(seed.y+time*.009+fall*.65+depth*2.-rise));
+ float size=.0009+r*r*.0026;
+ vec2 quad=vec2(size);
+ if(hit<0.){
+   float wind=smoothstep(.07,.48,fall);
+   quad.y+=wind*.024*r;
+   alpha=step(.75,seed.z)*(.26+.18*sin(time+seed.y*62.))*(1.-smoothstep(.4,.51,fall));
+ }else{
+   bubble=smoothstep(.26,.56,t);
+   float b=fract(seed.y+time*.086+depth*3.);
+   float x=.5+.21*smoothstep(0.,.12,depth)*smoothstep(.7,1.3,aspect);
+   vec2 plume=vec2(x+(.084+b*.3)*sin(a+time*.52)/aspect,.67+b*.63-depth*.19);
+   float burst=1.-smoothstep(.0,.075,depth);
+   vec2 wake=vec2(.5+cos(a)*(.067+r*.21)*(t+.32)/aspect,.09+seed.y*.89+(t-.53)*.96);
+   c=mix(c,mix(plume,wake,burst),step(seed.z,.83)*(1.-smoothstep(.91,1.,depth)));
+   quad*=1.+bubble*(1.+5.*pow(f,7.));
+   alpha=(.15+.46*r)*bubble*max(burst,step(.68,seed.z));
+   if(seed.z>.966){quad*=4.;alpha*=.27;bubble*=.1;}
+   if(depth>.89 && seed.z>.81 && rise==0.){
+    float k=smoothstep(.89,1.,depth);
+    c=vec2(x,.39)+vec2(cos(a)*(.24+k*.55)/aspect,sin(a)*.41+k*.86)*seed.y;
+    alpha=sin(k*3.14159);quad*=1.35;
+   }
  }
  gl_Position=vec4((c+tex*quad*vec2(1./aspect,1.)-.5)*2.,0.,1.);
 }
+
