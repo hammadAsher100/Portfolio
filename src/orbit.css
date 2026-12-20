@@ -1,0 +1,219 @@
+#hero {
+  overflow: clip;
+}
+.orbit {
+  position: absolute;
+  left: calc(50% + max(20.5vw, 41vh));
+  top: 43%;
+  width: max(37vw, 74vh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.azimuth {
+  position: absolute;
+  inset: 0;
+  transition: rotate 1.1s var(--ease);
+}
+.azimuth:has(:active) {
+  transition-duration: 70ms;
+}
+.trajectory {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: 142%;
+  opacity: 0.76;
+}
+.satellite {
+  position: absolute;
+  top: 67.4%;
+  left: 34%;
+  width: 27%;
+  min-width: 84px;
+  aspect-ratio: 1.5;
+  pointer-events: auto;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(1px 5px 9px #0008);
+  transition: scale 0.6s var(--ease);
+}
+.satellite:is(:hover, :focus-visible) {
+  scale: 1.16;
+}
+.satellite:active {
+  cursor: grabbing;
+}
+.satellite svg {
+  width: 100%;
+  overflow: visible;
+}
+.cinematic .satellite svg {
+  animation: weightless 8s ease-in-out infinite alternate;
+}
+.beacon {
+  filter: drop-shadow(0 0 5px cyan);
+}
+.cinematic .beacon {
+  animation: signal 2.5s ease infinite;
+}
+@keyframes signal {
+  0%,
+  100%,
+  85% {
+    opacity: 1;
+  }
+  50%,
+  92% {
+    opacity: 0.1;
+  }
+}
+@keyframes weightless {
+  from {
+    transform: translateY(-6%) rotate(-7deg);
+  }
+  to {
+    transform: translateY(6%) rotate(6deg);
+  }
+}
+.cinematic h1 span {
+  animation: letter-in 1.05s var(--ease) backwards;
+}
+.cinematic h1 span:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.cinematic h1 span:nth-child(3) {
+  animation-delay: 0.16s;
+}
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(48%);
+    clip-path: inset(0 0 68%);
+  }
+  to {
+    clip-path: inset(-15%);
+  }
+}
+.identity,
+.horizon {
+  position: relative;
+  pointer-events: none;
+}
+.horizon {
+  position: absolute;
+}
+.horizon a,
+.identity > * {
+  pointer-events: auto;
+}
+h1 span {
+  width: fit-content;
+}
+h1 {
+  letter-spacing: -0.058em;
+  line-height: 0.89;
+}
+#hero h1 span:last-child {
+  color: #c4e3f4;
+}
+.menu-panel {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 8vh 9vw;
+  background:
+    linear-gradient(90deg, #020912 15%, #020912cb 48%, #02091233),
+    url('./ocean.webp') center/cover;
+}
+.menu-panel[open] {
+  display: grid;
+  align-content: center;
+  grid-template-columns: 1fr;
+}
+.menu-panel a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: 2vw;
+  font-size: clamp(26px, min(5.5vw, 6.8vh), 110px);
+  line-height: 1.16;
+  transition:
+    padding 0.5s var(--ease),
+    color 0.3s;
+}
+.menu-panel a:is(:hover, :focus) {
+  padding-left: 2vw;
+}
+.menu-panel a small {
+  font:
+    12px Plex,
+    monospace;
+  color: var(--accent);
+  letter-spacing: 0.07em;
+}
+.menu-panel .close {
+  right: 5vw;
+  top: 4vh;
+}
+.menu-panel a:last-child {
+  margin-top: 2rem;
+  font:
+    16px Plex,
+    monospace;
+  letter-spacing: 0;
+}
+.cinematic .menu-panel[open] {
+  animation: open-map 0.6s var(--ease);
+}
+@keyframes open-map {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (max-width: 1000px) and (min-width: 651px) {
+  .orbit {
+    left: 71%;
+    width: min(53vw, 74vh);
+  }
+}
+@media (max-width: 650px) {
+  .orbit {
+    left: 68%;
+    top: 31%;
+    width: min(45svh, 92vw);
+  }
+  .satellite {
+    left: 24%;
+    top: 66%;
+  }
+  .trajectory {
+    width: 146%;
+  }
+  .menu-panel a {
+    font-size: clamp(25px, 8.2vw, 5.8svh);
+    gap: 6vw;
+  }
+}
+@media (max-height: 480px) {
+  .menu-panel[open] {
+    display: block;
+    padding-block: 55px;
+  }
+  .orbit {
+    width: 48vh;
+    left: 72%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .satellite:hover {
+    scale: 1;
+  }
+}

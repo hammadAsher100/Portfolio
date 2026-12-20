@@ -36,3 +36,4 @@ createRoot(document.getElementById('root')!).render(<App />)
 import './sections.css'
 import './polish.css'
 import './idle.css'
+import './orbit.css'
