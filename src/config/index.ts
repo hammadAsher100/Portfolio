@@ -1,7 +1,7 @@
 export const motion = {
   ease: 'cubic-bezier(.22,1,.36,1)',
   wipe: 800,
-  impact: 0.75,
+  impact: 0.51,
   dissolve: 0.89,
   lerp: 0.105,
 }

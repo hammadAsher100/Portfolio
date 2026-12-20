@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { AnimationMixer, Group } from 'three'
 import { journey, smooth } from '../lib/journey'
 import type { Model } from '../lib/loadAvatar'
-import { motion } from '../config'
+import { altitude, phase, approach, follow } from '../lib/entry'
 import { avatar } from '../config/avatar'
 
 function Suit() {
@@ -100,8 +100,8 @@ export function Avatar({ model }: { model: Model | null }) {
             sign = i * 2 - 1
           arm.rotation.z = sign * (2.27 - wet * 0.82 + 0.57 * Math.sin(t * 2.45 + sign))
           arm.rotation.x = 0.43 * Math.cos(t * 2.1 + sign)
-          leg.rotation.x = -0.36 + 0.52 * Math.sin(t * 2.4 + sign)
-          leg.rotation.z = sign * (0.26 + 0.16 * Math.cos(t * 1.7))
+          leg.rotation.x = -0.26 + (0.13 + 0.38 * wet) * Math.sin(t * 2.4 + sign)
+          leg.rotation.z = sign * (0.13 + wet * (0.22 + 0.16 * Math.cos(t * 1.7)))
         }
       }
     }
@@ -114,31 +114,32 @@ export function Avatar({ model }: { model: Model | null }) {
   useFrame(({ clock, camera, size }, delta) => {
     const { fall, depth } = journey
     const object = body.current
-    const t = clock.elapsedTime
-    const dive = smooth(fall / motion.impact)
-    const wet = smooth((fall - motion.impact) / (1 - motion.impact))
-    const shake = Math.max(0, 1 - Math.abs(fall - 0.793) * 23)
-    camera.position.set(
-      shake * Math.sin(fall * 368) * 0.06,
-      -dive * 3 - depth * 13 + shake * 0.042 * Math.sin(fall * 267),
-      6,
-    )
+    const t = phase(fall),
+      q = approach(fall)
+    const wet = smooth(t),
+      under = smooth((t - 0.29) / 0.62)
+    const shake = t > 0 ? Math.sin(t * 81) * Math.exp(-12 * t) * 0.074 : 0
+    camera.position.set(shake * 0.4, -q * 3 - follow(t) - depth * 13 + shake, 6)
     object.visible = fall > 0.01 && depth < 1
     if (!object.visible) return
     const aspect = size.width / size.height
-    const offset = smooth((aspect - 0.7) / 0.6)
+    const offset = smooth((aspect - 0.62) / 0.7)
+    const scale = 0.69 + 0.13 * offset
+    const idle = clock.elapsedTime
+    const stride = Math.sin(idle * 1.4)
     object.position.set(
-      0.21 * 4.85 * aspect * offset * smooth(depth / 0.12) + Math.sin(t * 0.65) * wet * 0.13,
-      camera.position.y + 3.8 - dive * 4.64 + wet * (1.22 - depth * 0.95 + Math.sin(t * 1.4) * 0.09),
+      0.21 * 4.85 * aspect * offset * smooth(depth / 0.12) + Math.sin(idle * 0.65) * under * 0.13,
+      camera.position.y + altitude(fall, scale * 0.96) + under * (stride * 0.09 - depth * 0.99),
       0,
     )
-    object.scale.setScalar((0.55 + 0.49 * wet) * (0.78 + 0.22 * offset))
+    object.scale.setScalar(scale + under * 0.26)
     object.rotation.set(
-      -0.21 + wet * 0.46,
-      -1.4 + dive * 2.13 + depth * 4.45 + wet * 0.3 * Math.sin(t * 0.61),
-      0.25 - dive * 0.56 + wet * (0.76 + 0.27 * Math.cos(t * 0.72)),
+      -0.26 + 0.2 * q + under * 0.35,
+      -1.58 + q * 1.91 + depth * 3.65 + under * 0.28 * Math.sin(idle * 0.61),
+      0.37 * (1 - q) - 0.12 + under * (0.68 + 0.28 * Math.cos(idle * 0.72)),
     )
-    rig.current(t, delta, wet)
-  })
+    const pose = 6 * q + 2 * t + under * (idle - 8)
+    rig.current(pose, delta, wet)
+  }, -2)
   return <group ref={body}>{model ? <primitive object={model.scene} /> : <Suit />}</group>
 }
