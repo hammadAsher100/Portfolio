@@ -112,6 +112,10 @@ export function Education() {
       <div className="timeline">
         {p.education.map((entry) => (
           <article key={entry.name}>
+            <div className="milestone" aria-hidden="true">
+              <i />
+              <b>{entry.date.match(/\d{4}/)?.[0]}</b>
+            </div>
             <span className="mono">
               {entry.date} / {entry.badge}
             </span>
