@@ -12,5 +12,5 @@ if (existsSync('site')) {
   }
 }
 cpSync(output, 'site', { recursive: true })
-if (existsSync('dist/decoders')) cpSync('dist/decoders', 'decoders', { recursive: true })
+
 cpSync('dist/index.html', 'index.html')

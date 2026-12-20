@@ -1,5 +1,7 @@
 export const avatar = {
-  path: 'models/avatar.glb',
+  source: 'models/Hammad_model.glb',
+  path: 'models/runtime/Hammad_model.glb',
+  height: 1.75,
   scale: 1,
   rotation: [0, 0, 0] as [number, number, number],
   animations: { fall: 'Fall', sink: 'Swim' },

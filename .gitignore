@@ -47,3 +47,6 @@ yarn.lock
 # Backup files
 *.bak
 *.backup
+
+# Original artist export stays local, only the optimized edition is published.
+/models/Hammad_model.glb
