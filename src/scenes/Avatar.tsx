@@ -1,3 +1,5 @@
+import { choreography as c } from '../config/poses'
+import { poseRig } from '../lib/poseRig'
 import { dissolveMaterial } from '../lib/dissolve'
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
@@ -73,9 +75,14 @@ function Suit() {
 }
 
 export function Avatar({ model }: { model: Model | null }) {
+  const puppet = useRef<ReturnType<typeof poseRig> | null>(null)
   const body = useRef<Group>(null!)
   useLayoutEffect(() => {
     const root = body.current
+    puppet.current =
+      model?.bones === 41 && !model.animations.length && root.getObjectByName('L_Upperarm')
+        ? poseRig(root)
+        : null
     const update = dissolveMaterial(root, !!model && !model.bones)
     const arms = [root.getObjectByName('arm-1'), root.getObjectByName('arm1')]
     const legs = [root.getObjectByName('leg-1'), root.getObjectByName('leg1')]
@@ -87,7 +94,7 @@ export function Avatar({ model }: { model: Model | null }) {
     const b = sink && mixer?.clipAction(sink).play()
     rig.current = (t, d, wet) => {
       update(t)
-      if (mixer) {
+      if (mixer && !puppet.current) {
         if (a && b && a !== b) {
           a.setEffectiveWeight(1 - wet)
           b.setEffectiveWeight(wet)
@@ -124,22 +131,22 @@ export function Avatar({ model }: { model: Model | null }) {
     if (!object.visible) return
     const aspect = size.width / size.height
     const offset = smooth((aspect - 0.62) / 0.7)
-    const scale = 0.69 + 0.13 * offset
     const idle = clock.elapsedTime
-    const stride = Math.sin(idle * 1.4)
+    const floating = 1 - smooth((q - 0.8) / 0.2)
+    const zoom = c.entryZoom + (c.fallZoom - c.entryZoom) * floating + (c.sinkZoom - c.entryZoom) * under
+    const scale = Math.min(zoom, aspect * 2.08 + under * 0.36)
+    const side = 0.21 * 4.85 * aspect * offset * smooth(depth / 0.12)
+    const sway = Math.sin(idle * 0.68 + depth * 4) * c.sway
+    const lift = Math.cos(idle * 0.85) * 0.065 * (floating + under)
     object.position.set(
-      0.21 * 4.85 * aspect * offset * smooth(depth / 0.12) + Math.sin(idle * 0.65) * under * 0.13,
-      camera.position.y + altitude(fall, scale * 0.96) + under * (stride * 0.09 - depth * 0.99),
+      side + sway * (floating + under),
+      camera.position.y + altitude(fall, 0.315 * scale) + lift - under * depth * 1.07,
       0,
     )
-    object.scale.setScalar(scale + under * 0.26)
-    object.rotation.set(
-      -0.26 + 0.2 * q + under * 0.35,
-      -1.58 + q * 1.91 + depth * 3.65 + under * 0.28 * Math.sin(idle * 0.61),
-      0.37 * (1 - q) - 0.12 + under * (0.68 + 0.28 * Math.cos(idle * 0.72)),
-    )
-    const pose = 6 * q + 2 * t + under * (idle - 8)
-    rig.current(pose, delta, wet)
+    object.scale.setScalar(scale)
+    if (!puppet.current) object.rotation.set(-0.2, 0.3 + depth * 4, 0.25)
+    rig.current(idle, delta, wet)
+    puppet.current?.(q, t, depth, idle)
   }, -2)
   return <group ref={body}>{model ? <primitive object={model.scene} /> : <Suit />}</group>
 }

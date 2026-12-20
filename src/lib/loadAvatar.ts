@@ -1,3 +1,4 @@
+import { fitScan } from './garment'
 import { Box3, Mesh, SkinnedMesh, Texture, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
@@ -37,6 +38,7 @@ export async function loadAvatar(url: string) {
     for (const m of materials)
       for (const property of Object.values(m)) if (property instanceof Texture) textures.add(property)
   })
+  if (!animations.length && bones === 41) fitScan(scene)
   console.info('Avatar GLB', {
     url,
     triangles,

@@ -1,8 +1,10 @@
+import { choreography } from '../config/poses'
 import { useLayoutEffect } from 'react'
 import { clamp, journey } from '../lib/journey'
 export function useJourney(animated: boolean) {
   useLayoutEffect(() => {
     const root = document.documentElement
+    root.style.setProperty('--flight', choreography.airborneScreens * 100 + 'svh')
     const award = document.querySelector<HTMLElement>('#achievements')!
     const end = document.querySelector<HTMLElement>('#about')!
     const hero = document.querySelector<HTMLElement>('#hero')!
@@ -15,7 +17,8 @@ export function useJourney(animated: boolean) {
       const max = Math.max(1, root.scrollHeight - h)
       const diveStart = award.offsetTop - h * 0.55
       const diveEnd = end.offsetTop - h * 0.5
-      journey.fall = clamp(y / Math.max(diveStart, 1))
+      const lead = h * choreography.introScreens
+      journey.fall = clamp((y - lead) / Math.max(diveStart - lead, 1))
       journey.depth = clamp((y - diveStart) / Math.max(1, diveEnd - diveStart))
       journey.rise = clamp((y - diveEnd) / Math.max(1, max - diveEnd))
       journey.progress = y / max

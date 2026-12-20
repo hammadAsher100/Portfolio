@@ -8,7 +8,11 @@ export const phase = (fall: number) => (fall - motion.impact) / (1 - motion.impa
 export const follow = (t: number) => 3.17 * smooth((t - 0.14) / 0.79)
 export function altitude(fall: number, boot: number) {
   const t = phase(fall)
-  if (t < 0) return 3.7 - (4.76 - boot) * Math.pow(approach(fall), 1.6)
+  if (t < 0) {
+    const q = approach(fall)
+    const enter = 1 - smooth(q / 0.223)
+    return 0.03 + enter * 4.25 + (-1.09 + boot) * Math.pow(q, 4)
+  }
   // Exponential drag at entry gives way to slow terminal descent.
   return -1.06 + boot - 1.96 * (1 - Math.exp(-4 * t)) - 0.5 * t + follow(t)
 }

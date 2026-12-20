@@ -10,7 +10,7 @@ footer {
   display: none;
 }
 .cinematic .fall {
-  height: 338svh;
+  height: var(--flight);
 }
 .chapter,
 footer {

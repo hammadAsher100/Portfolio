@@ -18,6 +18,11 @@ export function dissolveMaterial(root: Group, unrigged: boolean) {
           '#include <begin_vertex>',
           `#include <begin_vertex>
  samplePosition=position;
+ #ifdef USE_SKINNING
+ float hood=smoothstep(.79,.94,position.y)*(1.-smoothstep(.01,.09,position.z));
+ float hem=(1.-smoothstep(.0,.046,abs(position.y-.27)))*smoothstep(.04,.095,abs(position.z));
+ transformed+=normal*(hood*.0025+hem*.004)*sin(seconds*2.4+position.x*47.+position.y*19.);
+ #endif
  ${unrigged ? 'transformed.x+=sin(position.y*4.+seconds*1.7)*.012;' : ''}`,
         )
       shader.fragmentShader =
