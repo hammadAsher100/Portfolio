@@ -37,5 +37,3 @@ void main(){
  }
  gl_Position=vec4((c+tex*quad*vec2(1./aspect,1.)-.5)*2.,0.,1.);
 }
-
-

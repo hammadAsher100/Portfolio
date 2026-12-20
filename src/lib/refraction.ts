@@ -49,6 +49,8 @@ export function refraction() {
     const image = el.querySelector('img')!
     if (!image.naturalWidth || e.pointerType !== 'mouse') return
     leave()
+    // A previously uploaded WebGL texture has immutable dimensions.
+    if (texture.image !== image) texture.dispose()
     texture.image = image
     texture.needsUpdate = true
     renderer.setSize(image.clientWidth, image.clientHeight, false)

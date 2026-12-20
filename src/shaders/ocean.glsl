@@ -73,6 +73,3 @@ void main(){
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(hash(gl_FragCoord.xy+floor(time*12.))-.5)*.009;
 }
-
-
-

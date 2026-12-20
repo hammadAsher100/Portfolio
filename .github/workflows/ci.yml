@@ -26,4 +26,3 @@ jobs:
           name: browser-traces
           path: test-results/
           if-no-files-found: ignore
-
