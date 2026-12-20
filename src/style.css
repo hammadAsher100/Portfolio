@@ -1,0 +1,377 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ice: #eff8ff;
+  --muted: #b2c7d6;
+  --accent: #73e6eb;
+  --line: #b1d6ef40;
+  --gutter: 5vw;
+  color-scheme: dark;
+  background: #020912;
+  font:
+    16px/1.55 Space,
+    sans-serif;
+  color: var(--ice);
+  scroll-padding-top: 88px;
+}
+body {
+  color: inherit !important;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+a,
+button {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    border-color 0.3s,
+    background-color 0.3s;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+}
+button:disabled {
+  cursor: default;
+}
+a:hover,
+button:enabled:hover {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+svg {
+  flex: none;
+}
+.skip {
+  position: fixed;
+  top: -100px;
+  left: 5%;
+  background: #081827;
+  padding: 14px;
+  z-index: 40;
+}
+.skip:focus {
+  top: 10px;
+}
+.mono {
+  font:
+    400 12px/1.5 Plex,
+    monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+nav,
+.horizon,
+.tools,
+.links,
+.links a,
+.circle,
+.sound,
+.bars,
+.horizon a,
+.location,
+.roles {
+  display: flex;
+  align-items: center;
+}
+nav {
+  position: fixed;
+  inset: 0 0 auto;
+  justify-content: space-between;
+  z-index: 10;
+  height: clamp(80px, 12vh, 120px);
+  padding: 0 var(--gutter);
+  transition:
+    background 0.5s,
+    height 0.5s;
+}
+.scrolled nav {
+  height: 72px;
+  background: #020a13ed;
+}
+.progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+  background: var(--accent);
+}
+.wordmark {
+  display: flex;
+  width: 78px;
+}
+.wordmark svg {
+  width: 100%;
+}
+.links {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  gap: 3vw;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.025em;
+}
+.links svg {
+  width: 15px;
+  margin-left: 5px;
+  color: var(--accent);
+}
+.tools {
+  gap: 2.2vw;
+}
+.sound {
+  gap: 12px;
+  letter-spacing: 0.055em;
+  font-size: 11px;
+}
+.bars {
+  gap: 3px;
+  height: 20px;
+}
+.bars i {
+  height: 6px;
+  width: 1.5px;
+  background: var(--accent);
+}
+.bars i:nth-child(2) {
+  height: 14px;
+  animation-delay: -0.3s;
+}
+.bars i:nth-child(3) {
+  height: 10px;
+  animation-delay: -0.8s;
+}
+.bars i:nth-child(4) {
+  height: 18px;
+  animation-delay: -0.1s;
+}
+[aria-pressed='true'] i {
+  animation: wave 0.55s ease-in-out alternate infinite;
+}
+@keyframes wave {
+  to {
+    transform: scaleY(0.4);
+  }
+}
+.circle {
+  border: 1px solid #d0eafe73;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  justify-content: center;
+}
+.menu {
+  flex-direction: column;
+  gap: 6px;
+}
+.menu i {
+  width: 20px;
+  height: 1px;
+  background: currentColor;
+}
+dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  background: #05111d;
+  color: inherit;
+  border: none;
+  padding: 6vw;
+  width: min(680px, 95%);
+  max-height: 92dvh;
+}
+dialog::backdrop {
+  background: #000916cc;
+  backdrop-filter: blur(10px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.menu-panel a {
+  display: block;
+  font-size: clamp(24px, 4.4vh, 50px);
+  letter-spacing: -0.05em;
+}
+.close {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  background: #05111d;
+  font-size: 26px;
+  z-index: 2;
+}
+#hero {
+  position: relative;
+  height: 100svh;
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+  padding: 0 7.5vw;
+  isolation: isolate;
+}
+#hero:before,
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #020912 url('./ocean.webp') 50% 50% / cover no-repeat;
+}
+#hero:before {
+  content: '';
+  position: absolute;
+}
+.identity {
+  margin-top: -2vh;
+}
+h1 {
+  font-weight: 700;
+  font-size: min(9.15vw, 16vh);
+  letter-spacing: -0.079em;
+  line-height: 0.87;
+  text-transform: uppercase;
+  margin-left: -0.054em;
+}
+h1 span {
+  display: block;
+}
+h1 span:last-child:after {
+  content: '';
+  display: inline-block;
+  width: 0.138em;
+  height: 0.138em;
+  margin-left: 0.065em;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.roles {
+  gap: 1em;
+  margin-top: 4.4vh;
+  font-size: clamp(17px, 1.56vw, 30px);
+  letter-spacing: -0.035em;
+  font-weight: 450;
+}
+.roles i {
+  height: 2px;
+  width: 2.35em;
+  background: var(--accent);
+}
+.roles b {
+  color: var(--accent);
+  font-weight: 300;
+}
+.horizon {
+  position: absolute;
+  bottom: 5.7vh;
+  inset-inline: var(--gutter);
+  justify-content: space-between;
+}
+.horizon a,
+.location {
+  gap: 16px;
+}
+.location svg {
+  color: var(--accent);
+}
+.horizon .circle {
+  transition:
+    background 0.4s,
+    color 0.4s;
+}
+.horizon a:hover .circle {
+  color: #021020;
+  background: var(--accent);
+}
+@media (max-width: 900px) {
+  .links {
+    display: none;
+  }
+  .tools {
+    gap: 24px;
+  }
+  #hero:before,
+  .stage {
+    background-position: 72% 50%;
+  }
+  #hero:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #01081788, transparent);
+    z-index: -1;
+  }
+}
+@media (max-width: 650px) {
+  :root {
+    --gutter: 6vw;
+  }
+  .wordmark {
+    width: 60px;
+  }
+  .circle {
+    width: 42px;
+    height: 42px;
+  }
+  #hero {
+    align-items: flex-end;
+    padding: 0 var(--gutter) max(21svh, 110px);
+  }
+  #hero:after {
+    background: linear-gradient(0deg, #01091644, #01091699 38%, transparent 72%);
+  }
+  #hero:before,
+  .stage {
+    background-size: auto 80%;
+    background-position: 72% 0;
+  }
+  .identity {
+    margin: 0;
+  }
+  h1 {
+    font-size: 15vw;
+  }
+  .roles {
+    font-size: 4vw;
+    gap: 0.65em;
+    margin-top: 3vh;
+  }
+  .horizon {
+    bottom: 4svh;
+    font-size: 10px;
+    letter-spacing: 0.055em;
+  }
+  .horizon a,
+  .location {
+    gap: 9px;
+  }
+}
+@media (max-height: 500px) {
+  #hero {
+    min-height: 410px;
+  }
+  h1 {
+    font-size: 10vh;
+  }
+  .identity {
+    margin: 0;
+  }
+}
