@@ -36,7 +36,10 @@ export function Profile() {
       <Heading id="about" />
       <div className="split biography">
         <div>
-          <img className="portrait" loading="lazy" {...h.portrait} />
+          <div className="portrait-ring">
+            <i />
+            <img className="portrait" loading="lazy" {...h.portrait} />
+          </div>
           <Socials />
         </div>
         <div>

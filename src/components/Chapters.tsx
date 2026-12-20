@@ -31,6 +31,9 @@ export function Descent() {
               <p className="organizer">{a.organizer}</p>
               <p>{a.description}</p>
               <a className="action" href={a.link.href} target="_blank" rel="noreferrer">
+                <span aria-hidden>
+                  <img loading="lazy" src={a.link.href} alt="" />
+                </span>
                 {a.link.label}
                 <Arrow />
               </a>
