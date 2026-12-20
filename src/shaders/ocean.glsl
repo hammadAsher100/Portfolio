@@ -98,6 +98,12 @@ void main(){
  vec3 col=vec3(0.);
  if(wet<1.)col=surface(p-vec2(0.,track*.12),hit);
  if(wet>0.)col=mix(col,abyss(p),wet);
+ if(rise>.9){
+   vec2 horizon=frameUV(p,.72);
+   horizon.y+=.07*(1.-smoothstep(.90,1.,rise));
+   vec3 moon=texture2D(sky,clamp(horizon,.001,.999)).rgb;
+   col=mix(col,moon*.53,smoothstep(.90,1.,rise));
+ }
  if(fall>.01&&depth<1.){
   float submerged=1.-smoothstep(-.004,.004,p.y-level);
   float caustic=noise(vec2(p.y*94.+time*1.8,dx*11.));

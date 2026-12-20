@@ -235,7 +235,7 @@ export function Footer() {
     <footer>
       <div className="row">
         <a href="#hero" aria-label={p.footer.logo + ' ↑ Back to top of page'}>
-          {p.footer.logo} ↑
+          {p.footer.logo} <span aria-hidden="true">↑</span>
         </a>
         <Socials footer />
       </div>

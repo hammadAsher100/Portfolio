@@ -31,17 +31,19 @@ export function Contact() {
   return (
     <section className="chapter" id="contact">
       <Heading id="contact" />
+      <div className="contact-route direct">
+        <span className="mono">{contact[0].title}</span>
+        <a href={contact[0].link.href} className="magnetic">
+          <span>{contact[0].link.label}</span>
+          <Arrow />
+        </a>
+      </div>
       <div className="split">
         <div>
-          {contact.map(({ link, title }, i) => (
+          {contact.slice(1).map(({ link, title }, i) => (
             <div className="contact-route" key={title}>
               <span className="mono">{title}</span>
-              <a
-                href={link.href}
-                target={i > 1 ? '_blank' : undefined}
-                rel="noreferrer"
-                className={i === 0 ? 'magnetic' : ''}
-              >
+              <a href={link.href} target={i > 0 ? '_blank' : undefined} rel="noreferrer">
                 {link.label}
                 <Arrow />
               </a>
