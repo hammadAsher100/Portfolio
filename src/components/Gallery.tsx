@@ -1,3 +1,4 @@
+import { useReading } from '../hooks/useReading'
 import { dimensions } from '../data/dimensions'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -61,6 +62,8 @@ export function Gallery() {
   const dialog = useRef<HTMLDialogElement>(null!)
   const [command, setCommand] = useState('')
   const palette = useRef<HTMLDialogElement>(null!)
+  const current = useReading('#projects > article', filter + ' ' + query)
+  const id = (p: Project) => 'work-' + (projects.indexOf(p) + 1)
   const filtered = projects.filter(
     (p) =>
       (filter === 'all' || p.category === filter) &&
@@ -150,16 +153,45 @@ export function Gallery() {
         />
       </div>
       {!filtered.length && <p role="status">No matching projects</p>}
-      {filtered.map((p) => (
-        <article className="project" key={p.title}>
-          <button className="preview" aria-label={p.title} onClick={() => open(p)}>
-            <img
-              style={{ viewTransitionName: selected === p ? 'none' : 'preview-' + projects.indexOf(p) }}
-              loading="lazy"
-              {...p.image}
-              {...dimensions[p.image.src]}
-            />
-          </button>
+      {filtered.length > 1 && (
+        <div className="work-index mono" role="navigation" aria-label="Project index">
+          {filtered.map((p, i) => (
+            <a
+              href={'#' + id(p)}
+              key={p.title}
+              title={p.title}
+              aria-label={'Jump to ' + p.title}
+              aria-current={
+                (filtered.some((item) => id(item) === current) ? id(p) === current : i === 0)
+                  ? 'location'
+                  : undefined
+              }
+            >
+              {String(i + 1).padStart(2, '0')}
+            </a>
+          ))}
+        </div>
+      )}
+      {filtered.map((p, i) => (
+        <article className="project" id={id(p)} key={p.title} tabIndex={-1}>
+          <div className="exhibit">
+            <div className="mono">
+              <span>
+                {String(i + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}
+              </span>{' '}
+              {p.category}
+            </div>
+            <button className="preview" aria-label={p.title} onClick={() => open(p)}>
+              <img
+                style={{
+                  viewTransitionName: selected === p ? 'none' : 'preview-' + projects.indexOf(p),
+                }}
+                loading="lazy"
+                {...p.image}
+                {...dimensions[p.image.src]}
+              />
+            </button>
+          </div>
           <Panel project={p} open={(heading) => open(p, heading)} />
         </article>
       ))}

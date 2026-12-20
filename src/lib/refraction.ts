@@ -35,14 +35,19 @@ export function refraction() {
   }
   function leave() {
     cancelAnimationFrame(frame)
+    canvas.parentElement?.style.removeProperty('transform')
     canvas.remove()
   }
   function move(e: PointerEvent) {
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    const el = e.currentTarget as HTMLElement
+    const rect = el.getBoundingClientRect()
     uniforms.pointer.value.set(
       (e.clientX - rect.left) / rect.width,
       1 - (e.clientY - rect.top) / rect.height,
     )
+    const pos = uniforms.pointer.value
+    el.style.transform =
+      'perspective(1050px) rotateX(' + (pos.y - 0.5) * -8 + 'deg) rotateY(' + (pos.x - 0.5) * 10 + 'deg)'
   }
   function enter(e: PointerEvent) {
     const el = e.currentTarget as HTMLElement

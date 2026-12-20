@@ -208,3 +208,133 @@ footer:before {
     margin-top: 60px;
   }
 }
+
+.work-index {
+  display: flex;
+  gap: 4px;
+}
+.work-index a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 42px;
+  color: var(--muted);
+}
+.work-index a:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: var(--line);
+}
+.work-index a[aria-current],
+.work-index a:hover {
+  color: var(--accent);
+}
+.work-index a[aria-current]:after {
+  background: currentColor;
+  box-shadow: 0 0 8px;
+}
+#projects > article {
+  border: 0;
+  min-height: 94svh;
+  padding-block: 9vh;
+  grid-auto-rows: max-content;
+  align-content: center;
+}
+#projects > article:focus {
+  outline: none;
+}
+.exhibit .mono {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 14px;
+  color: var(--accent);
+}
+.exhibit .mono:before {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+  order: 1;
+  margin-inline: 16px;
+}
+.exhibit .mono span {
+  order: 2;
+  color: var(--muted);
+}
+.exhibit .preview {
+  box-shadow: 0 30px 50px -22px #000d;
+  outline: 1px solid #c1eaff44;
+  transition: transform 0.45s var(--ease);
+}
+.exhibit .preview:focus-visible {
+  outline: 2px solid var(--accent);
+}
+#projects > article .copy h3 {
+  font-size: clamp(36px, 3.85vw, 70px);
+  line-height: 1.04;
+}
+@media (min-width: 901px) {
+  .work-index {
+    position: sticky;
+    top: 34svh;
+    height: 0;
+    left: 0;
+    width: 42px;
+    margin-left: -7vw;
+    flex-direction: column;
+    z-index: 2;
+    gap: 0;
+  }
+  .work-index a {
+    flex: none;
+  }
+  .work-index a:after {
+    top: 50%;
+    left: auto;
+    right: 98%;
+    width: 7px;
+  }
+  .work-index a[aria-current]:after {
+    width: 27px;
+  }
+  #projects > article:nth-of-type(even) .exhibit {
+    order: 1;
+  }
+  .cinematic .exhibit .preview {
+    animation: buoy 4.6s ease-in-out infinite alternate;
+  }
+  @supports (animation-timeline: view()) {
+    .cinematic .exhibit {
+      animation: pass-by linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes pass-by {
+      from {
+        transform: perspective(1200px) translateY(6vh) rotateX(12deg) scale(0.91);
+      }
+      47%,
+      55% {
+        transform: none;
+      }
+      to {
+        transform: perspective(1200px) translateY(-6vh) rotateX(-9deg) scale(0.94);
+      }
+    }
+  }
+}
+@media (max-width: 900px) {
+  #projects > article {
+    min-height: 0;
+    padding-block: 48px;
+  }
+  .work-index {
+    flex-wrap: wrap;
+  }
+}
