@@ -4,4 +4,4 @@ export const smooth = (n: number) => {
   return t * t * (3 - 2 * t)
 }
 // Frame callbacks read this directly to avoid React renders on scroll.
-export const journey = { fall: 0, depth: 0, rise: 0, progress: 0, focus: 0 }
+export const journey = { fall: 0, depth: 0, rise: 0, progress: 0 }

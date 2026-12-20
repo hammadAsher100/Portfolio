@@ -15,7 +15,13 @@ function Socials({ footer = false }) {
   return (
     <div className="row social">
       {(footer ? p.footer.social : p.hero.social).map((link) => (
-        <a key={link.href} href={link.href} target="_blank" rel="noreferrer" aria-label={link.aria}>
+        <a
+          key={link.href}
+          href={link.href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={link.title ? link.title + ' ' + link.aria : link.aria}
+        >
           {link.title || link.aria}
           <Arrow />
         </a>
@@ -131,7 +137,7 @@ export function Skills() {
         <Heading id="skills" />
         {p.skills.map((group) => (
           <article className="skill-group" key={group.title}>
-            <h4>{group.title}</h4>
+            <h3>{group.title}</h3>
             {group.levels.length ? (
               <div className="levels">
                 {group.items.map((name, i) => (
@@ -170,7 +176,7 @@ export function Footer() {
   return (
     <footer>
       <div className="row">
-        <a href="#hero" aria-label="Back to top of page">
+        <a href="#hero" aria-label={p.footer.logo + ' ↑ Back to top of page'}>
           {p.footer.logo} ↑
         </a>
         <Socials footer />

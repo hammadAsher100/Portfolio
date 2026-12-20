@@ -1,3 +1,4 @@
+import { dimensions } from '../data/dimensions'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { projects } from '../data/projects'
@@ -82,18 +83,33 @@ export function Gallery() {
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
   }, [])
-  useEffect(()=>{
-    if(!document.documentElement.classList.contains('cinematic')||!matchMedia('(pointer:fine)').matches)return
-    let cancelled=false
-    let release:(()=>void)|undefined
-    const observer=new IntersectionObserver(([entry])=>{
-      if(!entry.isIntersecting)return
-      observer.disconnect()
-      void import('../lib/refraction').then(({refraction})=>{if(!cancelled)release=refraction()}).catch(()=>{})
-    },{rootMargin:'400px'})
+  useEffect(() => {
+    if (
+      !document.documentElement.classList.contains('cinematic') ||
+      !matchMedia('(pointer:fine)').matches
+    )
+      return
+    let cancelled = false
+    let release: (() => void) | undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        void import('../lib/refraction')
+          .then(({ refraction }) => {
+            if (!cancelled) release = refraction()
+          })
+          .catch(() => {})
+      },
+      { rootMargin: '400px' },
+    )
     observer.observe(document.getElementById('projects')!)
-    return ()=>{cancelled=true;release?.();observer.disconnect()}
-  },[query,filter])
+    return () => {
+      cancelled = true
+      release?.()
+      observer.disconnect()
+    }
+  }, [query, filter])
   function open(p: Project, heading?: string) {
     changeView(() => {
       select(p)
@@ -141,6 +157,7 @@ export function Gallery() {
               style={{ viewTransitionName: selected === p ? 'none' : 'preview-' + projects.indexOf(p) }}
               loading="lazy"
               {...p.image}
+              {...dimensions[p.image.src]}
             />
           </button>
           <Panel project={p} open={(heading) => open(p, heading)} />
@@ -165,6 +182,7 @@ export function Gallery() {
               <img
                 style={{ viewTransitionName: 'preview-' + projects.indexOf(selected) }}
                 {...selected.image}
+                {...dimensions[selected.image.src]}
               />
               <div>
                 <span className="mono">
@@ -241,4 +259,3 @@ export function Gallery() {
     </section>
   )
 }
-

@@ -21,6 +21,7 @@ export function Descent() {
         <div />
       </aside>
       <section id="achievements" className="chapter">
+        <span id="main-content" tabIndex={-1} />
         <Heading id="achievements" />
         {profile.awards.map((a) => (
           <article className="zone" key={a.title}>

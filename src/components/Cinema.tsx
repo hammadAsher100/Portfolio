@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Preloader } from './Preloader'
 import { useJourney } from '../hooks/useJourney'
-import { motion } from '../config'
+import { motion, assets } from '../config'
+const Progress = lazy(() => import('../scenes/Progress'))
 const World = lazy(() => import('../scenes/World'))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -18,15 +19,27 @@ class Safety extends Component<{ children: ReactNode; fallback: () => void }> {
   }
 }
 export function Cinema() {
-  const [active, setActive] = useState(
-    () => !reduced.matches && !!document.createElement('canvas').getContext('webgl2'),
-  )
+  const [active, setActive] = useState(() => {
+    if (reduced.matches || matchMedia('(forced-colors: active)').matches) return false
+    const probe = document.createElement('canvas').getContext('webgl2')
+    probe?.getExtension('WEBGL_lose_context')?.loseContext()
+    return !!probe
+  })
+  const [started, start] = useState(!!assets.model || scrollY > 0 || !!location.hash)
   const [ready, setReady] = useState(false)
   const [done, setDone] = useState(false)
   const [progress, report] = useState(0)
   const finish = useCallback(() => setReady(true), [])
   const fail = useCallback(() => setActive(false), [])
   useJourney(active)
+  useEffect(() => {
+    if (!active || started) return
+    // Keep the idle cover responsive and avoid a continuous GPU workload before input.
+    const begin = () => start(true)
+    const events = ['wheel', 'touchstart', 'scroll', 'keydown', 'pointerdown']
+    events.forEach((event) => window.addEventListener(event, begin, { passive: true }))
+    return () => events.forEach((event) => window.removeEventListener(event, begin))
+  }, [active, started])
   useEffect(() => {
     const change = () => {
       if (reduced.matches) fail()
@@ -43,12 +56,27 @@ export function Cinema() {
     if (active && !ready) return
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
   }, [active, ready])
+  useEffect(() => {
+    if (!ready || !active || !started) return
+    let cancelled = false
+    let dispose: (() => void) | undefined
+    void import('../lib/motion')
+      .then(({ activate }) => {
+        if (!cancelled) dispose = activate()
+      })
+      .catch(() => console.warn('Using native scrolling'))
+    return () => {
+      cancelled = true
+      dispose?.()
+    }
+  }, [active, ready, started])
   if (!active) return null
   return (
     <>
       <Safety fallback={fail}>
-        <Suspense fallback={null}>
-          <World report={report} ready={finish} fail={fail} />
+        <Suspense fallback={<div className="stage idle" />}>
+          {!done && <Progress report={report} finish={finish} fail={fail} />}
+          {started ? <World ready={finish} fail={fail} /> : <div className="stage idle" />}
         </Suspense>
       </Safety>
       {!done && <Preloader ready={ready} progress={ready ? 100 : progress} done={() => setDone(true)} />}

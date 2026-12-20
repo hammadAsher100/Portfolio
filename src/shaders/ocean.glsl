@@ -19,12 +19,17 @@ vec3 surface(vec2 p,float hit){
  uv.x=(uv.x-anchor)*min(aspect*.5,1.)+anchor;
  uv.y=(uv.y-.5)*min(2./aspect,1.)+.5;
  float drop=smoothstep(.02,.8,fall);
- uv=mix(uv,vec2(.7,.22)+(p-vec2(.5,.22))*vec2(aspect*.38,.76),drop);
+ uv=mix(uv,vec2(.64,.22)+(p-vec2(.5,.22))*vec2(aspect,2.)*min(.38,.71/aspect),drop);
  float sea=1.-smoothstep(.2,.25,uv.y);
- uv.x-=sign(p.x-.5)*drop*.08*smoothstep(.24,.39,uv.y)*(1.-smoothstep(.39,.56,uv.y));
+  // Translucent foreground vapor splits independently of the distant moon.
+ vec2 cloud=vec2(p.x*aspect,p.y*3.);
+ cloud.x-=tanh((p.x-.5)*16.)*drop*.46;
+ float mist=noise(cloud*4.+time*.05)*.65+noise(cloud*11.)*.35;
+ mist=smoothstep(.32,.87,mist)*ring(p.y,.46,.19)*sin(drop*3.14159);
  uv.y+=sea*.002*sin(uv.x*91.+time+sin(uv.y*311.+time));
  vec3 col=texture2D(sky,clamp(uv,.001,.999)).rgb;
- col*=smoothstep(.0,.09,uv.y);
+ col+=vec3(.08,.19,.29)*mist;
+ col*=smoothstep(.0,.09,uv.y)*(1.-smoothstep(.98,1.065,uv.y));
  vec2 diff=(p-vec2(.5,.205))*vec2(aspect,3.5);
  float d=length(diff);
  float t=max(0.,hit);
@@ -35,12 +40,13 @@ vec3 surface(vec2 p,float hit){
 }
 vec3 abyss(vec2 p){
  float glow=.96-.86*depth+.62*rise;
- float beam=(p.x-.72)*aspect/(1.46-p.y);
+ float beam=(p.x-.72-.19*sin(rise*11.))*aspect/(1.46-p.y);
  float rays=noise(vec2(beam*13.,time*.09))*.75+noise(vec2(beam*67.,time*.11))*.25;
  float light=pow(max(0.,p.y),2.)/(1.+beam*beam*6.);
  vec2 c=vec2(p.x*aspect,p.y+depth*.5-rise)*13.;
  float caustic=pow(1.-abs(sin(c.x+sin(c.y+time*.42))+sin(c.y+cos(c.x-time*.35)))*.49,12.);
- return vec3(.0008,.003,.008)+vec3(.035,.36,.57)*glow*light*(rays*rays+.06+caustic*.2)+vec3(.001,.019,.038)*glow;
+ float ceiling=smoothstep(.72,1.,rise)*pow(max(0.,p.y),8.)*(.09+.44*caustic);
+ return vec3(.0008,.003,.008)+ceiling*vec3(.1,.54,.76)+vec3(.035,.36,.57)*glow*light*(rays*rays+.06+caustic*.2)+vec3(.001,.019,.038)*glow;
 }
 void main(){
  vec2 p=vUv;
@@ -65,5 +71,8 @@ void main(){
  color*=1.-.78*dot(p-.5,p-.5);
  gl_FragColor=vec4(color,1.);
  #include <colorspace_fragment>
+ gl_FragColor.rgb+=(hash(gl_FragCoord.xy+floor(time*12.))-.5)*.009;
 }
+
+
 

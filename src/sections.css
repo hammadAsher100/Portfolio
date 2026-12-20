@@ -323,7 +323,7 @@ footer .social {
   grid-template-columns: 1.22fr 1fr;
   align-items: center;
   gap: 5vw;
-  padding: 7vw 0;
+  padding: clamp(42px, 5vw, 110px) 0;
   border-top: 1px solid var(--line);
 }
 #projects .project:nth-of-type(even) {

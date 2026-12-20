@@ -17,7 +17,7 @@ function App() {
     <>
       <Cinema />
       <Navigation />
-      <main id="main-content">
+      <main>
         <Opening />
         <Descent />
         <Profile />
@@ -34,3 +34,5 @@ function App() {
 createRoot(document.getElementById('root')!).render(<App />)
 
 import './sections.css'
+import './polish.css'
+import './idle.css'

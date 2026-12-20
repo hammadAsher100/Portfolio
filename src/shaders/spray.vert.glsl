@@ -26,8 +26,16 @@ void main(){
  vec2 plume=vec2(x+(.1+b*.34)*sin(a+time*.5)/aspect,.56+b*.68-depth*.14);
  float burst=1.-smoothstep(.0,.085,depth);
  c=mix(c,mix(plume,vec2(.5,.2)+vec2(cos(a)*.36/aspect,seed.y)*t,burst),step(seed.z,.74)*(1.-smoothstep(.91,1.,depth)));
+ if(seed.z>.963){quad*=4.;alpha*=.24;bubble*=.1;}
  quad*=1.+bubble*(1.+4.*pow(seed.x,9.));
  alpha*=.9;
+ if(depth>.89 && seed.z>.81 && rise==0.){
+ float k=smoothstep(.89,1.,depth);
+ c=vec2(x,.39)+vec2(cos(a)*(.24+k*.55)/aspect,sin(a)*.41+k*.86)*seed.y;
+ alpha=sin(k*3.14159);quad*=1.35;
+ }
  }
  gl_Position=vec4((c+tex*quad*vec2(1./aspect,1.)-.5)*2.,0.,1.);
 }
+
+

@@ -1,6 +1,7 @@
+import { EffectComposer, Bloom } from '@react-three/postprocessing'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import { useEffect, useMemo, useState, useRef } from 'react'
+import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import {
   DefaultLoadingManager as manager,
   InstancedBufferAttribute,
@@ -15,14 +16,14 @@ import skySrc from '../ocean.webp'
 import { assets, motion } from '../config'
 import { journey } from '../lib/journey'
 import { loadAvatar, type Model } from '../lib/loadAvatar'
-import { Progress } from './Progress'
+
 import { Avatar } from './Avatar'
 import fullscreen from '../shaders/fullscreen.glsl?raw'
 import ocean from '../shaders/ocean.glsl?raw'
 import sprayVertex from '../shaders/spray.vert.glsl?raw'
 import sprayFragment from '../shaders/spray.frag.glsl?raw'
 
-type Props = { ready: () => void; fail: () => void; report: (n: number) => void }
+type Props = { ready: () => void; fail: () => void }
 type Resources = { sky: Texture; model: Model | null }
 
 function createSpray() {
@@ -52,6 +53,7 @@ function Environment({ sky, quality, ready }: { sky: Texture; quality: number; r
   )
   const sea = useRef<ShaderMaterial>(null!),
     particles = useRef<ShaderMaterial>(null!)
+  useEffect(() => () => spray.dispose(), [spray])
   const first = useRef(true)
   useFrame(({ clock, size }) => {
     sea.current.uniforms = particles.current.uniforms = uniforms
@@ -137,11 +139,15 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
     </>
   )
 }
-export default function World({ ready, fail, report }: Props) {
+export default function World({ ready, fail }: Props) {
+  const [drawn, setDrawn] = useState(false)
+  const firstFrame = useCallback(() => {
+    setDrawn(true)
+    ready()
+  }, [ready])
   const [low, setLow] = useState(innerWidth < 850)
   return (
-    <div className="stage" aria-hidden>
-      <Progress report={report} />
+    <div className={drawn ? 'stage live' : 'stage idle'} aria-hidden>
       <Canvas
         camera={{ fov: 44, position: [0, 0, 6] }}
         dpr={low ? 0.85 : Math.min(1.5, devicePixelRatio)}
@@ -154,7 +160,12 @@ export default function World({ ready, fail, report }: Props) {
           flipflops={2}
           onFallback={() => setLow(true)}
         />
-        <Stage ready={ready} fail={fail} quality={low ? 0.38 : 1} />
+        {!low && (
+          <EffectComposer multisampling={0}>
+            <Bloom mipmapBlur intensity={0.25} luminanceThreshold={0.76} />
+          </EffectComposer>
+        )}
+        <Stage ready={firstFrame} fail={fail} quality={low ? 0.38 : 1} />
       </Canvas>
     </div>
   )
