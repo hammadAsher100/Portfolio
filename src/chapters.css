@@ -725,6 +725,7 @@ footer > .row {
   gap: 32px;
 }
 footer {
+  background: #010a16b8;
   padding-bottom: 12vh;
 }
 @media (max-width: 900px) {

@@ -49,3 +49,20 @@
 .stage.live canvas {
   transition: opacity 0.25s;
 }
+
+@media screen {
+  .at-cover main .chapter {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 120svh;
+  }
+  .at-cover #achievements {
+    contain-intrinsic-block-size: auto 515svh;
+  }
+  .at-cover #projects {
+    contain-intrinsic-block-size: auto 595svh;
+  }
+  .at-cover #certificates,
+  .at-cover #skills {
+    contain-intrinsic-block-size: auto 310svh;
+  }
+}

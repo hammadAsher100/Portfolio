@@ -1,4 +1,13 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Preloader } from './Preloader'
 import { useJourney } from '../hooks/useJourney'
 import { motion } from '../config'
@@ -32,13 +41,22 @@ export function Cinema() {
   const finish = useCallback(() => setReady(true), [])
   const fail = useCallback(() => setActive(false), [])
   useJourney(active)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active || started) return
     // Keep the idle cover responsive and avoid a continuous GPU workload before input.
-    const begin = () => start(true)
+    const root = document.documentElement
+    root.classList.add('at-cover')
+    const begin = () => {
+      // Restore accurate chapter positions before an anchor or a scroll trigger reads them.
+      root.classList.remove('at-cover')
+      start(true)
+    }
     const events = ['wheel', 'touchstart', 'scroll', 'keydown', 'pointerdown']
     events.forEach((event) => window.addEventListener(event, begin, { passive: true }))
-    return () => events.forEach((event) => window.removeEventListener(event, begin))
+    return () => {
+      root.classList.remove('at-cover')
+      events.forEach((event) => window.removeEventListener(event, begin))
+    }
   }, [active, started])
   useEffect(() => {
     const change = () => {
