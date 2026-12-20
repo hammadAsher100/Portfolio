@@ -33,7 +33,8 @@ build/
 
 # Dependencies (if you add npm/yarn later)
 node_modules/
-package-lock.json
+test-results/
+playwright-report/
 yarn.lock
 
 # Personal files (don't commit actual resume/photos until ready)
