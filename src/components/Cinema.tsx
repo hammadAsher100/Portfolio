@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Preloader } from './Preloader'
 import { useJourney } from '../hooks/useJourney'
-import { motion, assets } from '../config'
+import { motion } from '../config'
 const Progress = lazy(() => import('../scenes/Progress'))
 const World = lazy(() => import('../scenes/World'))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -25,7 +25,7 @@ export function Cinema() {
     probe?.getExtension('WEBGL_lose_context')?.loseContext()
     return !!probe
   })
-  const [started, start] = useState(!!assets.model || scrollY > 0 || !!location.hash)
+  const [started, start] = useState(scrollY > 0 || !!location.hash)
   const [ready, setReady] = useState(false)
   const [done, setDone] = useState(false)
   const [progress, report] = useState(0)

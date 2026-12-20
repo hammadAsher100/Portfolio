@@ -96,13 +96,7 @@ function Environment({
     <>
       <mesh renderOrder={-10} frustumCulled={false}>
         <planeGeometry />
-        <shaderMaterial
-          depthWrite={false}
-
-          ref={sea}
-          vertexShader={fullscreen}
-          fragmentShader={ocean}
-        />
+        <shaderMaterial depthWrite={false} ref={sea} vertexShader={fullscreen} fragmentShader={ocean} />
       </mesh>
       <mesh geometry={spray} renderOrder={10} frustumCulled={false}>
         <shaderMaterial
@@ -124,7 +118,7 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
   const target = useFBO({ type: UnsignedByteType, samples: quality === 1 ? 2 : 0 })
   // Render just the body with alpha so reflected and submerged pixels use the exact pose.
   useFrame(({ gl, camera }) => {
-    if (journey.fall < 0.01 || journey.depth >= 1) return
+    if (journey.fall <= 0 || journey.depth >= 1) return
     const previous = gl.getRenderTarget(),
       alpha = gl.getClearAlpha()
     gl.setRenderTarget(target)

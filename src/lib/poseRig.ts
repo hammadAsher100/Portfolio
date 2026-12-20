@@ -1,6 +1,6 @@
 import { Euler, Group, MathUtils, Quaternion } from 'three'
-import { choreography as c, poses, type Pose } from '../config/poses'
-import { clamp } from './journey'
+import { choreography as c, poses, type Pose } from '../config/poses.ts'
+import { clamp } from './journey.ts'
 
 const radians = MathUtils.DEG2RAD
 function blend(x: number, [from, to]: readonly [number, number]) {

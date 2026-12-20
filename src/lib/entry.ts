@@ -1,3 +1,4 @@
+import { choreography } from '../config/poses'
 import { motion } from '../config'
 import { clamp, smooth } from './journey'
 
@@ -10,7 +11,7 @@ export function altitude(fall: number, boot: number) {
   const t = phase(fall)
   if (t < 0) {
     const q = approach(fall)
-    const enter = 1 - smooth(q / 0.223)
+    const enter = (1 - clamp(q / choreography.enter)) ** 3
     return 0.03 + enter * 4.25 + (-1.09 + boot) * Math.pow(q, 4)
   }
   // Exponential drag at entry gives way to slow terminal descent.

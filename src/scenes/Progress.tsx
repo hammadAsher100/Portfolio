@@ -1,6 +1,7 @@
 import { useProgress } from '@react-three/drei/core/Progress.js'
 import { DefaultLoadingManager as manager, ImageLoader } from 'three'
 import { useEffect } from 'react'
+import { preloadModel } from '../lib/preloadModel'
 import sky from '../ocean.webp'
 import { assets } from '../config'
 
@@ -18,16 +19,16 @@ export default function Progress({
     if (total) report(Math.round(progress))
   }, [progress, total, report])
   useEffect(() => {
-    // An external GLB needs the actual renderer for KTX2 capability detection.
-    if (assets.model) return
+    const model = assets.model ? preloadModel(assets.model).catch(() => null) : null
     const loads = ['600 36px Space', '12px Plex'].map((font) => {
       manager.itemStart(font)
       return document.fonts.load(font).finally(() => manager.itemEnd(font))
     })
-    Promise.all([...loads, new ImageLoader().loadAsync(sky).then((image) => image.decode())]).then(
-      finish,
-      fail,
-    )
+    Promise.all([
+      ...loads,
+      model,
+      new ImageLoader().loadAsync(sky).then((image) => image.decode()),
+    ]).then(finish, fail)
   }, [finish, fail])
   return null
 }

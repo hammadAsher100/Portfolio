@@ -151,7 +151,12 @@ function Constellation({ current }: { current: string }) {
             <i
               key={i}
               style={{
-                transform: 'rotateY(' + 90 * (i % 4) + 'deg) rotateX(' + (i < 4 ? 30 : 150) + 'deg)',
+                transform:
+                  'rotateY(' +
+                  90 * (i % 4) +
+                  'deg) translateZ(13.5cqw) rotateX(' +
+                  (i < 4 ? 30 : 150) +
+                  'deg)',
               }}
             />
           ))}
@@ -163,7 +168,7 @@ function Constellation({ current }: { current: string }) {
               key={title}
               href={'#skill-' + i}
               title={title}
-              aria-label={'Jump to ' + title}
+              aria-label={String(i + 1).padStart(2, '0') + ' ' + title}
               aria-current={active === i ? 'location' : undefined}
               className="mono"
               style={{ left: 50 + Math.cos(angle) * 50 + '%', top: 50 + Math.sin(angle) * 50 + '%' }}

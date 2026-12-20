@@ -160,7 +160,7 @@ export function Gallery() {
               href={'#' + id(p)}
               key={p.title}
               title={p.title}
-              aria-label={'Jump to ' + p.title}
+              aria-label={String(i + 1).padStart(2, '0') + ' ' + p.title}
               aria-current={
                 (filtered.some((item) => id(item) === current) ? id(p) === current : i === 0)
                   ? 'location'

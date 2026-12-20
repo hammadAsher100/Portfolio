@@ -1,3 +1,4 @@
+import { preloadModel } from './preloadModel'
 import { fitScan } from './garment'
 import { Box3, Mesh, SkinnedMesh, Texture, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -6,7 +7,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { avatar } from '../config/avatar'
 
 export async function loadAvatar(url: string) {
-  const { scene, animations } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)
+  const { scene, animations } = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(await preloadModel(url), url.slice(0, url.lastIndexOf('/') + 1))
   const bounds = new Box3().setFromObject(scene)
   const size = bounds.getSize(new Vector3())
   const rotation = scene.rotation
@@ -46,7 +49,7 @@ export async function loadAvatar(url: string) {
     textures: [...textures].map((t) => [t.name, t.image?.width, t.image?.height]),
     clips: animations.map((a) => a.name),
     originalBounds: size.toArray(),
-    scale,
+    scale: scene.scale.y,
     rotation: rotation.toArray(),
   })
   return {

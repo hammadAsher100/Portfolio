@@ -127,14 +127,15 @@ export function Avatar({ model }: { model: Model | null }) {
       under = smooth((t - 0.29) / 0.62)
     const shake = t > 0 ? Math.sin(t * 81) * Math.exp(-12 * t) * 0.074 : 0
     camera.position.set(shake * 0.4, -q * 3 - follow(t) - depth * 13 + shake, 6)
-    object.visible = fall > 0.01 && depth < 1
+    object.visible = fall > 0 && depth < 1
     if (!object.visible) return
     const aspect = size.width / size.height
     const offset = smooth((aspect - 0.62) / 0.7)
     const idle = clock.elapsedTime
     const floating = 1 - smooth((q - 0.8) / 0.2)
     const zoom = c.entryZoom + (c.fallZoom - c.entryZoom) * floating + (c.sinkZoom - c.entryZoom) * under
-    const scale = Math.min(zoom, aspect * 2.08 + under * 0.36)
+    const frame = c.uprightZoom + (zoom - c.uprightZoom) * c.easing(Math.min(1, q / c.reach[1]))
+    const scale = Math.min(frame, aspect * 2.08 + under * 0.36)
     const side = 0.21 * 4.85 * aspect * offset * smooth(depth / 0.12)
     const sway = Math.sin(idle * 0.68 + depth * 4) * c.sway
     const lift = Math.cos(idle * 0.85) * 0.065 * (floating + under)

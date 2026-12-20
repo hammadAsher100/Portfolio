@@ -39,6 +39,14 @@ export function fitScan(scene: Group) {
       } else if (/Calf|Foot|Toe/.test(name))
         skinIndex.setComponent(i, j, index(name.slice(0, 2) + 'Thigh'))
     }
+    // Taper the flat cut into the knee so it stays inside the trouser leg when bent.
+    if (y < 0.1) {
+      const center = x > -0.042 ? 0.032 : -0.116
+      const taper = smooth((0.1 - y) / 0.09)
+      position.setX(i, center + (x - center) * (1 - 0.69 * taper))
+      position.setZ(i, z * (1 - 0.7 * taper))
+      position.setY(i, y + 0.03 * taper)
+    }
     if (y < 0.782 && y > 0.24) {
       const center = (y - 0.72) * 0.106
       const side = x - center
@@ -173,10 +181,11 @@ export function fitScan(scene: Group) {
       [-0.101, 0.057],
       [-0.052, 0.062],
       [-0.031, 0.056],
-      [-0.015, 0.056],
-      [0.013, 0.054],
-      [0.043, 0.048],
-      [0.049, 0],
+      [-0.015, 0.063],
+      [0.013, 0.061],
+      [0.026, 0.055],
+      [0.043, 0.044],
+      [0.06, 0],
     ])
     const shoe = socket(prefix + 'Foot', knee.add(new Vector3(0, -0.236, 0)))
     ellipsoid(shoe, leather, 0, -0.016, 0.016, 0.044, 0.058, 0.055)

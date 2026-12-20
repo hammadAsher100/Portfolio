@@ -104,7 +104,7 @@ void main(){
    vec3 moon=texture2D(sky,clamp(horizon,.001,.999)).rgb;
    col=mix(col,moon*.53,smoothstep(.90,1.,rise));
  }
- if(fall>.01&&depth<1.){
+ if(fall>0.&&depth<1.){
   float submerged=1.-smoothstep(-.004,.004,p.y-level);
   float caustic=noise(vec2(p.y*94.+time*1.8,dx*11.));
   vec2 bend=vec2(sin(32.*p.y+time),caustic-.5)*mix(.004,.025,ring(t,.44,.17));
