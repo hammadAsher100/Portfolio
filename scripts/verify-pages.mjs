@@ -1,13 +1,29 @@
-import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
-const files = readdirSync('site')
-const initial = files.filter((name) => /^(index|Progress|three\.core|ocean)-.*\.js$/.test(name))
-const bytes = initial.reduce((sum, name) => sum + gzipSync(readFileSync('site/' + name)).length, 0)
-console.log('Initial JS, including loading manager:', bytes, 'bytes gzip')
-assert.ok(bytes > 0 && bytes < 300000)
-for (const [, name] of readFileSync('index.html', 'utf8').matchAll(
-  /(?:href|src)="\.\/site\/([^"]+)"/g,
-)) {
-  assert.ok(existsSync('site/' + name), name)
+import { avatar } from '../src/config/avatar.ts'
+
+// Count static dependencies of both first-load entrypoints, including shared chunks exactly once.
+const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
+const initial = new Set()
+function collect(name) {
+  const chunk = manifest[name]
+  assert.ok(chunk, name)
+  if (initial.has(chunk.file)) return
+  initial.add(chunk.file)
+  for (const dependency of chunk.imports ?? []) collect(dependency)
 }
+collect('index.html')
+collect('src/scenes/Progress.tsx')
+let bytes = 0
+for (const file of initial) bytes += gzipSync(readFileSync('dist/' + file)).length
+console.log('Initial JS including loading manager', bytes, 'bytes gzip')
+assert.ok(bytes > 0 && bytes < 300000)
+for (const base of ['', 'dist/']) {
+  for (const [, name] of readFileSync(base + 'index.html', 'utf8').matchAll(
+    /(?:href|src)="\.\/site\/([^"]+)"/g,
+  ))
+    assert.ok(existsSync(base + 'site/' + name), name)
+}
+if (existsSync(avatar.path))
+  assert.ok(readFileSync('dist/' + avatar.path).equals(readFileSync(avatar.path)))

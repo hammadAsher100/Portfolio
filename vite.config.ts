@@ -18,7 +18,7 @@ else console.info('Loading', model, statSync(model).size, 'bytes')
 export default defineConfig({
   base: './',
   define: { __MODEL__: JSON.stringify(model), __SOUND__: JSON.stringify(sound) },
-  build: { assetsDir: 'site', chunkSizeWarningLimit: 1500 },
+  build: { manifest: true, assetsDir: 'site', chunkSizeWarningLimit: 1500 },
   plugins: [
     react(),
     {

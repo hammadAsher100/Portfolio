@@ -20,11 +20,29 @@ async function load(page: Page) {
 
 test('cinematic loads, visits all sections and returns to the surface', async ({ page }) => {
   await page.setViewportSize({ width: 950, height: 650 })
+  const models: string[] = []
+  let decoded = false
+  page.on('response', (res) => {
+    if (res.url().endsWith('Hammad_model.glb') && res.ok()) models.push(res.url())
+  })
+  page.on('console', (message) => {
+    if (message.text().startsWith('Avatar GLB')) decoded = true
+  })
   const errors = await load(page)
   await page.mouse.wheel(0, 100)
   await expect(page.locator('.stage.live canvas')).toBeVisible()
   expect(await page.locator('.sound').getAttribute('aria-pressed')).toBe('false')
-  for (const y of [640, 1230, 1500, 2320]) await page.evaluate((y) => scrollTo(0, y), y)
+  expect(models).toHaveLength(1)
+  expect(decoded).toBe(true)
+  for (const y of [454, 1230, 2105, 2320, 2710, 4580, 2380, 1230]) {
+    await page.evaluate(async (y) => {
+      scrollTo(0, y)
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      )
+    }, y)
+    await expect(page.locator('.stage.live canvas')).toBeVisible()
+  }
   const chapters = page.locator('main section')
   await expect(chapters).toHaveCount(9)
   for (const chapter of await chapters.all()) {
@@ -59,6 +77,8 @@ test('mobile reduced motion preserves all text, URLs and project detail fields',
     await page.keyboard.press('Escape')
   }
   expect(original.text.filter((text) => !rendered.includes(normalize(text)))).toEqual([])
+  await page.locator('.work-index a').nth(2).click()
+  await expect(page.locator('#work-3')).toBeInViewport()
   await page.locator('.print').first().click()
   await expect(page.locator('.lightbox img')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -74,6 +94,8 @@ test('mobile reduced motion preserves all text, URLs and project detail fields',
   await page.getByRole('button', { name: 'Toggle menu' }).click()
   await page.locator('.menu-panel a[href="#skills"]').click()
   await expect(page.locator('#skills')).toBeInViewport()
+  await page.locator('.star-map a').nth(3).press('Enter')
+  await expect(page.locator('#skill-3')).toBeInViewport()
   expect(errors).toEqual([])
 })
 
