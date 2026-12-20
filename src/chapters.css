@@ -449,3 +449,74 @@ footer:before {
     font-size: 14px;
   }
 }
+
+.rail-position {
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+.rail h3 {
+  max-width: 16em;
+  line-height: 1;
+}
+.rail-track {
+  --print-width: clamp(300px, 36vw, 640px);
+  padding: 76px 0 48px;
+}
+.rail-track article {
+  width: var(--print-width);
+}
+.rail-track article:last-child {
+  margin-right: calc(100% - var(--print-width));
+}
+.rail-track .print {
+  width: 94%;
+  margin: 0 auto 36px;
+  outline: 1px solid #cef2ff59;
+  outline-offset: 6px;
+  box-shadow: 0 12px 38px #0008;
+  transition:
+    transform 0.68s var(--ease),
+    outline-color 0.5s;
+}
+.rail-track .print:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.rail-track .print span {
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+.rail-track [data-front='true'] .print {
+  outline-color: var(--accent);
+}
+.cinematic .rail-track .print {
+  animation: buoy 4s ease-in-out infinite alternate;
+  transform: perspective(850px) rotateY(8deg) rotateZ(-3deg) scale(0.94);
+}
+.cinematic .rail-track article:nth-of-type(even) .print {
+  animation-delay: -2.7s;
+  transform: perspective(850px) rotateY(-7deg) rotateZ(2deg) scale(0.94);
+}
+.cinematic .rail-track article:is([data-front='true'], :focus-within, :hover) .print {
+  transform: none;
+}
+.rail-track article[data-front='true'] h4 {
+  color: var(--accent);
+}
+@media (max-width: 900px) {
+  .rail-track {
+    --print-width: min(76vw, 470px);
+    padding-top: 46px;
+  }
+  .rail > .row {
+    gap: 24px;
+  }
+  .rail-track article:nth-child(even) {
+    margin-top: 0;
+  }
+}
+@media print {
+  .rail-track article:last-child {
+    margin: 0;
+  }
+}

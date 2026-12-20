@@ -14,7 +14,14 @@ function Rail({
   enlarge: (picture: Picture) => void
 }) {
   const track = useRef<HTMLDivElement>(null!)
+  const [visible, setVisible] = useState(0)
   const drag = useRef({ start: 0, left: 0, active: false, moved: false })
+  function position() {
+    const el = track.current
+    const stride =
+      el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().left
+    setVisible(Math.min(group.items.length - 1, Math.round(el.scrollLeft / stride)))
+  }
   function step(dir: number) {
     const element = track.current
     const stride =
@@ -29,6 +36,9 @@ function Rail({
       <div className="row">
         <h3>{group.title}</h3>
         <div className="row">
+          <span className="mono rail-position">
+            {String(visible + 1).padStart(2, '0')} / {String(group.items.length).padStart(2, '0')}
+          </span>
           <button className="circle" onClick={() => step(-1)} aria-label="Previous certificate">
             ←
           </button>
@@ -41,6 +51,7 @@ function Rail({
         className="rail-track"
         tabIndex={0}
         ref={track}
+        onScroll={position}
         aria-label={group.title}
         role="region"
         onPointerDown={(e) => {
@@ -74,8 +85,8 @@ function Rail({
           if (drag.current.moved && e.detail) e.preventDefault()
         }}
       >
-        {group.items.map((c) => (
-          <article key={c.title}>
+        {group.items.map((c, index) => (
+          <article key={c.title} data-front={index === visible}>
             {c.image ? (
               <button
                 className="print"
@@ -84,7 +95,7 @@ function Rail({
                 }}
               >
                 <img draggable={false} loading="lazy" {...c.image} />
-                <span>＋</span>
+                <span aria-hidden="true">＋</span>
               </button>
             ) : (
               <div className="in-progress">{c.badge}</div>
