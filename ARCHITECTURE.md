@@ -35,3 +35,11 @@ Target 60 fps, desktop/mobile Lighthouse performance 85/70, initial JS under 300
 ## Needs from me
 
 No blocking installs. Node 24 with npm is available. Run npm ci and npx playwright install chromium on another checkout. Fonts and libraries install locally. Supply models/avatar.glb when available and optionally audio/ocean.mp3 for sound. No other assets, plugins or credentials are needed.
+
+## Implementation notes
+
+The name screen uses a 182.84 KB WebP environment texture, local Space Grotesk and IBM Plex Mono. A CSS particle layer keeps the idle cover moving until input activates the renderer. The preloader counts the image and font loads through Three’s loading manager and drei. With a GLB, the renderer starts at load so compressed textures can be decoded with the actual device capabilities. The loader releases to the static version on failure or a 14-second timeout.
+
+The descent and ascent share the same camera and viewport. The backdrop is a shader with an ocean texture above the surface and analytic shafts and caustics below. Soft foreground particles suggest depth without a full-screen depth-of-field pass. The gallery creates one additional hover renderer on fine-pointer devices in range of the projects. Skills use floating DOM labels for legibility. The original dark/light switch was retired for the requested ocean palette. The rotating roles are visible together in the extended profile. Technical controls and the title animation use the new visual language.
+
+The checked-in Pages entry is generated from the metadata shell. The integration tests use a production preview mounted at the project prefix. CI validates locally built output without a deployment token. The original asset files remain at the root so older direct links continue to resolve.
