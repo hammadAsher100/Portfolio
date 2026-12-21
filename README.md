@@ -36,19 +36,29 @@ Keep asset paths relative to the site root and preserve case, punctuation and sp
 
 [The reference inventory](tests/original.json) records the original document at commit `3d00c41`. The Node tests compare ordered fields, including all project details, and SHA-256 hashes of the 22 existing files. Chromium checks 432 text fragments after whitespace normalization, 49 link references and the project dialogs. For an intentional content change, review the corresponding reference changes separately before committing them. Never regenerate the inventory just to clear a failure.
 
-## Use a personal avatar
+## Inspect the fall
 
-1. Put a self-contained glTF 2.0 binary in `models/avatar.glb`. Vite also accepts a single differently named GLB in that directory. The configured path takes priority.
-2. Check the Vite terminal for the selected file and byte count. The browser console reports triangles, textures, bones, clip names, source bounds, scale and rotation. Missing files leave the procedural suit active. A decoding failure also falls back to the suit.
-3. Adjust [avatar.ts](src/config/avatar.ts) for another path, scale multiplier, XYZ rotation offsets in radians or exact fall and sink clip names. The loader centers the model and fits its height to two scene units, corrects a dominant Z axis and looks for named left and right arm bones to infer facing. Symmetric or unusual exports may need a manual offset. Without bones the avatar moves as one object with shader displacement.
-4. Check the fall, splash, underwater pose and dissolve in both directions. Rebuild the Pages files after changing the model. Local Draco and KTX2 decoder files are copied when a GLB exists. Meshopt decoding ships with the loader.
+Start at the top with reduced motion off. Drag the satellite or use its arrow keys. Scroll slowly through 52–323.83vh. At 900px viewport height that is 468–2914px down the page. The horizontal reach settles at roughly 798px. The arms draw in at 2621px. Continue through the splash to 5265px, then descend past the three awards. Reverse to scrub the same transition. Short screens and changing browser bars use measured positions from [useJourney](src/hooks/useJourney.ts).
 
-For a file over 5 MB, keep the original outside the site and write an optimized copy. The optional CLI can inspect and compress the export.
+Edit [poses.ts](src/config/poses.ts) and refresh the preview.
+
+- `poses.neutral`, `reach`, `brace`, `drift` and `sink` are rest-space offsets in XYZ degrees. The right side mirrors yaw and roll. Change `body` for orientation, `Upperarm` and `Forearm` for reach, `Hand` for palms, and `Spine01`, `Spine02`, `Head`, `Thigh`, `Calf` or `Foot` for posture.
+- `choreography.reach` and `brace` use approach fractions. `drift` uses entry fractions. `sink`, `struggleIn` and `struggleOut` use descent fractions. Each interval runs through `easing`.
+- Adjust `roll`, `pitch`, `sway`, `breath`, `wrist`, `asymmetry` and `struggle` for movement. The four zoom values control framing. Keep the release and impact aligned if changing the camera or scale.
+
+## Replace or rebuild the avatar
+
+The site includes [the optimized GLB](models/runtime/Hammad_model.glb). No model processing is needed on a fresh checkout. The original local export at `models/Hammad_model.glb` is gitignored. From a checkout with that file, run
 
 ```sh
-npx --yes @gltf-transform/cli inspect ../avatar-original.glb
-npx --yes @gltf-transform/cli optimize ../avatar-original.glb models/avatar.glb --compress meshopt --texture-compress webp
+npm run model
+npm test
+npm run pages
 ```
+
+The script retains mesh topology, rig and bind matrices. It encodes geometry with Meshopt and resizes the opaque color map to a 2048px JPEG. Preserve a backup before replacing either file. The supplied scan ends at the knees with the arms joined into the pockets. [garment.ts](src/lib/garment.ts) fits free sleeves, open hands, lower legs and shoes to this scan only. The hands follow wrist bones, with no finger articulation.
+
+For a different self-contained GLB, set the source and runtime paths in [avatar.ts](src/config/avatar.ts). Use an uncompressed or Meshopt GLB with ordinary image textures. A Draco or KTX2 export requires additional decoders. Other textures such as alpha masks need a custom conversion. The loader fits a 1.75 m height before framing. Check its console report and adjust scale, rotation in radians or clip names. Only the matching joint layout uses these poses. Review the rig-specific assertions in [model.test.mjs](tests/model.test.mjs) for an intentional replacement. Missing or unreadable files use a procedural suit.
 
 Only supply audio you intend to publish. Add it at `audio/ocean.mp3` and rebuild to enable the sound button. Playback starts off.
 
@@ -63,12 +73,12 @@ npm run pages
 npm run smoke
 ```
 
-`npm run build` creates an isolated `dist/` preview. **Run `npm run pages` before committing site changes.** It builds the same preview, refreshes the generated root `index.html` and `site/` assets, copies optional decoders and checks the entry budget. Commit these generated files with their sources and any supplied assets. GitHub Pages can continue serving the root of `main` under `/Portfolio/`. The [CI workflow](.github/workflows/ci.yml) validates the project on pushes and pull requests. It does not publish.
+`npm run build` creates an isolated `dist/` preview. **Run `npm run pages` before committing site changes.** It builds the same preview, refreshes the generated root `index.html` and `site/` assets, verifies the model copy and checks the entry budget. Commit these generated files with their sources and any supplied assets. GitHub Pages can continue serving the root of `main` under `/Portfolio/`. The [CI workflow](.github/workflows/ci.yml) validates the project on pushes and pull requests. It does not publish.
 
 The Playwright suite serves the build under `/Portfolio/`. It exercises WebGL, reduced motion, no WebGL, mobile overflow, search, filters, certificates, dialogs, keyboard controls and a mocked form submission.
 
 ## Performance and accessibility
 
-The still cover and embedded fonts can load before the 3D renderer starts. With the procedural avatar, the first wheel, touch, keyboard, click or scroll input activates Fiber. A supplied model starts earlier so its textures can load with the preloader. Adaptive rendering reduces DPR and the number of instanced particles and disables bloom on smaller or slower devices. Reduced motion, forced colors and missing WebGL use ordinary HTML sections with a still cover. See [ARCHITECTURE.md](ARCHITECTURE.md) for the scene and scroll timeline.
+Local fonts, the sky and the model bytes load with the counter. The first interaction or a deep link activates the WebGL renderer. On smaller or slower devices, the renderer lowers resolution and particle counts and skips bloom. Reduced motion, forced colors and missing WebGL use ordinary HTML sections and native scrolling. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full timeline, assumptions and fallback behavior.
 
-On the local production preview with the procedural avatar, initial JS including the loading manager measured 188,626 bytes gzip. Lighthouse 13.9.1 measured 98 desktop and 82 simulated mobile for performance, with accessibility at 100 for both. These scores cover the initial page load. Check frame pacing separately on real hardware and repeat measurements after adding a GLB.
+This build measured 191,963 bytes of initial JavaScript gzip including the progress manager. The separate runtime GLB is 983,052 bytes. On the local Vite production preview, Lighthouse 13.9.1 measured 95 desktop and 80 simulated mobile for performance and 100 for accessibility on both. Mobile largest contentful paint was 5.2 seconds. Load scores vary with GPU startup and machine load. Measure frame pacing during the fall and splash on the intended hardware separately.
