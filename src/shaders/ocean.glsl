@@ -150,7 +150,9 @@ void main(){
   }
  }
  col+=vec3(.61,.88,1.)*(foam*.81+spray*.28+lens*.33);
- col+=vec3(.34,.59,.8)*ring(hit,.073,.073)*(.003+.12*exp(-length(vec2(dx,p.y-level))*8.)*smoothstep(.27,.61,noise(p*34.+t)));
+ // Keep the displaced mist close to the water instead of lighting the entire lens.
+ float veil=ring(p.y,level+.04,.136)*ring(dx,0.,.42);
+ col+=vec3(.34,.59,.8)*ring(hit,.073,.073)*.086*veil;
  vec2 mouse=(vUv-.5-cursor)*vec2(aspect,1.);
  col+=vec3(.001,.062,.092)*exp(-10.*length(mouse))*wet;
  col*=1.-.68*dot(vUv-.5,vUv-.5);

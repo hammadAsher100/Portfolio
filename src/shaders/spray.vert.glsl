@@ -31,11 +31,11 @@ void main(){
   vec3 point=vec3(along+cos(a)*radius,-4.06+y,sin(a)*radius);
   vec4 eye=viewMatrix*vec4(point,1.);
   vec2 v=normalize(vec2(cos(a)*(1.2+3.83*r),speed-36.8*s));
-  float size=.005+.022*pow(f,6.)+.007*z;
+  float size=.005+.017*pow(f,6.)+.006*z;
   if(mist)size*=5.8;
   vec2 plane=vec2(v.y,-v.x)*tex.x+v*tex.y*(1.+abs(speed-36.8*s)*.145);
   eye.xy+=plane*size;
-  alpha=step(0.,s)*smoothstep(-.018,.026,y)*(1.-smoothstep(.31,.52,t))*(.38+.61*r);
+  alpha=step(0.,s)*smoothstep(-.018,.026,y)*(1.-smoothstep(.31,.52,t))*(.32+.56*r);
   if(mist)alpha*=.067;
   air=1.;
   gl_Position=projectionMatrix*eye;
