@@ -25,6 +25,7 @@ yarn-error.log*
 *.tmp
 *.temp
 .cache/
+.wrangler/
 
 # Build outputs (if you add build tools later)
 dist/

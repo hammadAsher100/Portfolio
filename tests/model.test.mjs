@@ -130,3 +130,21 @@ test('quaternion poses are continuous and independent of scroll history at a fix
     a.forEach((rot, i) => assert.ok(rot.angleTo(b[i]) < 0.002))
   }
 })
+
+test('the Blender sheet decodes with contact, impulse and breakup shapes', async () => {
+  await MeshoptDecoder.ready
+  const io = new NodeIO()
+    .registerExtensions(ALL_EXTENSIONS)
+    .registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
+  const doc = await io.read('src/scenes/impact.glb')
+  const sheet = doc
+    .getRoot()
+    .listNodes()
+    .find((n) => n.getName() === 'EntrySheet')
+    .getMesh()
+    .listPrimitives()[0]
+  assert.equal(sheet.listTargets().length, 2)
+  const count = sheet.getAttribute('POSITION').getCount()
+  assert.equal(count, sheet.getAttribute('TEXCOORD_0').getCount())
+  for (const shape of sheet.listTargets()) assert.equal(shape.getAttribute('POSITION').getCount(), count)
+})

@@ -1,7 +1,14 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { existsSync, readFileSync, cpSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, cpSync, writeFileSync, readdirSync, statSync } from 'node:fs'
 import { avatar } from './src/config/avatar'
+
+const original = 'https://hammadasher100.github.io/Portfolio/'
+const host = new URL(process.env.SITE_URL || original)
+if (host.protocol !== 'https:' || host.search || host.hash || host.username || host.password)
+  throw Error('SITE_URL must be a public HTTPS URL without credentials, query or fragment')
+const site = host.href.replace(/\/?$/, '/')
+const metadata = (path: string) => readFileSync(path, 'utf8').replaceAll(original, () => site)
 
 const folder = 'models'
 const candidates = existsSync(folder) ? readdirSync(folder).filter((name) => /\.glb$/i.test(name)) : []
@@ -28,19 +35,19 @@ export default defineConfig({
     react(),
     {
       name: 'pages-shell',
-      transformIndexHtml: { order: 'pre', handler: () => readFileSync('src/data/shell.html', 'utf8') },
+      transformIndexHtml: { order: 'pre', handler: () => metadata('src/data/shell.html') },
       configureServer(server) {
         server.watcher.on('all', (event, path) => {
           if (event !== 'change' && /\.(glb|mp3)$/i.test(path)) void server.restart()
         })
       },
       closeBundle() {
+        for (const name of ['robots.txt', 'sitemap.xml']) writeFileSync('dist/' + name, metadata(name))
         for (const file of [
           'images',
           'certificates',
           '404.html',
-          'robots.txt',
-          'sitemap.xml',
+
           'Hammad_Asher_Resume.pdf',
           'favicon.png',
           'apple-touch-icon.png',
