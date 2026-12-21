@@ -304,7 +304,7 @@ footer:before {
   #projects > article:nth-of-type(even) .exhibit {
     order: 1;
   }
-  .cinematic .exhibit .preview {
+  .cinematic .exhibit .mono {
     animation: buoy 4.6s ease-in-out infinite alternate;
   }
   @supports (animation-timeline: view()) {
@@ -487,12 +487,16 @@ footer:before {
 .rail-track [data-front='true'] .print {
   outline-color: var(--accent);
 }
-.cinematic .rail-track .print {
+.cinematic .rail-track .print span {
   animation: buoy 4s ease-in-out infinite alternate;
+}
+.cinematic .rail-track article:nth-of-type(even) .print span {
+  animation-delay: -2.7s;
+}
+.cinematic .rail-track .print {
   transform: perspective(850px) rotateY(8deg) rotateZ(-3deg) scale(0.94);
 }
 .cinematic .rail-track article:nth-of-type(even) .print {
-  animation-delay: -2.7s;
   transform: perspective(850px) rotateY(-7deg) rotateZ(2deg) scale(0.94);
 }
 .cinematic .rail-track article:is([data-front='true'], :focus-within, :hover) .print {
