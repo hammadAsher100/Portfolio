@@ -28,6 +28,7 @@ void main(){
  float alpha=(.27+foam*.53+.18*fresnel)*max(lace,.16*lip)*sheet;
  if(detail.y<0.)alpha*=.55;
  gl_FragColor=vec4(colour,alpha);
+ #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }
 

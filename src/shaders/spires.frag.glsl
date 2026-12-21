@@ -15,5 +15,6 @@ void main(){
  ice+=vec3(.075,.56,.72)*(edge*.42+vein*.18+seam*.65+cap*.63+windows*.65)*(.23+shimmer);
  float fade=smoothstep(1.,4.,eye.z)*(1.-smoothstep(13.,29.,eye.z));
  gl_FragColor=vec4(mix(ice,vec3(.002,.04,.066),fog*.6),visibility*fade*.67);
+ #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }

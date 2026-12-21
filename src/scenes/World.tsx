@@ -3,10 +3,11 @@ import canyonSrc from '../canyon.webp'
 import cavernSrc from '../cavern.webp'
 import { City } from './City'
 import { follow, phase } from '../lib/entry'
-import { EffectComposer, Bloom } from '@react-three/postprocessing'
+import { EffectComposer, Bloom, DepthOfField, ToneMapping } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, useFBO } from '@react-three/drei'
-import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, useRef, useCallback } from 'react'
 import {
   DefaultLoadingManager as manager,
   Scene,
@@ -21,6 +22,7 @@ import {
   type ShaderMaterial,
 } from 'three'
 import skySrc from '../ocean.webp'
+import { choreography } from '../config/poses'
 import { assets, motion } from '../config'
 import { journey } from '../lib/journey'
 import { loadAvatar, type Model } from '../lib/loadAvatar'
@@ -63,6 +65,7 @@ function Environment({
       time: { value: 0 },
       fall: { value: 0 },
       impact: { value: motion.impact },
+      vanish: { value: new Vector2(...choreography.vanish) },
       depth: { value: 0 },
       rise: { value: 0 },
       aspect: { value: 1 },
@@ -127,7 +130,14 @@ function Environment({
 function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quality: number }) {
   const gl = useThree((s) => s.gl)
   const [actors] = useState(() => new Scene())
-  const target = useFBO({ type: UnsignedByteType, samples: quality === 1 ? 2 : 0 })
+  const target = useFBO({ type: UnsignedByteType })
+  const samples = quality === 1 ? 2 : 0
+  useLayoutEffect(() => {
+    if (target.samples !== samples) {
+      target.dispose()
+      target.samples = samples
+    }
+  }, [samples, target])
   // Render just the body with alpha so reflected and submerged pixels use the exact pose.
   useFrame(({ gl, camera }) => {
     if (journey.fall <= 0 || journey.depth >= 1) return
@@ -168,7 +178,10 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
       fonts,
     ])
       .then(([sky, model, canyon, cavern]) => {
-        sky.colorSpace = canyon.colorSpace = cavern.colorSpace = SRGBColorSpace
+        for (const tex of [sky, canyon, cavern]) {
+          tex.colorSpace = SRGBColorSpace
+          tex.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy())
+        }
         loaded = { sky, model, canyon, cavern }
         if (cancelled) release()
         else setResources(loaded)
@@ -205,6 +218,24 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
     </>
   )
 }
+function Finish() {
+  const [city, setCity] = useState(false)
+  useFrame(() => {
+    const open = journey.portal > 0.78
+    if (open !== city) setCity(open)
+  })
+  return (
+    <EffectComposer multisampling={2}>
+      {city ? (
+        <DepthOfField focusDistance={9} focusRange={15} bokehScale={1.2} resolutionScale={0.5} />
+      ) : (
+        <></>
+      )}
+      <Bloom mipmapBlur intensity={0.29} luminanceThreshold={0.76} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+    </EffectComposer>
+  )
+}
 export default function World({ ready, fail }: Props) {
   const [drawn, setDrawn] = useState(false)
   useEffect(() => {
@@ -214,27 +245,34 @@ export default function World({ ready, fail }: Props) {
     setDrawn(true)
     ready()
   }, [ready])
-  const [low, setLow] = useState(innerWidth < 850)
+  const [tier, setTier] = useState(innerWidth < 850 ? 1 : 2)
+  const promoted = useRef(false)
+  const dpr = tier === 2 ? 2 : tier === 1 ? 1.15 : innerWidth < 850 ? 0.83 : 0.62
   return (
-    <div className={drawn ? 'stage live' : 'stage idle'} aria-hidden>
+    <div data-tier={tier} className={drawn ? 'stage live' : 'stage idle'} aria-hidden>
       <Canvas
         camera={{ fov: 44, position: [0, 0, 6] }}
-        dpr={low ? 0.85 : Math.min(1.5, devicePixelRatio)}
+        dpr={Math.min(dpr, devicePixelRatio)}
         gl={{ alpha: false, antialias: false, powerPreference: 'high-performance' }}
-        flat
       >
         <PerformanceMonitor
-          onDecline={() => setLow(true)}
-          onIncline={() => setLow(innerWidth < 850)}
-          flipflops={2}
-          onFallback={() => setLow(true)}
+          ms={220}
+          iterations={3}
+          threshold={0.65}
+          bounds={() => [53, 63]}
+          onDecline={({ fps }) => {
+            setTier(fps < 30 ? 0 : Math.max(0, tier - 1))
+          }}
+          onIncline={() => {
+            // Allow one recovery after warmup, then avoid rebuilding the composer on every fluctuation.
+            if (tier < 2 && !promoted.current) {
+              promoted.current = true
+              setTier(tier + 1)
+            }
+          }}
         />
-        {!low && (
-          <EffectComposer multisampling={0}>
-            <Bloom mipmapBlur intensity={0.25} luminanceThreshold={0.76} />
-          </EffectComposer>
-        )}
-        <Stage ready={firstFrame} fail={fail} quality={low ? 0.38 : 1} />
+        {tier === 2 && <Finish />}
+        <Stage ready={firstFrame} fail={fail} quality={[0.36, 0.68, 1][tier]} />
       </Canvas>
     </div>
   )

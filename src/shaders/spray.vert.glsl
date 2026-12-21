@@ -1,6 +1,6 @@
 attribute vec3 seed;
 uniform float portal,route;
-uniform vec2 cursor;
+uniform vec2 cursor,vanish;
 uniform float time,aspect,fall,depth,rise,impact;
 varying vec2 tex;
 varying float alpha,bubble;
@@ -48,13 +48,17 @@ void main(){
    vec2 wake=vec2(.5+cos(a)*(.067+r*.21)*(t+.32)/aspect,.09+seed.y*.89+(t-.53)*.96);
    c=mix(c,mix(plume,wake,burst),step(seed.z,.83)*(1.-smoothstep(.91,1.,depth)));
    quad*=1.+bubble*(.55+2.75*pow(f,7.));
-   alpha=(.12+.39*r)*bubble*max(burst*.69,step(.68,seed.z));
+   alpha=(.12+.39*r)*bubble*max(burst*.52,step(.68,seed.z));
    if(seed.z>.966){quad*=4.;alpha*=.27;bubble*=.1;}
-   if(depth>.81 && depth<1. && seed.z>.68){
-    float k=smoothstep(.81,1.,depth);
-    c=vec2(x,.39)+vec2(cos(a)*(.24+k*.55)/aspect,sin(a)*.41+k*.86)*seed.y;
-    alpha=mix(alpha,.98,sin(k*3.14159));quad*=1.+sin(k*3.14159)*2.;
-    bubble=1.-sin(k*3.14159)*.84;
+   if(depth>vanish.x && depth<1. && seed.z>.68){
+    float k=smoothstep(vanish.x,1.,depth);
+    float glow=sin(k*3.14159);
+    float gather=smoothstep(.0,.21,k)*(1.-smoothstep(.78,1.,k));
+    vec2 cloud=vec2(x,.39)+vec2(cos(a)*(.24+k*.55)/aspect,sin(a)*.41+k*.86)*seed.y;
+    c=mix(c,cloud,gather);
+    alpha=mix(alpha,.94,glow)*(1.-smoothstep(vanish.y,1.,depth)*gather);
+    quad*=1.+glow*1.18;
+    bubble=1.-glow*.84;
    }
  }
  if(portal>0.){

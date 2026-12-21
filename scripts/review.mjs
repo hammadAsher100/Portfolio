@@ -2,7 +2,9 @@ import { chromium } from 'playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import sharp from 'sharp'
 const [stage = 'review', mode = 'full'] = process.argv.slice(2)
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+const browser = await chromium.launch(
+  process.env.GPU ? { channel: 'chromium' } : { args: ['--enable-unsafe-swiftshader'] },
+)
 const home = process.env.URL || 'http://localhost:5173/'
 const positions = Array.from({ length: 11 }, (_, i) => i * 10)
 const shots = [
@@ -52,7 +54,10 @@ for (const [width, height] of [
   await page.waitForSelector('h1')
   await page.waitForSelector('.loader', { state: 'detached' })
   await page.mouse.wheel(0, 50)
-  await page.waitForSelector('.stage.live', { timeout: 45000 })
+  await page.waitForSelector('.stage.live', { timeout: 45000 }).catch((e) => {
+    console.error(errors)
+    throw e
+  })
   const info = await page.evaluate(() => {
     const gl = document.querySelector('canvas').getContext('webgl2')
     const ext = gl.getExtension('WEBGL_debug_renderer_info')
@@ -132,7 +137,9 @@ for (const [width, height] of [
       return { frames: ms.length, mean: avg, p50: ms[37], p95: ms[71], fps: 1000 / avg }
     })
   }
-  console.log(width, info.renderer, info.timing, errors)
+  info.tier = await page.locator('.stage').getAttribute('data-tier')
+  info.overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  console.log(width, info.renderer, info.tier, info.timing, errors)
   save()
   if (errors.length) process.exitCode = 1
   await page.close()

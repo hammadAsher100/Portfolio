@@ -55,7 +55,7 @@ export function dissolveMaterial(root: Group, unrigged: boolean) {
     }
   })
   return (t: number) => {
-    wet.value = smooth((journey.fall - 0.51) / 0.35)
+    wet.value = smooth((journey.fall - c.approachEnd) / 0.35)
     seconds.value = t
     dissolve.value = smooth((journey.depth - c.vanish[0]) / (c.vanish[1] - c.vanish[0]))
   }

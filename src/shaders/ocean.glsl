@@ -154,7 +154,10 @@ void main(){
  vec2 mouse=(vUv-.5-cursor)*vec2(aspect,1.);
  col+=vec3(.001,.062,.092)*exp(-10.*length(mouse))*wet;
  col*=1.-.68*dot(vUv-.5,vUv-.5);
+ // Retain texture detail in the dark fabrics and moon under the ACES shoulder.
+ col+=.074*sqrt(max(col,vec3(0.)))*(1.-smoothstep(.04,.32,col.g));
  gl_FragColor=vec4(col,1.);
+ #include <tonemapping_fragment>
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(hash(gl_FragCoord.xy+floor(time*12.))-.5)*.009;
 }
