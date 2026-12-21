@@ -25,5 +25,5 @@ for (const base of ['', 'dist/']) {
   ))
     assert.ok(existsSync(base + 'site/' + name), name)
 }
-if (existsSync(avatar.path))
-  assert.ok(readFileSync('dist/' + avatar.path).equals(readFileSync(avatar.path)))
+for (const path of [avatar.path, avatar.hd])
+  assert.ok(readFileSync('dist/' + path).equals(readFileSync(path)), path)
