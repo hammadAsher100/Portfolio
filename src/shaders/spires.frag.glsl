@@ -12,8 +12,8 @@ void main(){
  float vein=pow(.5+.5*sin(local.x*472.+local.z),12.);
  vec3 ice=mix(vec3(.0006,.003,.013),vec3(.002,.081,.115),smoothstep(-.4,.85,light)*height);
  float windows=step(.79,fract(local.x*32.))*step(.83,fract(height*47.))*step(.64,fract(sin(floor(height*47.)*local.z)*875.23));
- ice+=vec3(.075,.56,.72)*(edge*.62+vein*.23+seam+cap*.75+windows*.65)*(.23+shimmer);
+ ice+=vec3(.075,.56,.72)*(edge*.42+vein*.18+seam*.65+cap*.63+windows*.65)*(.23+shimmer);
  float fade=smoothstep(1.,4.,eye.z)*(1.-smoothstep(13.,29.,eye.z));
- gl_FragColor=vec4(mix(ice,vec3(.002,.04,.066),fog*.6),visibility*fade*.89);
+ gl_FragColor=vec4(mix(ice,vec3(.002,.04,.066),fog*.6),visibility*fade*.67);
  #include <colorspace_fragment>
 }

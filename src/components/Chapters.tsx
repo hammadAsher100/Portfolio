@@ -6,7 +6,11 @@ export function Heading({ id }: { id: keyof typeof profile.headings }) {
     <header>
       <h2>
         <small className="mono">{number}</small>
-        {title}
+        {title.split(' ').map((word, i) => (
+          <span className="word" key={i}>
+            {word}{' '}
+          </span>
+        ))}
       </h2>
       {subtitle && <p>{subtitle}</p>}
     </header>

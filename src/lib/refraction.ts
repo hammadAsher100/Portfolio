@@ -15,11 +15,13 @@ import fragmentShader from '../shaders/refraction.glsl?raw'
 // One reusable hover surface keeps the gallery independent of the number of records.
 export function refraction() {
   const renderer = new WebGLRenderer({ alpha: true })
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   const canvas = renderer.domElement
   const scene = new Scene(),
     camera = new Camera()
   const texture = new Texture()
   texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 4
   const uniforms = { photo: { value: texture }, pointer: { value: new Vector2() }, time: { value: 0 } }
   const panel = new Mesh(
     new PlaneGeometry(),

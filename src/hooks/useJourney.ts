@@ -8,7 +8,7 @@ export function useJourney(animated: boolean) {
     const award = document.querySelector<HTMLElement>('#achievements')!
     const end = document.querySelector<HTMLElement>('#about')!
     const hero = document.querySelector<HTMLElement>('#hero')!
-    const sections = Array.from(document.querySelectorAll('main section'))
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('main section'))
     const reading = document.querySelector<HTMLOutputElement>('.gauge output')
     const locations = sections.slice(2)
     const count = document.querySelector<HTMLElement>('.location-count')
@@ -30,13 +30,13 @@ export function useJourney(animated: boolean) {
         const next = locations[index + 1]?.offsetTop ?? max + 0.5 * h
         journey.route = index + clamp((focus - top) / Math.max(1, next - top))
       } else journey.route = 0
-      if (count)
-        count.textContent =
-          index < 0 ? '' : String(index + 1).padStart(2, '0') + ' / 0' + locations.length
       journey.rise = clamp((y - diveEnd) / Math.max(1, max - diveEnd))
       journey.progress = y / max
-      const current = sections.findLast((el) => el.getBoundingClientRect().top < h * 0.48)?.id || 'hero'
+      const current = locations[index]?.id ?? (award.offsetTop <= focus ? award.id : hero.id)
       if (previous !== current) {
+        if (count)
+          count.textContent =
+            index < 0 ? '' : String(index + 1).padStart(2, '0') + ' / 0' + locations.length
         document.querySelectorAll('nav a').forEach((a) => {
           if (a.getAttribute('href') === '#' + current) a.setAttribute('aria-current', 'location')
           else a.removeAttribute('aria-current')

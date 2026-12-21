@@ -24,11 +24,11 @@
     12px Plex,
     monospace;
   text-transform: uppercase;
-  clip-path: inset(0);
+  clip-path: polygon(0 0, 100% 0, 100% 110%, 50% 100%, 0 110%);
   transition: clip-path var(--ease);
 }
 .loader.lift {
-  clip-path: inset(0 0 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 0, 50% -14%, 0 0);
   pointer-events: none;
 }
 .assembly,
@@ -68,4 +68,24 @@
   height: 100%;
   background: var(--accent);
   transform-origin: left;
+}
+
+.loader:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 49.94%, #82deff25 50%, transparent 50.06%),
+    linear-gradient(transparent 49.94%, #82deff25 50%, transparent 50.06%);
+  scale: 1;
+  transition: scale 0.6s var(--ease);
+}
+.loader.lift:after {
+  scale: 1 0.01;
+}
+.loader.lift .load-name,
+.loader.lift .loading {
+  translate: 0 -4vh;
+  transition: translate 0.65s var(--ease);
 }

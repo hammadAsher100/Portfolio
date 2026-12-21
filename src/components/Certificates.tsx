@@ -16,18 +16,20 @@ function Rail({
   const track = useRef<HTMLDivElement>(null!)
   const [visible, setVisible] = useState(0)
   const drag = useRef({ start: 0, left: 0, active: false, moved: false })
+  function stride() {
+    const cards = track.current.children
+    return cards[1]?.getBoundingClientRect().left - cards[0].getBoundingClientRect().left || 1
+  }
   function position() {
     const el = track.current
-    const stride =
-      el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().left
-    setVisible(Math.min(group.items.length - 1, Math.round(el.scrollLeft / stride)))
+    const progress = el.scrollLeft / stride()
+    setVisible(Math.max(0, Math.min(group.items.length - 1, Math.round(progress))))
+    el.style.setProperty('--spin', -Math.sin(progress * Math.PI * 2) * 31 + 'deg')
   }
   function step(dir: number) {
     const element = track.current
-    const stride =
-      element.children[1].getBoundingClientRect().left - element.children[0].getBoundingClientRect().left
     element.scrollBy({
-      left: dir * stride,
+      left: dir * stride(),
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
   }
@@ -49,6 +51,7 @@ function Rail({
       </div>
       <div
         className="rail-track"
+        onDragStart={(e) => e.preventDefault()}
         tabIndex={0}
         ref={track}
         onScroll={position}

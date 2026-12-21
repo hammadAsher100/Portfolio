@@ -68,6 +68,7 @@ vec3 abyss(vec2 p){
    vec3 city=texture2D(cavern,sceneUV,1.6*wave).rgb;
    float fog=noise(sceneUV*5.+time*.022)*.6+noise(sceneUV*14.-time*.04)*.4;
    city=city*(.95-.24*fog)+vec3(.0004,.012,.022)*fog;
+   city*=1.-.73*smoothstep(.72,1.,portal);
    water=mix(water,city,1.-smoothstep(-.058,.058,rim));
    water+=vec3(.2,.89,1.)*(wave*(.015+streaks*.095)+edge*(.48+1.05*streaks))*sin(portal*3.14159);
  }

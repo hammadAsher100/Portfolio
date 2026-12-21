@@ -39,13 +39,12 @@ export function City() {
     u.cursor.value.set(journey.pointerX, journey.pointerY)
   })
   return (
-    <instancedMesh ref={towers} args={[undefined, undefined, 144]} frustumCulled={false}>
+    <instancedMesh renderOrder={1} ref={towers} args={[undefined, undefined, 144]} frustumCulled={false}>
       <cylinderGeometry args={[0.72, 1, 1, 6, 1]} />
       <shaderMaterial
         ref={glass}
         transparent
         depthWrite
-        renderOrder={1}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
         uniforms={{ time: { value: 0 }, visibility: { value: 0 }, cursor: { value: new Vector2() } }}

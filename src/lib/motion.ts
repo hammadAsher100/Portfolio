@@ -45,6 +45,16 @@ export function activate() {
           scrollTrigger: { trigger: target, start: 'top 99%', end: 'top 77%', scrub: true },
         })
       })
+    gsap.utils.toArray<HTMLElement>('.chapter h2').forEach((trigger) => {
+      gsap.from(trigger.querySelectorAll('.word'), {
+        yPercent: 42,
+        opacity: 0.18,
+        rotateX: 35,
+        stagger: 0.13,
+        ease: 'power2.out',
+        scrollTrigger: { trigger, start: 'top 95%', end: 'top 60%', scrub: true },
+      })
+    })
     gsap.fromTo(
       '.timeline',
       { '--path': 0 },
@@ -68,6 +78,14 @@ export function activate() {
     journey.pointerY = 0.5 - e.clientY / innerHeight
     if (e.pointerType !== 'mouse') return
     const target = (e.target as Element).closest('a,button,summary')
+    const hit = e.target as Element
+    cursor.dataset.label = hit.closest('.preview,.print')
+      ? '＋'
+      : hit.closest('.rail-track,.satellite')
+        ? '↔'
+        : hit.closest('a')
+          ? '↗'
+          : ''
     cursor.classList.toggle('over', !!target)
     cursor.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)'
     if (target === cta) {

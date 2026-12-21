@@ -49,6 +49,16 @@ test('cinematic loads, visits all sections and returns to the surface', async ({
     await chapter.evaluate((el) => el.scrollIntoView())
     await expect(chapter).toBeInViewport()
   }
+  await expect(page.locator('.location-count')).toHaveText('07 / 07')
+  const print = page.locator('.print').first()
+  await print.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const box = (await print.boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.9, box.y + 80)
+  await page.mouse.down()
+  await page.mouse.move(8, box.y + 80, { steps: 6 })
+  await page.mouse.up()
+  await expect(page.locator('.rail-position').first()).toContainText('02 /')
+  await expect(page.locator('.lightbox')).toBeHidden()
   await page.locator('.wordmark').click()
   await expect(page.locator('h1')).toBeInViewport()
   await expect(page.locator('.stage.live canvas')).toBeVisible()
