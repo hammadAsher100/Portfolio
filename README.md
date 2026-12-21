@@ -4,7 +4,7 @@
 
 ![Name screen above the ocean](og-preview.png)
 
-The site runs on React, strict TypeScript and Vite. Scroll from the lunar horizon through the competition results, then surface through the portfolio. Open the menu to jump to any chapter. Ctrl or Cmd + K searches sections, skills and projects. Use Tab to reach controls, Escape to dismiss dialogs and the arrow buttons or a swipe to browse certificate collections.
+The site runs on React, strict TypeScript and Vite. Scroll from the lunar horizon through the competition results, then enter the submerged city and travel through seven locations. Open the menu to jump to any chapter. Ctrl or Cmd + K searches sections, skills and projects. Use Tab to reach controls, Escape to dismiss dialogs and the arrow buttons or a swipe to browse certificate collections.
 
 ## Run locally
 
@@ -38,17 +38,17 @@ Keep asset paths relative to the site root and preserve case, punctuation and sp
 
 ## Inspect the fall
 
-Start at the top with reduced motion off. Drag the satellite or use its arrow keys. Scroll slowly through 52–323.83vh. At 900px viewport height that is 468–2914px down the page. The horizontal reach settles at roughly 798px. The arms draw in at 2621px. Continue through the splash to 5265px, then descend past the three awards. Reverse to scrub the same transition. Short screens and changing browser bars use measured positions from [useJourney](src/hooks/useJourney.ts).
+Start at the top with reduced motion off. Drag the satellite or use its arrow keys. Scroll slowly through 52–323.83vh. At 900px viewport height that is 468–2914px down the page. The horizontal reach settles at roughly 798px. The raised arm starts to lower at 2474px. Continue through the splash to 5265px, then descend past the three awards. Reverse to scrub the same transition. Short screens and changing browser bars use measured positions from [useJourney](src/hooks/useJourney.ts).
 
 Edit [poses.ts](src/config/poses.ts) and refresh the preview.
 
-- `poses.neutral`, `reach`, `brace`, `drift` and `sink` are rest-space offsets in XYZ degrees. The right side mirrors yaw and roll. Change `body` for orientation, `Upperarm` and `Forearm` for reach, `Hand` for palms, and `Spine01`, `Spine02`, `Head`, `Thigh`, `Calf` or `Foot` for posture.
-- `choreography.reach` and `brace` use approach fractions. `drift` uses entry fractions. `sink`, `struggleIn` and `struggleOut` use descent fractions. Each interval runs through `easing`.
-- Adjust `roll`, `pitch`, `sway`, `breath`, `wrist`, `asymmetry` and `struggle` for movement. The four zoom values control framing. Keep the release and impact aligned if changing the camera or scale.
+- `poses.neutral`, `reach`, `brace`, `drift` and `sink` are rest-space offsets in XYZ degrees. The left arm reaches. The three triples in `looseArm` control the right upper arm, forearm and wrist. The right side mirrors yaw and roll. Change `body` for orientation, `Upperarm` and `Forearm` for reach, `Hand` for palms, and `Spine01`, `Spine02`, `Head`, `Thigh`, `Calf` or `Foot` for posture.
+- `choreography.reach` and `brace` use approach fractions. `drift` uses entry fractions. `sink` and `vanish` use descent fractions. `easing` shapes the approach. `spring` sets the damped response for entry and descent. `turnLimit` bounds base rotation per authored second of `entrySeconds` and `sinkSeconds`. Fast scrubbing moves through that timeline faster.
+- Adjust `roll`, `pitch`, `sway`, `breath`, `wrist`, `finger` and `legOffset` for movement. The four zoom values control framing. Keep the release and impact aligned if changing the camera or scale.
 
 ## Replace or rebuild the avatar
 
-The site includes [the optimized GLB](models/runtime/Hammad_model.glb). No model processing is needed on a fresh checkout. The original local export at `models/Hammad_model.glb` is gitignored. From a checkout with that file, run
+The site includes [2K](models/runtime/Hammad_model.glb) and [4K](models/runtime/Hammad_4k.glb) Meshopt variants. The loader selects 4K from 901 CSS pixels wide. No model processing is needed on a fresh checkout. The original local export at `models/Hammad_model.glb` is gitignored. From a checkout with that file, run
 
 ```sh
 npm run model
@@ -56,9 +56,9 @@ npm test
 npm run pages
 ```
 
-The script retains mesh topology, rig and bind matrices. It encodes geometry with Meshopt and resizes the opaque color map to a 2048px JPEG. Preserve a backup before replacing either file. The supplied scan ends at the knees with the arms joined into the pockets. [garment.ts](src/lib/garment.ts) fits free sleeves, open hands, lower legs and shoes to this scan only. The hands follow wrist bones, with no finger articulation.
+For this optional rebuild, set `BLENDER` to the Blender executable or put it on PATH. The script also checks `D:/Ai/blender.exe`. It copies the original to a temporary directory, runs [fit.py](tools/blender/fit.py) in background mode, checks all 41 joint names and 17,579 triangles and encodes the existing 4096px color map as two JPEG sizes. Only the runtime files are replaced. To specify a source, use `npm run model -- path/to/source.glb`. The supplied scan ends at the knees with the arms joined into the pockets. [garment.ts](src/lib/garment.ts) fits free sleeves, open hands, lower legs and shoes to this scan only. The hands follow wrist bones and use separate pivots for finger motion. A replacement model with different topology needs its own export process.
 
-For a different self-contained GLB, set the source and runtime paths in [avatar.ts](src/config/avatar.ts). Use an uncompressed or Meshopt GLB with ordinary image textures. A Draco or KTX2 export requires additional decoders. Other textures such as alpha masks need a custom conversion. The loader fits a 1.75 m height before framing. Check its console report and adjust scale, rotation in radians or clip names. Only the matching joint layout uses these poses. Review the rig-specific assertions in [model.test.mjs](tests/model.test.mjs) for an intentional replacement. Missing or unreadable files use a procedural suit.
+For different self-contained GLBs, set the source and both runtime paths in [avatar.ts](src/config/avatar.ts). Use an uncompressed or Meshopt GLB with ordinary image textures. A Draco or KTX2 export requires additional decoders. Other textures such as alpha masks need a custom conversion. The loader fits a 1.75 m height before framing. Check its console report and adjust scale, rotation in radians or clip names. Only the matching joint layout uses these poses. Review the rig-specific assertions in [model.test.mjs](tests/model.test.mjs) for an intentional replacement. Missing or unreadable files use a procedural suit.
 
 Only supply audio you intend to publish. Add it at `audio/ocean.mp3` and rebuild to enable the sound button. Playback starts off.
 
@@ -81,4 +81,4 @@ The Playwright suite serves the build under `/Portfolio/`. It exercises WebGL, r
 
 Local fonts, the sky and the model bytes load with the counter. The first interaction or a deep link activates the WebGL renderer. On smaller or slower devices, the renderer lowers resolution and particle counts and skips bloom. Reduced motion, forced colors and missing WebGL use ordinary HTML sections and native scrolling. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full timeline, assumptions and fallback behavior.
 
-This build measured 191,993 bytes of initial JavaScript gzip including the progress manager. The separate runtime GLB is 983,052 bytes. On the local Vite production preview before the final gallery fallback fix, Lighthouse 13.9.1 measured 95 desktop and 80 simulated mobile for performance and 100 for accessibility on both. Mobile largest contentful paint was 5.2 seconds. Load scores vary with GPU startup and machine load. Measure frame pacing during the fall and splash on the intended hardware separately.
+Run `node scripts/review.mjs review` against the dev server on port 5173. Set `GPU=1` in the environment for full Chromium and check the renderer in the report. Each viewport under `.cache/review/review/` receives a page sheet, three cinematic sheets, an iris sequence, full-size frames and a JSON log. Frame intervals measure a warm 75-frame scroll separately from screenshots. The review flags a frozen scene if the fall and underwater samples are too similar. See [the review](ART-REVIEW.md) for the measurements and limits.
