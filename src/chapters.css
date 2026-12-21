@@ -743,3 +743,29 @@ footer {
     width: 100%;
   }
 }
+
+@media (max-width: 900px) {
+  .cinematic #achievements {
+    background: transparent;
+  }
+  .cinematic .zone > div {
+    background: radial-gradient(ellipse at 40% 46%, #00101deb, #00122299 58%, transparent 75%);
+    text-shadow:
+      0 1px 5px #000,
+      0 2px 14px #001421;
+  }
+  .cinematic .zone {
+    padding-block: 21svh 42svh;
+  }
+}
+.cinematic #achievements {
+  padding-bottom: 200svh;
+}
+.cinematic #achievements header {
+  max-width: 57%;
+}
+@media (max-width: 900px) {
+  .cinematic #achievements header {
+    max-width: none;
+  }
+}

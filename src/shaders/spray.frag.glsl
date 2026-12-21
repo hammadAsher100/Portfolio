@@ -7,5 +7,5 @@ void main(){
  float drop=1.-smoothstep(.09,.5,d);
  float glint=1.-smoothstep(.01,.15,length(tex-vec2(.13,.24)));
  float a=mix(drop,rim*.85+glint+.074*drop,bubble);
- gl_FragColor=vec4(mix(vec3(.49,.81,1.),vec3(.93,1.,1.),air+glint),alpha*mix(a,drop+.24*rim,air));
+ gl_FragColor=vec4(mix(vec3(.38,.87,1.),vec3(.93,1.,1.),air+glint),alpha*mix(a,drop+.24*rim,air));
 }

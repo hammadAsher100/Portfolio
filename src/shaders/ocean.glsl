@@ -14,7 +14,7 @@ float noise(vec2 p){
 float ring(float d,float radius,float w){return 1.-smoothstep(0.,w,abs(d-radius));}
 vec3 surface(vec2 p,float hit){
  float portrait=1.-smoothstep(.72,1.25,aspect);
- float scale=mix(1.,.61,portrait);
+ float scale=mix(1.,mix(.61,1.,smoothstep(0.,.09,fall)),portrait);
  vec2 uv=(p-vec2(.5,1.-portrait*.045))/scale+vec2(.5,1.);
  float anchor=mix(.5,.72,portrait);
  uv.x=(uv.x-anchor)*min(aspect*.5,1.)+anchor;
@@ -80,11 +80,11 @@ void main(){
  float dx=(p.x-.5)*aspect;
  if(t<.62){
   float rush=smoothstep(.08,.43,t);
-  vec2 ripple=vec2(dx,(p.y-level)*mix(4.5,2.2,rush));
+  vec2 ripple=vec2(dx*.78,(p.y-level)*mix(4.5,2.2,rush));
   float d=length(ripple);
   float turbul=noise(ripple*96.+t*6.);
   float crest=noise(ripple*23.-t*3.)*.7+.3*turbul;
-  float front=d-1.21*t;
+  float front=d-.13-1.06*t;
   float signal=smoothstep(.0,.024,t)*(1.-smoothstep(.24,.43,t));
   float rings=sin(front*137.+crest*3.)*exp(-abs(front)*11.);
   foam=signal*(smoothstep(.42,.76,crest)*turbul*ring(d,.06+t*.6,.07+t*.32)+.26*ring(front,.0,.014)*turbul);
@@ -111,6 +111,8 @@ void main(){
   vec4 body=texture2D(diver,p+bend*submerged*wet);
   float reveal=mix(1.,.06+.94*wet,submerged);
   vec3 tint=mix(vec3(1.),vec3(.27,.68,.83)*(1.-depth*.51),wet);
+  float ray=pow(max(0.,sin(17.*p.x+4.*p.y+.45*time)),4.);
+  tint+=wet*vec3(.11,.28,.34)*ray;
   col=col*(1.-body.a*reveal)+body.rgb*tint*reveal;
   if(submerged>0.&&wet<1.){
     vec2 mirror=vec2(p.x+(caustic-.5)*.048,level*2.-p.y+.023*sin(162.*p.y+time));
@@ -121,13 +123,13 @@ void main(){
    vec2 wake=vec2(dx,p.y-.45);
    float f=noise(wake*96.-t*6.)*.37+noise(wake*176.+t)*.31+hash(floor(wake*480.))*.32;
    float trail=abs(dx)-(.048+.259*max(.0,wake.y));
-   float jet=ring(trail,.0,.12)*smoothstep(.32,.81,f)*smoothstep(.24,.82,p.y);
-   col+=vec3(.33,.69,.82)*jet*.51*wet*(1.-smoothstep(.0,.115,depth))*(1.-body.a);
+   float jet=ring(trail,.0,.095)*smoothstep(.42,.86,f)*smoothstep(.24,.82,p.y);
+   col+=vec3(.33,.69,.82)*jet*.18*wet*(1.-smoothstep(.0,.115,depth))*(1.-body.a);
   }
  }
  col+=vec3(.61,.88,1.)*(foam*.98+spray*.44+lens*.5);
- col+=vec3(.34,.59,.8)*ring(hit,.073,.073)*(.08+.47*exp(-length(vec2(dx,p.y-level))*5.));
- col*=1.-.78*dot(vUv-.5,vUv-.5);
+ col+=vec3(.34,.59,.8)*ring(hit,.073,.073)*(.018+.32*exp(-length(vec2(dx,p.y-level))*5.));
+ col*=1.-.68*dot(vUv-.5,vUv-.5);
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(hash(gl_FragCoord.xy+floor(time*12.))-.5)*.009;

@@ -12,9 +12,9 @@ void main(){
  float finger=pow(.5+.5*ridge,3.);
  float flutter=sin(92.*a+5.*h+sin(23.*a)*3.)*.026+sin(29.*a+11.*h)*.039;
  float y=h*flight*(.48+.24*ridge+.72*finger)+.026*ridge;
- float r=.28+age*2.71+h*h*(.21+.18*ridge+age*.8)+flutter*(h+.3);
+ float r=.20+age*2.93+h*h*(.21+.18*ridge+age*.8)+flutter*(h+.3);
  r+=.06*sin(h*5.+age*16.+ridge);
- vec3 pos=vec3(r*radial.x*1.34,y,r*radial.y);
+ vec3 pos=vec3((r*1.11+.62)*radial.x,y*(1.12+.19*sin(a*3.)),r*radial.y);
  world=(modelMatrix*vec4(pos,1.)).xyz;
  detail=vec3(radial*(1.+h*.07),h);
  sheet=smoothstep(0.,.045,age)*(1.-smoothstep(.24,.412,age));

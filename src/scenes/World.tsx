@@ -184,7 +184,7 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
         <>
           <hemisphereLight intensity={1.9} color="#cee7ff" groundColor="#0f355f" />
           <directionalLight position={[-2, 3, 5]} intensity={2.75} />
-          <directionalLight position={[0, 3, -2]} color="#76efff" intensity={10} />
+          <directionalLight position={[0, 3, -2]} color="#76efff" intensity={13} />
           <Avatar model={resources.model} />
         </>,
         actors,

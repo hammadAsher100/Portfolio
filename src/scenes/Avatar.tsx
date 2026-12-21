@@ -125,7 +125,7 @@ export function Avatar({ model }: { model: Model | null }) {
       q = approach(fall)
     const wet = smooth(t),
       under = smooth((t - 0.29) / 0.62)
-    const shake = t > 0 ? Math.sin(t * 81) * Math.exp(-12 * t) * 0.074 : 0
+    const shake = t > 0 ? Math.sin(t * 68) * Math.exp(-13 * t) * 0.115 : 0
     camera.position.set(shake * 0.4, -q * 3 - follow(t) - depth * 13 + shake, 6)
     object.visible = fall > 0 && depth < 1
     if (!object.visible) return
