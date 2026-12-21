@@ -1,5 +1,7 @@
-uniform sampler2D diver,canyon,reef;uniform float track;
+uniform sampler2D diver,canyon,cavern;uniform float track;
 uniform sampler2D sky;
+uniform float portal,route,velocity;
+uniform vec2 cursor;
 uniform float time,aspect,fall,depth,rise,impact;
 varying vec2 vUv;
 float hash(vec2 p){
@@ -45,17 +47,36 @@ vec3 abyss(vec2 p){
  float light=p.y*p.y/(1.+beam*beam*6.);
  vec2 c=vec2(p.x*aspect,p.y+depth*.5-rise)*13.;
  float caustic=pow(1.-abs(sin(c.x+sin(c.y+time*.42))+sin(c.y+cos(c.x-time*.35)))*.49,12.);
- float reefZone=smoothstep(.63,1.,depth)*(1.-smoothstep(.03,.62,rise));
+ float gate=smoothstep(.08,.94,portal);
  vec2 view=frameUV(p,.76);
  vec2 deepUV=view*vec2(.95,.82)+vec2(.026,.18*(1.-depth+rise));
  vec3 rock=texture2D(canyon,deepUV).rgb;
- vec3 terrain=texture2D(reef,(view-.7)*.91+.7).rgb;
- vec3 water=mix(rock*(.33+glow*.48),terrain*.71,reefZone);
+ vec3 water=rock*(.33+glow*.48);
+ if(portal>0.){
+   vec2 q=(p-.5)*vec2(aspect,1.);
+   float r=length(q);
+   float rim=r-mix(-.1,length(vec2(aspect,1.))*.58,gate);
+   float wave=ring(rim,0.,.115);
+   float streaks=noise(q*64.+time*.24);
+   float fracture=(noise(q*12.+time*.12)-.5)*.04+(streaks-.5)*.013;
+   rim+=fracture;
+   float edge=ring(rim,0.,.006)+.44*ring(rim,fracture+.018,.003)+.17*ring(rim,-.035,.004);
+   vec2 bend=q/max(r,.001)*wave*(.065+.032*sin(80.*rim));
+   float pan=.60+.17*cos(route*1.5);
+   vec2 sceneUV=frameUV(p+bend,pan);
+   sceneUV=(sceneUV-.5)*(.90-.12*rise)+.5+vec2(.042*sin(route*1.6),.04*cos(route*1.35))+cursor*.034;
+   vec3 city=texture2D(cavern,sceneUV,1.6*wave).rgb;
+   float fog=noise(sceneUV*5.+time*.022)*.6+noise(sceneUV*14.-time*.04)*.4;
+   city=city*(.95-.24*fog)+vec3(.0004,.012,.022)*fog;
+   water=mix(water,city,1.-smoothstep(-.058,.058,rim));
+   water+=vec3(.2,.89,1.)*(wave*(.015+streaks*.095)+edge*(.48+1.05*streaks))*sin(portal*3.14159);
+ }
  float ceiling=smoothstep(.72,1.,rise)*pow(max(0.,p.y),8.)*(.09+.44*caustic);
  return water+vec3(.0008,.003,.008)+ceiling*vec3(.1,.54,.76)+vec3(.018,.25,.34)*glow*light*(rays*rays+.06+caustic*.18);
 }
 void main(){
  vec2 p=vUv;
+ p+=(p-.5)*dot(p-.5,p-.5)*velocity*.065;
  float hit=(fall-impact)/(1.-impact);
  float t=max(0.,hit);
  float level=.5+(-1.06+track)/4.85;
@@ -129,6 +150,8 @@ void main(){
  }
  col+=vec3(.61,.88,1.)*(foam*.98+spray*.44+lens*.5);
  col+=vec3(.34,.59,.8)*ring(hit,.073,.073)*(.018+.32*exp(-length(vec2(dx,p.y-level))*5.));
+ vec2 mouse=(vUv-.5-cursor)*vec2(aspect,1.);
+ col+=vec3(.001,.062,.092)*exp(-10.*length(mouse))*wet;
  col*=1.-.68*dot(vUv-.5,vUv-.5);
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>

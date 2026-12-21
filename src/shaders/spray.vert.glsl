@@ -1,4 +1,6 @@
 attribute vec3 seed;
+uniform float portal,route;
+uniform vec2 cursor;
 uniform float time,aspect,fall,depth,rise,impact;
 varying vec2 tex;
 varying float alpha,bubble;
@@ -54,6 +56,16 @@ void main(){
     alpha=mix(alpha,.98,sin(k*3.14159));quad*=1.+sin(k*3.14159)*2.;
     bubble=1.-sin(k*3.14159)*.84;
    }
+ }
+ if(portal>0.){
+   float focus=fract(seed.z+route*.34);
+   vec2 dust=fract(vec2(seed.x+cursor.x*focus*.082+.08*sin(route+seed.x*8.),seed.y+time*.013+route*.13+cursor.y*focus*.06));
+   vec2 away=dust-.5-cursor;
+   dust+=away*.53*exp(-dot(away,away)*55.);
+   c=mix(c,dust,portal);
+   bubble*=1.-portal;
+   quad=vec2(size*(1.+9.*pow(focus,18.)));
+   alpha=mix(alpha,(.06+.64*f)*sin(focus*3.14159),portal);
  }
  gl_Position=vec4((c+tex*quad*vec2(1./aspect,1.)-.5)*2.,0.,1.);
 }

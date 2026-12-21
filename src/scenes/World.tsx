@@ -1,6 +1,7 @@
 import { Impact } from './Impact'
 import canyonSrc from '../canyon.webp'
-import reefSrc from '../reef.webp'
+import cavernSrc from '../cavern.webp'
+import { City } from './City'
 import { follow, phase } from '../lib/entry'
 import { EffectComposer, Bloom } from '@react-three/postprocessing'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
@@ -9,6 +10,7 @@ import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import {
   DefaultLoadingManager as manager,
   Scene,
+  Vector2,
   UnsignedByteType,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
@@ -30,7 +32,7 @@ import sprayVertex from '../shaders/spray.vert.glsl?raw'
 import sprayFragment from '../shaders/spray.frag.glsl?raw'
 
 type Props = { ready: () => void; fail: () => void }
-type Resources = { sky: Texture; canyon: Texture; reef: Texture; model: Model | null }
+type Resources = { sky: Texture; canyon: Texture; cavern: Texture; model: Model | null }
 
 function createSpray() {
   const mesh = new InstancedBufferGeometry()
@@ -50,7 +52,7 @@ function createSpray() {
 function Environment({
   sky,
   canyon,
-  reef,
+  cavern,
   diver,
   quality,
   ready,
@@ -66,11 +68,15 @@ function Environment({
       aspect: { value: 1 },
       sky: { value: sky },
       canyon: { value: canyon },
-      reef: { value: reef },
+      cavern: { value: cavern },
       diver: { value: diver },
       track: { value: 0 },
+      portal: { value: 0 },
+      route: { value: 0 },
+      velocity: { value: 0 },
+      cursor: { value: new Vector2() },
     }),
-    [sky, canyon, reef, diver],
+    [sky, canyon, cavern, diver],
   )
   const sea = useRef<ShaderMaterial>(null!),
     particles = useRef<ShaderMaterial>(null!)
@@ -83,6 +89,12 @@ function Environment({
     uniforms.fall.value = journey.fall
     uniforms.depth.value = journey.depth
     uniforms.rise.value = journey.rise
+    uniforms.portal.value = journey.portal
+    uniforms.route.value = journey.route
+    uniforms.velocity.value = journey.velocity
+    const cursor = uniforms.cursor.value
+    cursor.x += (journey.pointerX - cursor.x) * 0.075
+    cursor.y += (journey.pointerY - cursor.y) * 0.075
     uniforms.track.value = follow(phase(journey.fall))
     spray.instanceCount = Math.floor(
       quality * (journey.fall >= motion.impact && phase(journey.fall) < 0.68 ? 6800 : 2300),
@@ -135,7 +147,7 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
     const release = () => {
       loaded?.sky.dispose()
       loaded?.canyon.dispose()
-      loaded?.reef.dispose()
+      loaded?.cavern.dispose()
       loaded?.model?.dispose()
     }
     gl.domElement.addEventListener('webglcontextlost', fail)
@@ -152,12 +164,12 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
       poster,
       model,
       new TextureLoader().loadAsync(canyonSrc),
-      new TextureLoader().loadAsync(reefSrc),
+      new TextureLoader().loadAsync(cavernSrc),
       fonts,
     ])
-      .then(([sky, model, canyon, reef]) => {
-        sky.colorSpace = canyon.colorSpace = reef.colorSpace = SRGBColorSpace
-        loaded = { sky, model, canyon, reef }
+      .then(([sky, model, canyon, cavern]) => {
+        sky.colorSpace = canyon.colorSpace = cavern.colorSpace = SRGBColorSpace
+        loaded = { sky, model, canyon, cavern }
         if (cancelled) release()
         else setResources(loaded)
       })
@@ -174,11 +186,12 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
       <Environment
         sky={resources.sky}
         canyon={resources.canyon}
-        reef={resources.reef}
+        cavern={resources.cavern}
         diver={target.texture}
         quality={quality}
         ready={ready}
       />
+      <City />
       <Impact low={quality < 1} />
       {createPortal(
         <>

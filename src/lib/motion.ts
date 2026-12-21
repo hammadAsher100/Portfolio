@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
+import { journey } from './journey'
 import { motion } from '../config'
 
 export function activate() {
@@ -12,7 +13,10 @@ export function activate() {
     stopInertiaOnNavigate: true,
     prevent: () => !!document.querySelector('dialog[open]'),
   })
-  const tick = (time: number) => lenis.raf(time * 1000)
+  const tick = (time: number) => {
+    lenis.raf(time * 1000)
+    journey.velocity += (Math.tanh(lenis.velocity / 65) - journey.velocity) * 0.12
+  }
   gsap.ticker.add(tick)
   lenis.on('scroll', ScrollTrigger.update)
   const scope = gsap.context(() => {
@@ -60,6 +64,8 @@ export function activate() {
   const cta = document.querySelector<HTMLElement>('.magnetic')!
   let attracted = false
   const move = (e: PointerEvent) => {
+    journey.pointerX = e.clientX / innerWidth - 0.5
+    journey.pointerY = 0.5 - e.clientY / innerHeight
     if (e.pointerType !== 'mouse') return
     const target = (e.target as Element).closest('a,button,summary')
     cursor.classList.toggle('over', !!target)

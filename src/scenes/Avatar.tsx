@@ -127,6 +127,14 @@ export function Avatar({ model }: { model: Model | null }) {
       under = smooth((t - 0.29) / 0.62)
     const shake = t > 0 ? Math.sin(t * 68) * Math.exp(-13 * t) * 0.115 : 0
     camera.position.set(shake * 0.4, -q * 3 - follow(t) - depth * 13 + shake, 6)
+    if (depth === 1) {
+      const path = journey.route
+      camera.position.set(
+        Math.sin(path * 2.25) * 1.45,
+        -19.17 + Math.sin(path * 2.8) * 0.8,
+        6 - path * 7,
+      )
+    }
     object.visible = fall > 0 && depth < 1
     if (!object.visible) return
     const aspect = size.width / size.height

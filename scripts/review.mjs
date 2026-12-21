@@ -81,6 +81,15 @@ for (const [width, height] of [
     }
     await sheet(dir, names, 'samples', width, height)
   }
+  if (['full', 'world', 'portal'].includes(mode)) {
+    const iris = []
+    for (const v of [0.1, 0.3, 0.44, 0.55, 0.69, 0.9]) {
+      const name = 'iris' + v
+      iris.push(name)
+      await frame(name, Math.round(info.sections.about - (1.85 - v * 1.35) * height))
+    }
+    await sheet(dir, iris, 'opening', width, height)
+  }
   if (mode === 'full' || mode === 'world') {
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
     for (const p of positions) await frame('p' + p, Math.round((max * p) / 100))
@@ -125,6 +134,7 @@ for (const [width, height] of [
   }
   console.log(width, info.renderer, info.timing, errors)
   save()
+  if (errors.length) process.exitCode = 1
   await page.close()
 }
 await browser.close()

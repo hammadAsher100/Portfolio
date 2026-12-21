@@ -118,6 +118,7 @@ footer:before {
   }
 }
 .portrait-ring {
+  clip-path: inset(-15% round 50%);
   width: 100%;
   max-width: 460px;
   aspect-ratio: 1;
@@ -767,5 +768,37 @@ footer {
 @media (max-width: 900px) {
   .cinematic #achievements header {
     max-width: none;
+  }
+}
+
+#about {
+  overflow-x: clip;
+}
+.location-count {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.location-count:empty {
+  display: none;
+}
+@media (max-width: 900px) {
+  .cinematic .gauge:has(.location-count:not(:empty)) {
+    display: block;
+    top: 26px;
+    left: 26vw;
+    right: auto;
+    z-index: 15;
+    transform: none;
+  }
+  .gauge output,
+  .gauge div {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .cinematic .gauge:has(.location-count:not(:empty)) {
+    display: none;
   }
 }

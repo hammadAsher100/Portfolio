@@ -17,6 +17,7 @@ export function Descent() {
     <>
       <div className="fall" aria-hidden />
       <aside className="gauge mono" aria-hidden>
+        <span className="location-count" />
         <output>000 M</output>
         <div />
       </aside>
