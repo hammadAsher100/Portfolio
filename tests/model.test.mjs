@@ -26,31 +26,35 @@ const names = [
   ...['L_', 'R_'].flatMap((prefix) => limbs.map((name) => prefix + name)),
 ]
 
-test('shipped GLB decodes under budget with the original skeleton and topology', async () => {
-  assert.ok(statSync(avatar.path).size < 5_000_000)
-  await MeshoptDecoder.ready
-  const io = new NodeIO()
-    .registerExtensions(ALL_EXTENSIONS)
-    .registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
-  const root = (await io.read(avatar.path)).getRoot()
-  assert.deepEqual(
-    root.listExtensionsRequired().map((e) => e.extensionName),
-    ['EXT_meshopt_compression'],
-  )
-  assert.equal(root.listAnimations().length, 0)
-  const actors = root.listNodes().filter((n) => n.getMesh() && n.getSkin())
-  assert.equal(actors.length, 1)
-  const joints = actors[0].getSkin().listJoints()
-  assert.equal(joints.length, 41)
-  assert.deepEqual(joints.map((n) => n.getName()).sort(), names.toSorted())
-  const parts = actors[0].getMesh().listPrimitives()
-  assert.equal(
-    parts.reduce((n, p) => n + p.getIndices().getCount() / 3, 0),
-    17579,
-  )
-  assert.ok(parts.every((p) => p.getAttribute('JOINTS_0') && p.getAttribute('WEIGHTS_0')))
-  assert.deepEqual(root.listTextures()[0].getSize(), [2048, 2048])
-})
+for (const [path, size] of [
+  [avatar.path, 2048],
+  [avatar.hd, 4096],
+])
+  test(path + ' decodes under budget with the original skeleton and topology', async () => {
+    assert.ok(statSync(path).size < 5_000_000)
+    await MeshoptDecoder.ready
+    const io = new NodeIO()
+      .registerExtensions(ALL_EXTENSIONS)
+      .registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
+    const root = (await io.read(path)).getRoot()
+    assert.deepEqual(
+      root.listExtensionsRequired().map((e) => e.extensionName),
+      ['EXT_meshopt_compression'],
+    )
+    assert.equal(root.listAnimations().length, 0)
+    const actors = root.listNodes().filter((n) => n.getMesh() && n.getSkin())
+    assert.equal(actors.length, 1)
+    const joints = actors[0].getSkin().listJoints()
+    assert.equal(joints.length, 41)
+    assert.deepEqual(joints.map((n) => n.getName()).sort(), names.toSorted())
+    const parts = actors[0].getMesh().listPrimitives()
+    assert.equal(
+      parts.reduce((n, p) => n + p.getIndices().getCount() / 3, 0),
+      17579,
+    )
+    assert.ok(parts.every((p) => p.getAttribute('JOINTS_0') && p.getAttribute('WEIGHTS_0')))
+    assert.deepEqual(root.listTextures()[0].getSize(), [size, size])
+  })
 
 test('quaternion poses are continuous and independent of scroll history at a fixed breathing phase', () => {
   const body = new Group()

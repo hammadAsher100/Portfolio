@@ -1,5 +1,4 @@
 import {
-  Bone,
   Group,
   LatheGeometry,
   Mesh,
@@ -11,57 +10,17 @@ import {
   Vector3,
 } from 'three'
 import { avatar } from '../config/avatar'
-import { smooth } from './journey'
 
 // The supplied scan is a continuous surface from sleeve into pocket, cropped at both knees.
 // Keep the original texture and hip / spine / neck skinning. Give the free limbs their own surfaces.
 export function fitScan(scene: Group) {
-  const mesh = scene.getObjectByName('mesh_rep_0_ori_repair_quad_obj')
-  if (!(mesh instanceof SkinnedMesh) || mesh.geometry.attributes.position.count !== 12567) return
-  const { position, skinIndex, skinWeight } = mesh.geometry.attributes
-  const bones: Bone[] = mesh.skeleton.bones
-  const index = (name: string) => bones.findIndex((b) => b.name === name)
-  const spine = index('Spine01')
-  if (spine < 0 || !scene.getObjectByName('L_Upperarm')) return
+  if (!(scene.getObjectByName('Hammad_Fitted') instanceof SkinnedMesh)) return
   scene.position.set(0, 0, 0)
   scene.scale.setScalar(1)
   scene.updateMatrixWorld(true)
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i),
-      y = position.getY(i),
-      z = position.getZ(i)
-    let sleeve = 0
-    for (let j = 0; j < 4; j++) {
-      const name = bones[skinIndex.getComponent(i, j)].name
-      if (/arm|Hand|Clavicle/.test(name)) {
-        sleeve += skinWeight.getComponent(i, j)
-        skinIndex.setComponent(i, j, y > 0.57 ? index('Spine02') : spine)
-      } else if (/Calf|Foot|Toe/.test(name))
-        skinIndex.setComponent(i, j, index(name.slice(0, 2) + 'Thigh'))
-    }
-    // Taper the flat cut into the knee so it stays inside the trouser leg when bent.
-    if (y < 0.1) {
-      const center = x > -0.042 ? 0.032 : -0.116
-      const taper = smooth((0.1 - y) / 0.09)
-      position.setX(i, center + (x - center) * (1 - 0.69 * taper))
-      position.setZ(i, z * (1 - 0.7 * taper))
-      position.setY(i, y + 0.03 * taper)
-    }
-    if (y < 0.782 && y > 0.24) {
-      const center = (y - 0.72) * 0.106
-      const side = x - center
-      const blend = smooth((y - 0.24) / 0.08) * smooth((0.782 - y) / 0.08)
-      const width = 0.117 + 0.013 * smooth((0.64 - y) / 0.27)
-      const excess = Math.max(0, Math.abs(side) - width)
-      position.setX(i, x - Math.sign(side) * blend * (excess * 0.89 + 0.011 * sleeve))
-      position.setZ(i, z * (1 - 0.27 * sleeve * blend))
-    }
-  }
-  position.needsUpdate = skinIndex.needsUpdate = true
-  mesh.geometry.computeVertexNormals()
   const cloth = new MeshStandardMaterial({ color: '#131827', roughness: 0.92 })
   const cuff = new MeshStandardMaterial({ color: '#090f19' })
-  const denim = new MeshStandardMaterial({ color: '#192640', roughness: 0.95 })
+  const denim = new MeshStandardMaterial({ color: '#151d32', roughness: 0.95 })
   const leather = new MeshStandardMaterial({ color: '#111825' })
   const sole = new MeshStandardMaterial({ color: '#b7cad3' })
   const flesh = new MeshStandardMaterial({ color: '#bf8b78', roughness: 0.79 })
@@ -158,11 +117,12 @@ export function fitScan(scene: Group) {
         (i - 1.5) * 0.014 * side,
         -0.043 - length * 0.74,
         0.001,
-        0.0069,
+        0.0061,
         length,
-        0.0066,
+        0.006,
       )
-      digit.rotation.z = (i - 1.5) * 0.112 * side
+      digit.name = prefix + 'Digit' + i
+      digit.rotation.z = (i - 1.5) * 0.145 * side
       digit.rotation.x = -0.17
     }
     ellipsoid(hand, flesh, -side * 0.029, -0.026, 0.009, 0.009, 0.025, 0.01).rotation.z = -side * 0.66

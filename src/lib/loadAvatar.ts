@@ -39,7 +39,11 @@ export async function loadAvatar(url: string) {
     triangles += (node.geometry.index?.count ?? node.geometry.attributes.position.count) / 3
     const materials = Array.isArray(node.material) ? node.material : [node.material]
     for (const m of materials)
-      for (const property of Object.values(m)) if (property instanceof Texture) textures.add(property)
+      for (const property of Object.values(m))
+        if (property instanceof Texture) {
+          property.anisotropy = 4
+          textures.add(property)
+        }
   })
   if (!animations.length && bones === 41) fitScan(scene)
   console.info('Avatar GLB', {

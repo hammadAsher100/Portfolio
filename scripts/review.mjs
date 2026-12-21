@@ -72,6 +72,15 @@ for (const [width, height] of [
     }, y)
     await page.screenshot({ type: 'jpeg', quality: 91, path: dir + '/' + name + '.jpg' })
   }
+  if (mode === 'sample') {
+    const names = []
+    for (const i of [3, 8, 11, 15, 20, 23, 26, 28, 29]) {
+      const name = 's' + i
+      await frame(name, Math.round(shots[i] * height))
+      names.push(name)
+    }
+    await sheet(dir, names, 'samples', width, height)
+  }
   if (mode === 'full' || mode === 'world') {
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
     for (const p of positions) await frame('p' + p, Math.round((max * p) / 100))

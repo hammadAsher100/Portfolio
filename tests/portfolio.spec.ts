@@ -23,7 +23,7 @@ test('cinematic loads, visits all sections and returns to the surface', async ({
   const models: string[] = []
   let decoded = false
   page.on('response', (res) => {
-    if (res.url().endsWith('Hammad_model.glb') && res.ok()) models.push(res.url())
+    if (res.url().endsWith('Hammad_4k.glb') && res.ok()) models.push(res.url())
   })
   page.on('console', (message) => {
     if (message.text().startsWith('Avatar GLB')) decoded = true

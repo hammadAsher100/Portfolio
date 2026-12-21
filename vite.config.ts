@@ -10,6 +10,7 @@ const model = existsSync(avatar.path)
   : candidates.length === 1
     ? folder + '/' + candidates[0]
     : null
+const hd = existsSync(avatar.hd) ? avatar.hd : null
 const audio = 'audio/ocean.mp3'
 const sound = existsSync(audio) ? audio : null
 
@@ -17,7 +18,11 @@ if (!model) console.info('No ' + avatar.path + ' found. Using the procedural ava
 else console.info('Loading', model, statSync(model).size, 'bytes')
 export default defineConfig({
   base: './',
-  define: { __MODEL__: JSON.stringify(model), __SOUND__: JSON.stringify(sound) },
+  define: {
+    __HD__: JSON.stringify(hd),
+    __MODEL__: JSON.stringify(model),
+    __SOUND__: JSON.stringify(sound),
+  },
   build: { manifest: true, assetsDir: 'site', chunkSizeWarningLimit: 1500 },
   plugins: [
     react(),
@@ -41,6 +46,7 @@ export default defineConfig({
           'apple-touch-icon.png',
           'og-preview.png',
           model,
+          hd,
           sound,
         ]) {
           if (file && existsSync(file)) cpSync(file, 'dist/' + file, { recursive: true })

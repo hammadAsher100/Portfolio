@@ -6,4 +6,7 @@ export const motion = {
   dissolve: 0.89,
   lerp: 0.105,
 }
-export const assets = { model: __MODEL__, sound: __SOUND__ }
+export const assets = {
+  model: __HD__ && matchMedia('(min-width: 901px)').matches ? __HD__ : __MODEL__,
+  sound: __SOUND__,
+}
