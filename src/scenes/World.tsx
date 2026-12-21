@@ -131,7 +131,7 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
   const gl = useThree((s) => s.gl)
   const [actors] = useState(() => new Scene())
   const target = useFBO({ type: UnsignedByteType })
-  const samples = quality === 1 ? 2 : 0
+  const samples = quality >= 0.68 ? 2 : 0
   useLayoutEffect(() => {
     if (target.samples !== samples) {
       target.dispose()
@@ -243,7 +243,7 @@ export default function World({ ready, fail }: Props) {
   }, [ready])
   const [tier, setTier] = useState(innerWidth < 850 ? 1 : 2)
   const promoted = useRef(false)
-  const dpr = tier === 2 ? 2 : tier === 1 ? 1.15 : innerWidth < 850 ? 0.83 : 0.62
+  const dpr = tier === 2 ? 2 : tier === 1 ? 1.15 : innerWidth < 850 ? 0.88 : 0.72
   return (
     <div data-tier={tier} className={drawn ? 'stage live' : 'stage idle'} aria-hidden>
       <Canvas

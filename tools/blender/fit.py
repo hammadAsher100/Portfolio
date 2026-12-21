@@ -45,9 +45,9 @@ for v in mesh.vertices:
         else:
             row[name] += g.weight
     weights.append(row)
-    if h < .10:
+    if h < .268:
         center = .032 if x > -.042 else -.116
-        taper = smooth((.1-h)/.09)
+        taper = smooth((.268-h)/.067)
         v.co = (center+(x-center)*(1-.60*taper), y*(1-.58*taper), h+.026*taper)
     elif .24 < h < .782:
         side = x-(h-.72)*.106
@@ -83,6 +83,10 @@ shader.inputs['Metallic'].default_value = 0
 bpy.ops.object.select_all(action='DESELECT')
 body.select_set(True)
 body.find_armature().select_set(True)
+sys.dont_write_bytecode = True
+sys.path.insert(0,str(Path(__file__).parent))
+import tailor
+tailor.build()
 bpy.ops.export_scene.gltf(filepath=str(target),use_selection=True,export_animations=False,
                           export_format='GLB',export_image_format='AUTO',export_yup=True)
 assert target.is_file()

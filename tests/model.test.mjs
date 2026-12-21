@@ -44,6 +44,26 @@ for (const [path, size] of [
     assert.equal(root.listAnimations().length, 0)
     const actors = root.listNodes().filter((n) => n.getMesh() && n.getSkin())
     assert.equal(actors.length, 1)
+    for (const name of [
+      'Sleeve',
+      'Cuff',
+      'Denim',
+      'Palm',
+      'Thumb',
+      'Digit0',
+      'Digit1',
+      'Digit2',
+      'Digit3',
+      'Trainer',
+      'Midsole',
+      'Rubber',
+    ]) {
+      const part = root
+        .listNodes()
+        .find((n) => n.getName() === name)
+        ?.getMesh()
+      assert.ok(part?.listPrimitives()[0].getAttribute('NORMAL'), name)
+    }
     const joints = actors[0].getSkin().listJoints()
     assert.equal(joints.length, 41)
     assert.deepEqual(joints.map((n) => n.getName()).sort(), names.toSorted())

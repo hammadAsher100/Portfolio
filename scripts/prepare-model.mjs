@@ -46,7 +46,11 @@ try {
       .map((n) => n.getName())
       .sort()
   assert.deepEqual(joints(doc), joints(await io.read(copy)))
-  assert.equal(root.listMeshes()[0].listPrimitives()[0].getIndices().getCount(), 17579 * 3)
+  const scan = root
+    .listNodes()
+    .find((n) => n.getSkin())
+    .getMesh()
+  assert.equal(scan.listPrimitives()[0].getIndices().getCount(), 17579 * 3)
   assert.equal(root.listTextures().length, 1)
   const map = root.listTextures()[0],
     pixels = map.getImage()
@@ -59,7 +63,7 @@ try {
     assert.notEqual(resolve(file), source)
     const image = await sharp(pixels)
       .resize(size)
-      .jpeg({ quality: size === 4096 ? 91 : 95, chromaSubsampling: '4:4:4' })
+      .jpeg({ quality: size === 4096 ? 93 : 86, chromaSubsampling: '4:4:4' })
       .toBuffer()
     map.setImage(image).setMimeType('image/jpeg')
     const data = await io.writeBinary(doc)

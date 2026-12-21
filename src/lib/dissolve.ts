@@ -28,16 +28,20 @@ export function dissolveMaterial(root: Group, unrigged: boolean) {
  ${unrigged ? 'transformed.x+=sin(position.y*4.+seconds*1.7)*.012;' : ''}`,
         )
       shader.fragmentShader =
+        'uniform float wet;\n' +
         source +
         '\n' +
         shader.fragmentShader
           .replace(
             '#include <normal_fragment_maps>',
             `#include <normal_fragment_maps>
- #ifdef USE_MAP
- float cloth=(1.-smoothstep(.69,.77,samplePosition.y));
- vec2 thread=samplePosition.xy*1200.;
- normal=normalize(normal+cloth*.037*vec3(sin(thread.x),cos(thread.y),0.));
+ #ifdef USE_SKINNING
+ float cloth=1.-smoothstep(.735,.81,samplePosition.y);
+ vec2 thread=(samplePosition.xy+samplePosition.z*vec2(.47,-.69))*1450.;
+ float nap=sin(thread.x)*cos(thread.y*.71);
+ normal=normalize(normal+cloth*.047*vec3(nap,cos(thread.y),sin(thread.x)));
+ diffuseColor.rgb*=1.+cloth*(.038*nap+.065*(field(samplePosition*125.)-.5)-.22*wet);
+ roughnessFactor=mix(roughnessFactor,.55,wet*.76+(1.-cloth)*.2);
  #endif`,
           )
           .replace(
