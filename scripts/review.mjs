@@ -77,6 +77,18 @@ for (const [width, height] of [
     }, y)
     await page.screenshot({ type: 'jpeg', quality: 91, path: dir + '/' + name + '.jpg' })
   }
+  if (mode === 'entry' || mode === 'full') {
+    for (let row = 0; row < 4; row++) {
+      const names = []
+      for (let j = 0; j < 12; j++) {
+        const i = row * 12 + j,
+          name = 'entry' + String(i).padStart(2, '0')
+        await frame(name, Math.round((3.16 + i * 0.036) * height))
+        names.push(name)
+      }
+      await sheet(dir, names, 'impact' + row, width, height)
+    }
+  }
   if (mode === 'sample') {
     const names = []
     for (const i of [3, 8, 11, 15, 20, 23, 26, 28, 29]) {

@@ -17,7 +17,14 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="preload" href="/src/ocean.webp" as="image" />
+    <link rel="preload" href="/src/ocean.webp" as="image" media="(min-width: 901px)" />
+    <link
+      rel="preload"
+      href="/src/cover.webp"
+      as="image"
+      media="(max-width: 900px)"
+      fetchpriority="high"
+    />
     <title>Muhammad Hammad Asher | AI Engineer & Software Engineer Portfolio</title>
     <meta
       name="description"

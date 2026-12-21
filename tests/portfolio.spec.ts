@@ -65,6 +65,23 @@ test('cinematic loads, visits all sections and returns to the surface', async ({
   expect(errors).toEqual([])
 })
 
+test('mobile shows the cover before loading the 2K actor on demand', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const models: string[] = []
+  page.on('request', (req) => {
+    if (req.url().endsWith('.glb')) models.push(req.url())
+  })
+  const errors = await load(page)
+  await expect(page.locator('h1')).toBeInViewport()
+  expect(models).toEqual([])
+  await page.mouse.wheel(0, 200)
+  await expect(page.locator('.stage.live canvas')).toBeVisible()
+  expect(models.filter((url) => url.endsWith('Hammad_model.glb'))).toHaveLength(1)
+  expect(models.some((url) => url.endsWith('Hammad_4k.glb'))).toBe(false)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  expect(errors).toEqual([])
+})
+
 test('mobile reduced motion preserves all text, URLs and project detail fields', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 844 })

@@ -236,6 +236,12 @@ body:has(dialog[open]) {
   pointer-events: none;
   background: #020912 url('./ocean.webp') 50% 50% / cover no-repeat;
 }
+@media (max-width: 900px) {
+  #hero:before,
+  .stage {
+    background-image: url('./cover.webp');
+  }
+}
 #hero:before {
   content: '';
   position: absolute;

@@ -11,7 +11,8 @@ import {
 import CapabilityWorker from '../lib/capability.worker?worker&inline'
 import { Preloader } from './Preloader'
 import { useJourney } from '../hooks/useJourney'
-import { motion } from '../config'
+import cover from '../cover.webp'
+import { assets, compact, motion } from '../config'
 const Progress = lazy(() => import('../scenes/Progress'))
 const World = lazy(() => import('../scenes/World'))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -43,8 +44,27 @@ export function Cinema() {
   const finish = useCallback(() => setReady(true), [])
   const fail = useCallback(() => setActive(false), [])
   useJourney(active)
+  // Phones can paint the cover before downloading Three or initializing a GPU context.
   useEffect(() => {
-    if (!active) return
+    if (!active || !compact) return
+    const poster = new Image()
+    poster.src = cover
+    const loads = [
+      poster.decode(),
+      document.fonts.load('600 36px Space'),
+      document.fonts.load('12px Plex'),
+    ]
+    let complete = 0
+    Promise.all(
+      loads.map((p) => p.then(() => report(Math.round((100 * ++complete) / loads.length)))),
+    ).then(finish, fail)
+  }, [active, finish, fail])
+  const probeNow = active && (!compact || started)
+  useEffect(() => {
+    if (!probeNow) return
+    const url = assets.model
+    if (compact && url)
+      void import('../lib/preloadModel').then((m) => m.preloadModel(url)).catch(() => null)
     function probe() {
       const context = document.createElement('canvas').getContext('webgl2')
       context?.getExtension('WEBGL_lose_context')?.loseContext()
@@ -68,7 +88,7 @@ export function Cinema() {
     } catch {
       probe()
     }
-  }, [active, fail])
+  }, [probeNow, fail])
   useLayoutEffect(() => {
     if (!active || started) return
     // Keep the idle cover responsive and avoid a continuous GPU workload before input.
@@ -121,7 +141,7 @@ export function Cinema() {
     <>
       <Safety fallback={fail}>
         <Suspense fallback={<div className="stage idle" />}>
-          {!done && <Progress report={report} finish={finish} fail={fail} />}
+          {!compact && !done && <Progress report={report} finish={finish} fail={fail} />}
           {started && capable ? <World ready={finish} fail={fail} /> : <div className="stage idle" />}
         </Suspense>
       </Safety>

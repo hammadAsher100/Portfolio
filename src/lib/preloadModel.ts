@@ -12,6 +12,7 @@ export function preloadModel(url: string) {
       if (typeof data === 'string') throw Error('Expected binary glTF')
       return data
     })
+  request.catch(() => buffers.delete(url))
   buffers.set(url, request)
   return request
 }
