@@ -205,7 +205,7 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
         ready={ready}
       />
       <City />
-      <Impact low={quality < 1} />
+      <Impact sky={resources.sky} />
       {createPortal(
         <>
           <hemisphereLight intensity={1.9} color="#cee7ff" groundColor="#0f355f" />

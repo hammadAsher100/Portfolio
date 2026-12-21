@@ -1,26 +1,56 @@
-import { useRef } from 'react'
-import { DoubleSide, Mesh, ShaderMaterial } from 'three'
+import { useEffect, useRef, useState } from 'react'
+import { DoubleSide, Mesh, ShaderMaterial, type Texture } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { useFrame } from '@react-three/fiber'
 import { phase, surfaceY } from '../lib/entry'
 import { journey } from '../lib/journey'
 import vertexShader from '../shaders/crown.vert.glsl?raw'
 import fragmentShader from '../shaders/crown.frag.glsl?raw'
+import sheetUrl from './impact.glb?url'
 
-// Parameterizing the sheet by azimuth and height keeps it continuous at the seam.
-export function Impact({ low }: { low: boolean }) {
-  const sheet = useRef<Mesh>(null!)
+export function Impact({ sky }: { sky: Texture }) {
+  const [sheet, setSheet] = useState<Mesh>()
   const material = useRef<ShaderMaterial>(null!)
+  // Spray and foam can play independently if this optional mesh fails to load.
+  useEffect(() => {
+    let cancelled = false
+    let mesh: Mesh | undefined
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
+      sheetUrl,
+      ({ scene }) => {
+        mesh = scene.getObjectByName('EntrySheet') as Mesh
+        if (!mesh) return
+        if (!Array.isArray(mesh.material)) mesh.material.dispose()
+        if (cancelled) mesh.geometry.dispose()
+        else setSheet(mesh)
+      },
+      undefined,
+      () => console.warn('Entry sheet could not load'),
+    )
+    return () => {
+      cancelled = true
+      mesh?.geometry.dispose()
+    }
+  }, [])
   useFrame(() => {
+    if (!sheet || !material.current) return
     const t = phase(journey.fall)
-    sheet.current.visible = t > 0 && t < 0.49
+    sheet.visible = t > 0 && t < 0.46
+    if (!sheet.visible) return
+    const u = t / 0.46
+    // The middle shape is the control point of a quadratic trajectory, not a crossfade.
+    const weights = sheet.morphTargetInfluences!
+    weights[0] = 2 * u * (1 - u)
+    weights[1] = u * u
     material.current.uniforms.age.value = t
   })
+  if (!sheet) return null
   return (
-    <mesh ref={sheet} frustumCulled={false} position-y={surfaceY} renderOrder={4}>
-      <planeGeometry args={[1, 1, low ? 144 : 288, low ? 16 : 32]} />
+    <primitive object={sheet} frustumCulled={false} position-y={surfaceY} renderOrder={4}>
       <shaderMaterial
         ref={material}
-        uniforms={{ age: { value: 0 } }}
+        uniforms={{ age: { value: 0 }, sky: { value: sky } }}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
         side={DoubleSide}
@@ -28,6 +58,6 @@ export function Impact({ low }: { low: boolean }) {
         depthWrite={false}
         forceSinglePass
       />
-    </mesh>
+    </primitive>
   )
 }

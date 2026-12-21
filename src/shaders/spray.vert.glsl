@@ -17,17 +17,26 @@ void main(){
  bubble=0.;
  air=0.;
  if(seed.z<.67 && hit>=0. && t<.62){
-  float s=t-.077*pow(z,3.);
-  float speed=3.1+seed.y*5.9+1.65*sin(a*9.)+1.05*sin(a*17.);
+  float along=(seed.z-.38)*2.65;
+  float s=t-.036*along*along-.064*pow(z,3.);
+  float speed=2.5+seed.y*5.6+1.23*sin(a*9.)+sin(a*17.)+1.9*exp(-15.*(along+.46)*(along+.46));
   float radius=.12+s*(1.2+3.83*r);
   float y=s*(speed-18.4*s);
-  vec3 point=vec3((seed.z-.31)*2.25+cos(a)*radius,-4.06+y,sin(a)*radius);
+  // Low spray carries the backwash while larger droplets maintain their ballistic arcs.
+  bool mist=seed.z<.08;
+  if(mist){
+    radius*=1.4;
+    y*=.38;
+  }
+  vec3 point=vec3(along+cos(a)*radius,-4.06+y,sin(a)*radius);
   vec4 eye=viewMatrix*vec4(point,1.);
   vec2 v=normalize(vec2(cos(a)*(1.2+3.83*r),speed-36.8*s));
-  float size=.006+.021*pow(f,4.)+.009*z;
+  float size=.005+.022*pow(f,6.)+.007*z;
+  if(mist)size*=5.8;
   vec2 plane=vec2(v.y,-v.x)*tex.x+v*tex.y*(1.+abs(speed-36.8*s)*.145);
   eye.xy+=plane*size;
   alpha=step(0.,s)*smoothstep(-.018,.026,y)*(1.-smoothstep(.31,.52,t))*(.38+.61*r);
+  if(mist)alpha*=.067;
   air=1.;
   gl_Position=projectionMatrix*eye;
   return;
@@ -40,7 +49,7 @@ void main(){
    quad.y+=wind*.024*r;
    alpha=step(.75,seed.z)*(.26+.18*sin(time+seed.y*62.))*(1.-smoothstep(.4,.51,fall));
  }else{
-   bubble=smoothstep(.26,.56,t);
+   bubble=smoothstep(.36,.59,t);
    float b=fract(seed.y+time*.086+depth*3.);
    float x=.5+.237*smoothstep(.65,1.05,t+depth)*smoothstep(.62,1.32,aspect);
    vec2 plume=vec2(x+(.029+b*.115)*sin(a+time*.52)/aspect,.55+b*.66-depth*.19);

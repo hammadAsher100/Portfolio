@@ -48,11 +48,13 @@ for (const [width, height] of [
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
-    if (m.type() === 'error' || m.text().includes('unavailable')) errors.push(m.text())
+    if (m.type() === 'error' || /unavailable|Entry sheet could not load/.test(m.text()))
+      errors.push(m.text())
   })
   await page.goto(home)
   await page.waitForSelector('h1')
   await page.waitForSelector('.loader', { state: 'detached' })
+  await page.screenshot({ type: 'jpeg', quality: 91, path: dir + '/cover.jpg' })
   await page.mouse.wheel(0, 50)
   await page.waitForSelector('.stage.live', { timeout: 45000 }).catch((e) => {
     console.error(errors)

@@ -28,12 +28,12 @@ vec3 surface(vec2 p,float hit){
   // Translucent foreground vapor splits independently of the distant moon.
  vec2 cloud=vec2(p.x*aspect,p.y*3.);
  cloud.x-=tanh((p.x-.5)*16.)*drop*.46;
- float mist=noise(cloud*4.+time*.05)*.65+noise(cloud*11.)*.35;
+ float mist=noise(cloud*4.+time*.05)*.47+noise(cloud*11.)*.3+noise(cloud*26.+time*.1)*.23;
  mist=smoothstep(.32,.87,mist)*ring(p.y,.46,.19)*sin(drop*3.14159);
  uv.y+=sea*.002*sin(uv.x*91.+time+sin(uv.y*311.+time));
  uv.y=abs(uv.y);
  vec3 col=texture2D(sky,clamp(uv,.001,.999)).rgb;
- col+=vec3(.08,.19,.29)*mist;
+ col+=vec3(.038,.085,.14)*mist;
  col*=darken*(1.-smoothstep(.98,1.065,uv.y));
 return col;
 }
@@ -93,9 +93,9 @@ void main(){
   lensUv.y+=seed*(.9*t+depth*17.);
   vec2 drift=vec2(hash(floor(lensUv)+5.),hash(floor(lensUv)+19.))-.5;
   vec2 drop=(fract(lensUv)-.5-drift*.62)*vec2(1.,.77);
-  float radius=length(drop),r=.023+.071*hash(floor(lensUv)+3.);
-  float blur=smoothstep(.68,.96,hash(floor(lensUv)))*(1.-smoothstep(.015,.15,depth))*smoothstep(.07,.32,t);
-  lens=(.35*ring(radius,r,.021)+.7*ring(length(drop-vec2(.35,.55)*r),0.,.025))*blur;
+  float radius=length(drop),r=.012+.042*hash(floor(lensUv)+3.);
+  float blur=smoothstep(.79,.995,hash(floor(lensUv)))*(1.-smoothstep(.015,.15,depth))*smoothstep(.07,.32,t);
+  lens=(.15*ring(radius,r,.014)+.58*ring(length(drop-vec2(.35,.55)*r),0.,.014))*blur*(1.-crossing);
   offset=drop*(1.-smoothstep(.6*r,r,radius))*blur*.32;
   p+=offset;
  }
@@ -104,17 +104,17 @@ void main(){
   float rush=smoothstep(.08,.43,t);
   vec2 ripple=vec2(dx*.78,(p.y-level)*mix(4.5,2.2,rush));
   float d=length(ripple);
-  float turbul=noise(ripple*96.+t*6.);
+  float turbul=.65*noise(ripple*96.+t*6.)+.35*hash(floor(ripple*480.));
   float crest=noise(ripple*23.-t*3.)*.7+.3*turbul;
-  float front=d-.13-1.06*t;
+  float front=d-.13-.77*t+.027*(crest-.5);
   float signal=smoothstep(.0,.024,t)*(1.-smoothstep(.24,.43,t));
   float rings=sin(front*137.+crest*3.)*exp(-abs(front)*11.);
-  foam=signal*(smoothstep(.42,.76,crest)*turbul*ring(d,.06+t*.6,.07+t*.32)+.26*ring(front,.0,.014)*turbul);
+  foam=signal*(smoothstep(.42,.76,crest)*turbul*ring(d,.06+t*.6,.07+t*.32)+.17*ring(front,.0,.017)*turbul);
   p.y+=rings*.006*signal;
   level+=mix(.003,.032,rush)*(noise(vec2(dx*11.,time*.55))-.5);
-  float waterline=mix(-.02,1.08,crossing)+.065*sin(9.*dx+t*18.)+.08*(crest-.5);
+  float waterline=mix(-.02,1.08,crossing)+.048*sin(9.*dx+t*18.)+.037*(crest-.5)+.014*sin(24.*dx-t*28.);
   wet=smoothstep(-.01,.01,waterline-p.y)*smoothstep(.28,.34,t);
-  spray=ring(p.y,waterline,.025)*smoothstep(.28,.38,t)*(1.-smoothstep(.5,.58,t));
+  spray=(ring(p.y,waterline,.008)+.36*ring(p.y,waterline,.033)*turbul)*(.35+crest)*smoothstep(.28,.38,t)*(1.-smoothstep(.5,.58,t));
   p.y+=.034*spray*sin(6.*dx+11.*t);
  }else wet=1.;
  vec3 col=vec3(0.);
@@ -131,7 +131,7 @@ void main(){
   float caustic=noise(vec2(p.y*94.+time*1.8,dx*11.));
   vec2 bend=vec2(sin(32.*p.y+time),caustic-.5)*mix(.004,.025,ring(t,.44,.17));
   vec4 body=texture2D(diver,p+bend*submerged*wet);
-  float reveal=mix(1.,.06+.94*wet,submerged);
+  float reveal=mix(1.,wet,submerged);
   vec3 tint=mix(vec3(1.),vec3(.27,.68,.83)*(1.-depth*.51),wet);
   float ray=pow(max(0.,sin(17.*p.x+4.*p.y+.45*time)),4.);
   tint+=wet*vec3(.11,.28,.34)*ray;
@@ -139,7 +139,7 @@ void main(){
   if(submerged>0.&&wet<1.){
     vec2 mirror=vec2(p.x+(caustic-.5)*.048,level*2.-p.y+.023*sin(162.*p.y+time));
     vec4 echo=texture2D(diver,mirror);
-    col+=echo.rgb*submerged*.31*caustic*(1.-wet)*exp(-abs(level-p.y)*6.);
+    col+=echo.rgb*submerged*.31*caustic*(1.-wet)*(1.-smoothstep(.03,.18,t))*exp(-abs(level-p.y)*6.);
   }
   if(t>.13&&depth<.135){
    vec2 wake=vec2(dx,p.y-.45);
@@ -149,8 +149,8 @@ void main(){
    col+=vec3(.33,.69,.82)*jet*.18*wet*(1.-smoothstep(.0,.115,depth))*(1.-body.a);
   }
  }
- col+=vec3(.61,.88,1.)*(foam*.98+spray*.44+lens*.5);
- col+=vec3(.34,.59,.8)*ring(hit,.073,.073)*(.018+.32*exp(-length(vec2(dx,p.y-level))*5.));
+ col+=vec3(.61,.88,1.)*(foam*.81+spray*.28+lens*.33);
+ col+=vec3(.34,.59,.8)*ring(hit,.073,.073)*(.003+.12*exp(-length(vec2(dx,p.y-level))*8.)*smoothstep(.27,.61,noise(p*34.+t)));
  vec2 mouse=(vUv-.5-cursor)*vec2(aspect,1.);
  col+=vec3(.001,.062,.092)*exp(-10.*length(mouse))*wet;
  col*=1.-.68*dot(vUv-.5,vUv-.5);
