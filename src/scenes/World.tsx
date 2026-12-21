@@ -194,6 +194,9 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
 }
 export default function World({ ready, fail }: Props) {
   const [drawn, setDrawn] = useState(false)
+  useEffect(() => {
+    if (drawn) window.dispatchEvent(new Event('ocean-ready'))
+  }, [drawn])
   const firstFrame = useCallback(() => {
     setDrawn(true)
     ready()

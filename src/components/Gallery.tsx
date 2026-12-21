@@ -87,11 +87,7 @@ export function Gallery() {
     return () => window.removeEventListener('keydown', shortcut)
   }, [])
   useEffect(() => {
-    if (
-      !document.documentElement.classList.contains('cinematic') ||
-      !matchMedia('(pointer:fine)').matches
-    )
-      return
+    if (!matchMedia('(pointer:fine)').matches) return
     let cancelled = false
     let release: (() => void) | undefined
     const observer = new IntersectionObserver(
@@ -100,15 +96,19 @@ export function Gallery() {
         observer.disconnect()
         void import('../lib/refraction')
           .then(({ refraction }) => {
-            if (!cancelled) release = refraction()
+            if (!cancelled && document.querySelector('.stage.live')) release = refraction()
           })
           .catch(() => {})
       },
       { rootMargin: '400px' },
     )
-    observer.observe(document.getElementById('projects')!)
+    // The cover can be visible while WebGL capability is still undecided.
+    const watch = () => observer.observe(document.getElementById('projects')!)
+    if (document.querySelector('.stage.live')) watch()
+    else window.addEventListener('ocean-ready', watch, { once: true })
     return () => {
       cancelled = true
+      window.removeEventListener('ocean-ready', watch)
       release?.()
       observer.disconnect()
     }
