@@ -4,7 +4,7 @@ import cavernSrc from '../cavern.webp'
 import { City } from './City'
 import { follow, phase } from '../lib/entry'
 import { EffectComposer, Bloom, DepthOfField, ToneMapping } from '@react-three/postprocessing'
-import { ToneMappingMode } from 'postprocessing'
+import { ToneMappingMode, type DepthOfFieldEffect } from 'postprocessing'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, useFBO } from '@react-three/drei'
 import { useEffect, useLayoutEffect, useMemo, useState, useRef, useCallback } from 'react'
@@ -219,18 +219,14 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
   )
 }
 function Finish() {
-  const [city, setCity] = useState(false)
+  // Keep the depth attachment alive across reverse seeks. Only the spires write scene depth.
+  const lens = useRef<DepthOfFieldEffect>(null)
   useFrame(() => {
-    const open = journey.portal > 0.78
-    if (open !== city) setCity(open)
+    if (lens.current) lens.current.bokehScale = 1.2 * Math.max(0, (journey.portal - 0.75) * 4)
   })
   return (
     <EffectComposer multisampling={2}>
-      {city ? (
-        <DepthOfField focusDistance={9} focusRange={15} bokehScale={1.2} resolutionScale={0.5} />
-      ) : (
-        <></>
-      )}
+      <DepthOfField ref={lens} focusDistance={9} focusRange={15} bokehScale={0} resolutionScale={0.5} />
       <Bloom mipmapBlur intensity={0.29} luminanceThreshold={0.76} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
     </EffectComposer>

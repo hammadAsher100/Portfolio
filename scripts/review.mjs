@@ -117,6 +117,16 @@ for (const [width, height] of [
     }
     for (let i = 0; i < 3; i++)
       await sheet(dir, names.slice(i * 11, i * 11 + 11), 'film' + i, width, height)
+    // The fall and the submerged view must differ even after a reverse seek from the gallery.
+    const thumbnail = (n) =>
+      sharp(dir + '/f' + n + '.jpg')
+        .resize(32, 32)
+        .removeAlpha()
+        .raw()
+        .toBuffer()
+    const [fall, sink] = await Promise.all([thumbnail('08'), thumbnail('20')])
+    info.sceneDelta = fall.reduce((sum, v, i) => sum + Math.abs(v - sink[i]), 0) / fall.length
+    if (info.sceneDelta < 6) errors.push('Frozen scene between fall and descent')
     info.frameOffsets = shots
     save()
   }
