@@ -78,7 +78,18 @@ test('quaternion poses are continuous and independent of scroll history at a fix
   assert.ok(new Vector3(0, 0, 1).applyQuaternion(reach[0]).y > 0.5)
   for (const prefix of ['L_', 'R_']) {
     const arm = reach[1 + names.indexOf(prefix + 'Upperarm')]
-    assert.ok(new Vector3(0, -1, 0).applyQuaternion(arm).applyQuaternion(reach[0]).y > 0.5)
+    const lift = new Vector3(0, -1, 0).applyQuaternion(arm).applyQuaternion(reach[0]).y
+    assert.ok(prefix === 'L_' ? lift > 0.5 : lift < 0.15)
+  }
+  for (const phase of ['drift', 'sink']) {
+    const seconds = phase === 'drift' ? c.entrySeconds : c.sinkSeconds
+    let last
+    for (let i = 0; i <= 100; i++) {
+      const p = c[phase][0] + ((c[phase][1] - c[phase][0]) * i) / 100
+      const [orientation] = phase === 'drift' ? frame(1, p, 0) : frame(1, 1, p)
+      if (last) assert.ok((((last.angleTo(orientation) * 180) / Math.PI) * 100) / seconds <= c.turnLimit)
+      last = orientation
+    }
   }
   const impact = frame(1, 0, 0)
   const drift = frame(1, 0.99, 0)

@@ -1,7 +1,7 @@
 import { Mesh, type Group, type Material } from 'three'
 import source from '../shaders/dissolve.glsl?raw'
 import { smooth, journey } from './journey'
-import { motion } from '../config'
+import { choreography as c } from '../config/poses'
 
 export function dissolveMaterial(root: Group, unrigged: boolean) {
   const dissolve = { value: 0 },
@@ -44,6 +44,6 @@ export function dissolveMaterial(root: Group, unrigged: boolean) {
   })
   return (t: number) => {
     seconds.value = t
-    dissolve.value = smooth((journey.depth - motion.dissolve) / (1 - motion.dissolve))
+    dissolve.value = smooth((journey.depth - c.vanish[0]) / (c.vanish[1] - c.vanish[0]))
   }
 }

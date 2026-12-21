@@ -1,5 +1,5 @@
 import { Euler, Group, MathUtils, Quaternion } from 'three'
-import { choreography as c, poses, type Pose } from '../config/poses.ts'
+import { choreography as c, looseArm, poses, type Pose } from '../config/poses.ts'
 import { clamp } from './journey.ts'
 
 const radians = MathUtils.DEG2RAD
@@ -7,7 +7,19 @@ function blend(x: number, [from, to]: readonly [number, number]) {
   return c.easing(clamp((x - from) / (to - from)))
 }
 
+// Closed-form critically damped response with the endpoint slope removed for reverse scrubbing.
+const w = c.spring
+const response = (t: number) => 1 - (1 + w * t) * Math.exp(-w * t) - 0.5 * w * w * Math.exp(-w) * t * t
+const spring = (x: number) => response(clamp(x)) / response(1)
+// The normalized spring peaks below twice the mean speed for the configured damping.
+function bounded(a: Quaternion, b: Quaternion, seconds: number) {
+  const arc = Math.max(1e-6, a.angleTo(b))
+  return a.clone().slerp(b, Math.min(1, (seconds * c.turnLimit * radians) / (2 * arc)))
+}
 export function poseRig(body: Group) {
+  const fingers = Array.from({ length: 8 }, (_, i) =>
+    body.getObjectByName((i < 4 ? 'L_' : 'R_') + 'Digit' + (i % 4)),
+  )
   const euler = new Euler()
   const delta = new Quaternion()
   const channels = (Object.keys(poses.neutral) as (keyof Pose)[]).flatMap((key) => {
@@ -18,11 +30,19 @@ export function poseRig(body: Group) {
       const parent = joint.parent!.getWorldQuaternion(new Quaternion())
       const before = parent.clone().invert(),
         after = parent.clone().multiply(joint.quaternion)
-      function rotation(p: Pose) {
-        const [x, y, z] = p[key]
+      const armIndex = side === -1 ? ['Upperarm', 'Forearm', 'Hand'].indexOf(key) : -1
+      function rotation(name: keyof typeof poses) {
+        const [x, y, z] = armIndex < 0 ? poses[name][key] : looseArm[name][armIndex]
         return new Quaternion().setFromEuler(
           euler.set(x * radians, y * side * radians, z * side * radians, 'XYZ'),
         )
+      }
+      const brace = rotation('brace')
+      let drift = rotation('drift'),
+        sink = rotation('sink')
+      if (key === 'body') {
+        drift = bounded(brace, drift, c.entrySeconds)
+        sink = bounded(drift, sink, c.sinkSeconds)
       }
       return {
         joint,
@@ -30,23 +50,27 @@ export function poseRig(body: Group) {
         side,
         before,
         after,
-        neutral: rotation(poses.neutral),
-        reach: rotation(poses.reach),
-        brace: rotation(poses.brace),
-        drift: rotation(poses.drift),
-        sink: rotation(poses.sink),
+        neutral: rotation('neutral'),
+        reach: rotation('reach'),
+        brace,
+        drift,
+        sink,
       }
     })
   })
   return (q: number, t: number, d: number, time: number) => {
     const reach = blend(q, c.reach),
       brace = blend(q, c.brace),
-      drift = blend(t, c.drift),
-      sink = blend(d, c.sink)
+      drift = spring((t - c.drift[0]) / (c.drift[1] - c.drift[0])),
+      sink = spring((d - c.sink[0]) / (c.sink[1] - c.sink[0]))
     const floating = reach * (1 - brace) + drift
-    const wave = Math.sin(time * 0.91 + q * 3 + d * 5)
-    const effort =
-      blend(d, c.struggleIn) * (1 - blend(d, c.struggleOut)) * Math.sin(d * 37 + time * 1.72)
+    const wave = Math.sin(time * 0.59 + q * 2 + d * 2)
+    for (let i = 0; i < fingers.length; i++) {
+      const digit = fingers[i]
+      if (!digit) continue
+      const curl = i < 4 ? 1 - reach + 0.75 * brace * (1 - drift) : 1.5
+      digit.rotation.x = -radians * c.finger * (curl + 0.18 * Math.sin(time * 0.83 + i * 0.7))
+    }
     for (const item of channels) {
       const { key, joint, side } = item
       let x = 0,
@@ -55,17 +79,16 @@ export function poseRig(body: Group) {
       if (key === 'body') {
         x = wave * c.pitch
         z = c.roll * Math.sin(time * 0.72 + q * 4)
-        y = drift * (Math.sin(d * 7) * 42 + effort * 12)
+        y = drift * 1.2 * Math.sin(time * 0.31)
       } else if (key === 'Spine02') x = Math.sin(time * 1.54) * c.breath
       else if (key === 'Upperarm') {
-        x = side * (c.asymmetry + effort * c.struggle) + wave * 2
-        z = side * (Math.sin(time * 0.92) * 2 + effort * 15)
-      } else if (key === 'Forearm') x = effort * side * 12
-      else if (key === 'Hand') {
+        x = side * wave * 1.8
+        z = side * Math.sin(time * 0.47) * 1.6
+      } else if (key === 'Hand') {
         x = c.wrist * Math.sin(time * 1.47 + side)
         y = side * c.wrist * Math.sin(time * 1.12)
-      } else if (key === 'Thigh') x = side * (5 + 3 * wave + effort * 19)
-      else if (key === 'Calf') x = side * (6 + wave * 4 - effort * 11)
+      } else if (key === 'Thigh') x = side * (c.legOffset + wave * 1.6)
+      else if (key === 'Calf') x = side * (-4 + wave * 1.7)
       const amount = floating * radians
       delta.setFromEuler(euler.set(x * amount, y * amount, z * amount))
       joint.quaternion
