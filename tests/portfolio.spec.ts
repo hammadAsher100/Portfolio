@@ -101,6 +101,7 @@ test('mobile reduced motion preserves all text, URLs and project detail fields',
 
 test('no WebGL, fragment links, search, filtering and mock submission', async ({ page }) => {
   await page.addInitScript(() => {
+    Object.defineProperty(window, 'OffscreenCanvas', { value: undefined })
     const original = HTMLCanvasElement.prototype.getContext
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
       value: function (this: HTMLCanvasElement, type: string) {
