@@ -2,6 +2,8 @@
 
 [Portfolio](https://hammadasher100.github.io/Portfolio/) · [GitHub](https://github.com/hammadAsher100) · [LinkedIn](https://linkedin.com/in/hammad-asher-b08826329) · [Email](mailto:hammadasher2@gmail.com)
 
+[Cloudflare deployment](https://portfolio.hammadasher.workers.dev/)
+
 ![Name screen above the ocean](og-preview.png)
 
 The site runs on React, strict TypeScript and Vite. Scroll from the lunar horizon through the competition results, then enter the submerged city and travel through seven locations. Open the menu to jump to any chapter. Ctrl or Cmd + K searches sections, skills and projects. Use Tab to reach controls, Escape to dismiss dialogs and the arrow buttons or a swipe to browse certificate collections.
@@ -82,10 +84,10 @@ The Playwright suite serves the build under `/Portfolio/`. It exercises WebGL, r
 
 [wrangler.jsonc](wrangler.jsonc) serves only the Vite `dist/` folder, including the custom 404 page. [Cache rules](public/_headers) allow year-long caching for fingerprinted assets and revalidation for the stable GLB URLs. The optional `SITE_URL` build variable sets the canonical, social, structured data, robots and sitemap URLs. Leave it unset for the existing GitHub Pages site.
 
-To verify another production origin locally in PowerShell, replace the example with the actual intended HTTPS URL.
+The Worker is named `portfolio` under the `hammadasher` subdomain. To rebuild for that address and verify locally in PowerShell, run
 
 ```powershell
-$env:SITE_URL = 'https://your-domain.example/'
+$env:SITE_URL = 'https://portfolio.hammadasher.workers.dev/'
 npm run build
 npx wrangler@4 deploy --dry-run
 ```
