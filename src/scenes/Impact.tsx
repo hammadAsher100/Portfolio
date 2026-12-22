@@ -11,6 +11,7 @@ import sheetUrl from './impact.glb?url'
 
 export function Impact({ sky }: { sky: Texture }) {
   const [sheet, setSheet] = useState<Mesh>()
+  const primed = useRef(false)
   const material = useRef<ShaderMaterial>(null!)
   // Spray and foam can play independently if this optional mesh fails to load.
   useEffect(() => {
@@ -36,14 +37,17 @@ export function Impact({ sky }: { sky: Texture }) {
   useFrame(() => {
     if (!sheet || !material.current) return
     const t = phase(journey.fall)
-    sheet.visible = t > 0 && t < 0.46
+    // A transparent first pass primes the morph texture before the impact frame.
+    const playing = t > 0 && t < 0.46
+    sheet.visible = playing || !primed.current
     if (!sheet.visible) return
-    const u = t / 0.46
+    primed.current = true
+    const u = playing ? t / 0.46 : 0
     // The middle shape is the control point of a quadratic trajectory, not a crossfade.
     const weights = sheet.morphTargetInfluences!
     weights[0] = 2 * u * (1 - u)
     weights[1] = u * u
-    material.current.uniforms.age.value = t
+    material.current.uniforms.age.value = playing ? t : 0
   })
   if (!sheet) return null
   return (

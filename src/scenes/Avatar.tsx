@@ -157,5 +157,9 @@ export function Avatar({ model }: { model: Model | null }) {
     rig.current(idle, delta, wet)
     puppet.current?.(q, t, depth, idle)
   }, -2)
-  return <group ref={body}>{model ? <primitive object={model.scene} /> : <Suit />}</group>
+  return (
+    <group name="Diver" ref={body}>
+      {model ? <primitive object={model.scene} /> : <Suit />}
+    </group>
+  )
 }
