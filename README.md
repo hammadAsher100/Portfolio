@@ -52,11 +52,12 @@ The site includes [2K](models/runtime/Hammad_model.glb) and [4K](models/runtime/
 
 ```sh
 npm run model
+npm run splash
 npm test
 npm run pages
 ```
 
-For this optional rebuild, set `BLENDER` to the Blender executable or put it on PATH. The script also checks `D:/Ai/blender.exe`. It copies the original to a temporary directory, runs [fit.py](tools/blender/fit.py) in background mode, checks all 41 joint names and 17,579 triangles and encodes the existing 4096px color map as two JPEG sizes. Only the runtime files are replaced. To specify a source, use `npm run model -- path/to/source.glb`. The supplied scan ends at the knees with the arms joined into the pockets. [garment.ts](src/lib/garment.ts) fits free sleeves, open hands, lower legs and shoes to this scan only. The hands follow wrist bones and use separate pivots for finger motion. A replacement model with different topology needs its own export process.
+For this optional rebuild, set `BLENDER` to the Blender executable or put it on PATH. The script also checks `D:/Ai/blender.exe`. It copies the original to a temporary directory, runs [fit.py](tools/blender/fit.py) in background mode, checks all 41 joint names and 17,579 triangles and encodes the existing 4096px color map as two JPEG sizes. Only the runtime files are replaced. To specify a source, use `npm run model -- path/to/source.glb`. The supplied scan ends at the knees with the arms joined into the pockets. [tailor.py](tools/blender/tailor.py) builds subdivided garments, hands and footwear for this scan. [garment.ts](src/lib/garment.ts) mirrors the geometry and blends skin weights at elbows and knees. The separate `npm run splash` rebuilds [the entry sheet](src/scenes/impact.glb) from [splash.py](tools/blender/splash.py) and applies Meshopt compression. The hands follow wrist bones and use separate pivots for finger motion. A replacement model with different topology needs its own export process.
 
 For different self-contained GLBs, set the source and both runtime paths in [avatar.ts](src/config/avatar.ts). Use an uncompressed or Meshopt GLB with ordinary image textures. A Draco or KTX2 export requires additional decoders. Other textures such as alpha masks need a custom conversion. The loader fits a 1.75 m height before framing. Check its console report and adjust scale, rotation in radians or clip names. Only the matching joint layout uses these poses. Review the rig-specific assertions in [model.test.mjs](tests/model.test.mjs) for an intentional replacement. Missing or unreadable files use a procedural suit.
 
@@ -77,8 +78,22 @@ npm run smoke
 
 The Playwright suite serves the build under `/Portfolio/`. It exercises WebGL, reduced motion, no WebGL, mobile overflow, search, filters, certificates, dialogs, keyboard controls and a mocked form submission.
 
+## Cloudflare Workers Static Assets
+
+[wrangler.jsonc](wrangler.jsonc) serves only the Vite `dist/` folder, including the custom 404 page. [Cache rules](public/_headers) allow year-long caching for fingerprinted assets and revalidation for the stable GLB URLs. The optional `SITE_URL` build variable sets the canonical, social, structured data, robots and sitemap URLs. Leave it unset for the existing GitHub Pages site.
+
+To verify another production origin locally in PowerShell, replace the example with the actual intended HTTPS URL.
+
+```powershell
+$env:SITE_URL = 'https://your-domain.example/'
+npm run build
+npx wrangler@4 deploy --dry-run
+```
+
+To publish from that build, sign in to the correct Cloudflare account and run `npx wrangler@4 deploy`. Clear the variable with `Remove-Item Env:SITE_URL` before building the checked-in GitHub Pages version. Use a single canonical origin if both hosts are online.
+
 ## Performance and accessibility
 
-Local fonts, the sky and the model bytes load with the counter. The first interaction or a deep link activates the WebGL renderer. On smaller or slower devices, the renderer lowers resolution and particle counts and skips bloom. Reduced motion, forced colors and missing WebGL use ordinary HTML sections and native scrolling. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full timeline, assumptions and fallback behavior.
+On phones and tablets up to 900 CSS pixels wide, the counter tracks fonts and a 45 KB cover image. First input or a deep link starts the 2K model request and WebGL initialization. This keeps the opening light, with a possible delay before the 3D scene appears on slow connections. Desktop preloads the 4K model and full sky with the counter. On smaller or slower devices, the renderer lowers resolution and particle counts and skips bloom. Reduced motion, forced colors and missing WebGL use ordinary HTML sections and native scrolling. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full timeline, assumptions and fallback behavior.
 
-Run `node scripts/review.mjs review` against the dev server on port 5173. Set `GPU=1` in the environment for full Chromium and check the renderer in the report. Each viewport under `.cache/review/review/` receives a page sheet, three cinematic sheets, an iris sequence, full-size frames and a JSON log. Frame intervals measure a warm 75-frame scroll separately from screenshots. The review flags a frozen scene if the fall and underwater samples are too similar. See [the review](ART-REVIEW.md) for the measurements and limits.
+Run `node scripts/review.mjs review` against the dev server on port 5173. Set `GPU=1` in the environment for full Chromium and check the renderer in the report. Each viewport under `.cache/review/review/` receives a page sheet, three cinematic sheets, four contact sheets with 48 additional impact frames, an iris sequence, full-size frames and a JSON log. Frame intervals measure a warm 75-frame scroll separately from screenshots. The review flags a frozen scene if the fall and underwater samples are too similar. See [the review](ART-REVIEW.md) for the measurements and limits.
