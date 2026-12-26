@@ -168,3 +168,17 @@ test('no WebGL, fragment links, search, filtering and mock submission', async ({
   await expect(page.locator('form [role=status]')).toHaveText(profile.form.success)
   expect(errors).toEqual([])
 })
+
+test('both opening shortcuts work on a small phone without animation', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const errors = await load(page)
+  for (const id of ['projects', 'contact']) {
+    const link = page.locator('.hero-links a[href="#' + id + '"]')
+    await expect(link).toBeInViewport()
+    await link.click()
+    await expect(page.locator('#' + id)).toBeInViewport()
+    await page.locator('.wordmark').click()
+  }
+  expect(errors).toEqual([])
+})
