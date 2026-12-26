@@ -121,8 +121,8 @@ h1 span {
   width: fit-content;
 }
 h1 {
-  letter-spacing: -0.058em;
-  line-height: 0.89;
+  letter-spacing: -0.073em;
+  line-height: 0.93;
 }
 #hero h1 span:last-child {
   color: #c4e3f4;
