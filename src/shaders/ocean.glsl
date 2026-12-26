@@ -131,7 +131,8 @@ void main(){
   float caustic=noise(vec2(p.y*94.+time*1.8,dx*11.));
   vec2 bend=vec2(sin(32.*p.y+time),caustic-.5)*mix(.004,.025,ring(t,.44,.17));
   vec4 body=texture2D(diver,p+bend*submerged*wet);
-  float reveal=mix(1.,wet,submerged);
+  float transmission=.57*exp(-5.*max(level-p.y,0.));
+  float reveal=mix(1.,mix(transmission,1.,wet),submerged);
   vec3 tint=mix(vec3(1.),vec3(.27,.68,.83)*(1.-depth*.51),wet);
   float ray=pow(max(0.,sin(17.*p.x+4.*p.y+.45*time)),4.);
   tint+=wet*vec3(.11,.28,.34)*ray;
