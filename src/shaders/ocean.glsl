@@ -23,6 +23,7 @@ vec3 surface(vec2 p,float hit){
  uv.y=(uv.y-.5)*min(2./aspect,1.)+.5;
  float drop=smoothstep(.02,impact,fall);
  uv=mix(uv,vec2(.64,.24)+(p-vec2(.5,.416))*vec2(aspect,2.)*min(.35,.70/aspect),drop);
+ uv+=cursor*vec2(.013,.009)*(1.-drop);
  float darken=smoothstep(-.075,.07,uv.y);
  float sea=1.-smoothstep(.2,.25,uv.y);
   // Translucent foreground vapor splits independently of the distant moon.
