@@ -50,6 +50,8 @@ test('cinematic loads, visits all sections and returns to the surface', async ({
     }, y)
     await expect(page.locator('.stage.live canvas')).toBeVisible()
   }
+  await expect(page.locator('.flight-note')).toBeInViewport()
+  await expect(page.locator('.flight-note')).toHaveCSS('opacity', '1')
   const chapters = page.locator('main section')
   await expect(chapters).toHaveCount(9)
   for (const chapter of await chapters.all()) {
