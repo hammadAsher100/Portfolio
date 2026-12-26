@@ -31,7 +31,7 @@ export function useJourney(animated: boolean) {
         journey.route = index + clamp((focus - top) / Math.max(1, next - top))
       } else journey.route = 0
       journey.rise = clamp((y - diveEnd) / Math.max(1, max - diveEnd))
-      journey.progress = y / max
+      journey.progress = clamp(y / max)
       const current = locations[index]?.id ?? (award.offsetTop <= focus ? award.id : hero.id)
       if (previous !== current) {
         if (count)
