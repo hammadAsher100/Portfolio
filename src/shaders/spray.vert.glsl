@@ -63,7 +63,7 @@ void main(){
     float k=smoothstep(vanish.x,1.,depth);
     float glow=sin(k*3.14159);
     float gather=smoothstep(.0,.21,k)*(1.-smoothstep(.78,1.,k));
-    vec2 cloud=vec2(x,.39)+vec2(cos(a)*(.24+k*.55)/aspect,sin(a)*.41+k*.86)*seed.y;
+    vec2 cloud=vec2(x,.27)+vec2(cos(a)*(.24+k*.55)/aspect,sin(a)*.41+k*.86)*seed.y;
     c=mix(c,cloud,gather);
     alpha=mix(alpha,.94,glow)*(1.-smoothstep(vanish.y,1.,depth)*gather);
     quad*=1.+glow*1.18;
