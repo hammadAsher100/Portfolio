@@ -83,6 +83,9 @@ test('mobile shows the cover before loading the 2K actor on demand', async ({ pa
   const errors = await load(page)
   await expect(page.locator('h1')).toBeInViewport()
   expect(models).toEqual([])
+  expect(
+    await page.locator('.stage.idle').evaluate((el) => getComputedStyle(el, '::after').backgroundImage),
+  ).toContain('freefall')
   await page.mouse.wheel(0, 200)
   await expect(page.locator('.stage.live canvas')).toBeVisible()
   expect(models.filter((url) => url.endsWith('Hammad_model.glb'))).toHaveLength(1)
