@@ -33,7 +33,7 @@ export function Navigation() {
       <a className="skip" href={p.skip.href}>
         {p.skip.label}
       </a>
-      <nav>
+      <nav aria-label="Main">
         <a className="wordmark" href={p.logo.href} aria-label={p.logo.label}>
           <svg viewBox="0 0 86 32" fill="none" stroke="currentColor" strokeWidth="5" aria-hidden>
             <path d="M3 29V5L15 20 27 5V29M35 3V29M35 16H53M53 3V29M59 29 71 4 83 29" />
