@@ -47,7 +47,7 @@ void main(){
  if(hit<0.){
    float wind=smoothstep(.07,.48,fall);
    quad.y+=wind*.024*r;
-   alpha=step(.75,seed.z)*(.26+.18*sin(time+seed.y*62.))*(1.-smoothstep(.4,.51,fall));
+   alpha=step(.75,seed.z)*(.26+.18*sin(time+seed.y*62.))*(1.-smoothstep(impact-.11,impact,fall));
  }else{
    bubble=smoothstep(.36,.59,t);
    float b=fract(seed.y+time*.086+depth*3.);
