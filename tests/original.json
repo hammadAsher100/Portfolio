@@ -1,0 +1,1624 @@
+{
+  "content": {
+    "skip": {
+      "href": "#main-content",
+      "label": "Skip to main content",
+      "title": "",
+      "aria": ""
+    },
+    "logo": {
+      "href": "#hero",
+      "label": "<MHA />",
+      "title": "",
+      "aria": ""
+    },
+    "nav": [
+      {
+        "href": "#hero",
+        "label": "Home",
+        "title": "",
+        "aria": ""
+      },
+      {
+        "href": "#about",
+        "label": "About",
+        "title": "",
+        "aria": ""
+      },
+      {
+        "href": "#education",
+        "label": "Education",
+        "title": "",
+        "aria": ""
+      },
+      {
+        "href": "#achievements",
+        "label": "Achievements",
+        "title": "",
+        "aria": ""
+      },
+      {
+        "href": "#skills",
+        "label": "Skills",
+        "title": "",
+        "aria": ""
+      },
+      {
+        "href": "#projects",
+        "label": "Projects",
+        "title": "",
+        "aria": ""
+      },
+      {
+        "href": "#certificates",
+        "label": "Certificates",
+        "title": "",
+        "aria": ""
+      },
+      {
+        "href": "#contact",
+        "label": "Contact",
+        "title": "",
+        "aria": ""
+      }
+    ],
+    "resume": {
+      "href": "Hammad_Asher_Resume.pdf",
+      "label": "Resume",
+      "title": "",
+      "aria": ""
+    },
+    "headings": {
+      "about": {
+        "title": "About Me",
+        "number": "01.",
+        "subtitle": ""
+      },
+      "education": {
+        "title": "Education",
+        "number": "02.",
+        "subtitle": ""
+      },
+      "achievements": {
+        "title": "Achievements",
+        "number": "03.",
+        "subtitle": ""
+      },
+      "skills": {
+        "title": "Skills & Technologies",
+        "number": "04.",
+        "subtitle": ""
+      },
+      "projects": {
+        "title": "Featured Projects",
+        "number": "05.",
+        "subtitle": "Searchable, filterable case studies across AI, MLOps, data engineering, web apps, and desktop software."
+      },
+      "tech-stack": {
+        "title": "Tech Stack",
+        "number": "06.",
+        "subtitle": ""
+      },
+      "certificates": {
+        "title": "Certifications & Achievements",
+        "number": "07.",
+        "subtitle": "A comprehensive showcase of my technical certifications and competitive achievements — demonstrating both theoretical knowledge and practical, hands-on problem-solving skills in AI, machine learning, and software development."
+      },
+      "contact": {
+        "title": "Get In Touch",
+        "number": "08.",
+        "subtitle": "I'm currently looking for internship opportunities. Whether you have a question or just want to say hi, feel free to reach out!"
+      }
+    },
+    "hero": {
+      "greeting": "👋 Hello, I'm",
+      "name": [
+        "Muhammad",
+        "Hammad Asher"
+      ],
+      "student": "Software Engineering Student",
+      "roles": [
+        "AI Engineer",
+        "Machine Learning Engineer",
+        "Software Engineer",
+        "Python Developer",
+        "Full Stack Developer"
+      ],
+      "intro": "Building agentic AI systems, production MLOps pipelines, and polished full-stack products for research, internships, and real-world engineering teams.",
+      "location": "Karachi, Pakistan",
+      "actions": [
+        {
+          "href": "#contact",
+          "label": "Get In Touch",
+          "title": "",
+          "aria": ""
+        },
+        {
+          "href": "#projects",
+          "label": "View Projects",
+          "title": "",
+          "aria": ""
+        },
+        {
+          "href": "Hammad_Asher_Resume.pdf",
+          "label": "Download Resume",
+          "title": "",
+          "aria": ""
+        }
+      ],
+      "print": "Print Resume",
+      "proof": [
+        "6+ shipped projects",
+        "2 competition wins",
+        "3.63 CGPA"
+      ],
+      "social": [
+        {
+          "href": "tel:+923367599691",
+          "label": "",
+          "title": "Call Me",
+          "aria": "Phone"
+        },
+        {
+          "href": "mailto:hammadasher2@gmail.com",
+          "label": "",
+          "title": "Email Me",
+          "aria": "Email"
+        },
+        {
+          "href": "https://linkedin.com/in/hammad-asher-b08826329",
+          "label": "",
+          "title": "LinkedIn",
+          "aria": "LinkedIn profile"
+        },
+        {
+          "href": "https://github.com/hammadAsher100",
+          "label": "",
+          "title": "GitHub",
+          "aria": "GitHub profile"
+        }
+      ],
+      "portrait": {
+        "src": "images/MyImage.jpeg",
+        "alt": "Muhammad Hammad Asher professional profile photo"
+      },
+      "snippets": [
+        "RAG + Vector DB",
+        "MLflow / DVC",
+        "FastAPI"
+      ],
+      "file": "about_me.py",
+      "code": "class SoftwareEngineer:\n\n    def __init__(self):\n        self.name = \"Hammad Asher\"\n        self.role = \"Student Developer\"\n        self.interests = [\n            \"AI/ML\",\n            \"Full-Stack\",\n            \"Data Science\"\n        ]\n        self.university = \"Bahria University\"\n\n    def say_hi(self):\n        print(\"Let's build something amazing!\")\n\n\n# Let's go! 🚀\nme = SoftwareEngineer()\nme.say_hi()",
+      "scroll": {
+        "href": "#about",
+        "label": "Scroll Down",
+        "title": "",
+        "aria": "Scroll down to about section"
+      }
+    },
+    "about": {
+      "photo": {
+        "src": "images/MyImage.jpeg",
+        "alt": "Muhammad Hammad Asher profile photo"
+      },
+      "bio": [
+        "Software Engineering student at Bahria University Karachi (2024–2028) building hands-on projects in full-stack development, MLOps pipelines, and machine learning engineering. My work spans end-to-end MLOps workflows, real-time ETL dashboards, and role-based web applications.",
+        "Seeking an internship in software engineering or AI/ML engineering."
+      ],
+      "stats": [
+        "6+ Projects Built",
+        "2 Competition Wins",
+        "15+ Technologies",
+        "MLOps & AI"
+      ],
+      "learning": "Currently Learning",
+      "tags": [
+        "MLOps",
+        "FastAPI",
+        "React",
+        "Docker",
+        "LLM Fine-tuning"
+      ],
+      "beyond": "Beyond the Code",
+      "facts": [
+        "🎮 Gaming enthusiast — strategy games sharpen algorithmic thinking",
+        "📚 Currently reading about LLM architectures and transformer models",
+        "🌍 Based in Karachi — open to remote internships worldwide"
+      ],
+      "info": [
+        [
+          "Degree",
+          "BSE Software Engineering"
+        ],
+        [
+          "University",
+          "Bahria University, Karachi"
+        ],
+        [
+          "Location",
+          "Karachi, Pakistan"
+        ],
+        [
+          "Seeking",
+          "Internship Opportunities"
+        ]
+      ]
+    },
+    "education": [
+      {
+        "badge": "Current",
+        "name": "Bahria University, Karachi",
+        "degree": "Bachelor of Software Engineering (BSE)",
+        "date": "2024 – Present (Expected 2028)",
+        "gpa": [
+          "CGPA",
+          "3.63 / 4.00"
+        ],
+        "percent": "90.75",
+        "courses": [
+          "Relevant Coursework:",
+          "Data Structures & Algorithms · Operating Systems · DBMS · Software Design & Architecture · OOP · Design & Analysis of Algorithms"
+        ],
+        "tags": []
+      },
+      {
+        "badge": "Ongoing",
+        "name": "Saylani Mass IT Training (SMIT)",
+        "degree": "Diploma in AI & Data Science",
+        "date": "July 2025 – Present",
+        "gpa": [],
+        "percent": "",
+        "courses": [],
+        "tags": [
+          "Artificial Intelligence",
+          "Machine Learning",
+          "Data Science"
+        ]
+      }
+    ],
+    "awards": [
+      {
+        "badge": "1st Place",
+        "title": "Agentic AI Track — Techathon 2.0",
+        "organizer": "National University-Level Hackathon · 2026",
+        "description": "Designed and presented a multi-agent AI pipeline (Tartarus Dialectic Engine) competing against university teams across Pakistan. Won 1st place in the Agentic AI category with a GPT-4o-powered adversarial anomaly detection system.",
+        "link": {
+          "href": "images/Techathon 2.0 - Winner.jpg",
+          "label": "View Award",
+          "title": "",
+          "aria": ""
+        }
+      },
+      {
+        "badge": "Runner-Up",
+        "title": "The Heist — Procom 2025",
+        "organizer": "FAST NUCES · Nation-Level Competition · 2025",
+        "description": "Placed 2nd in a nation-level competitive problem-solving event hosted by one of Pakistan's top engineering universities.",
+        "link": {
+          "href": "images/Runner-up - The Hiest.jpg",
+          "label": "View Award",
+          "title": "",
+          "aria": ""
+        }
+      },
+      {
+        "badge": "Selected",
+        "title": "Pre-Incubation at Bahria University Business Incubation Center",
+        "organizer": "Business Incubation Center (BIC), Bahria University Karachi Campus · May 30, 2026",
+        "description": "Selected among top startups for the 17th Launchpad of Business Incubation Center at Bahria University Karachi Campus 2026. Awarded an in-kind support grant worth 15,000 GBP per member (60,000 GBP total for 4 members) from NJ HOLDINGS Group Ltd, London UK, for training & development. Granted 6 months of physical incubation space (May 30 – December 30, 2026) with potential extension upon successful performance review.",
+        "link": {
+          "href": "certificates/IdeaPitching_offerLetter.png",
+          "label": "View Proof",
+          "title": "",
+          "aria": ""
+        }
+      }
+    ],
+    "skills": [
+      {
+        "title": "Languages & Web",
+        "items": [
+          "C++",
+          "Python",
+          "Java",
+          "C# / .NET",
+          "JavaScript",
+          "MySQL / SQL Server"
+        ],
+        "levels": [
+          "85%",
+          "90%",
+          "80%",
+          "75%",
+          "80%",
+          "75%"
+        ]
+      },
+      {
+        "title": "Data Science & ML",
+        "items": [
+          "scikit-learn",
+          "TensorFlow / Keras",
+          "Deep Learning (CNNs, RNNs)",
+          "Supervised Learning",
+          "Unsupervised Learning",
+          "Regression & Classification",
+          "Model Evaluation & Tuning",
+          "NumPy",
+          "pandas",
+          "Matplotlib"
+        ],
+        "levels": []
+      },
+      {
+        "title": "Backend & APIs",
+        "items": [
+          "Flask",
+          "FastAPI",
+          "RESTful API Design"
+        ],
+        "levels": []
+      },
+      {
+        "title": "MLOps & Deployment",
+        "items": [
+          "MLflow",
+          "DVC",
+          "Evidently AI",
+          "Great Expectations",
+          "PySpark",
+          "Docker",
+          "Kubernetes (basics)",
+          "GitHub Actions",
+          "Streamlit Cloud",
+          "Render",
+          "AWS (basics)",
+          "Hugging Face",
+          "DagsHub"
+        ],
+        "levels": []
+      },
+      {
+        "title": "Design Patterns & Concepts",
+        "items": [
+          "OOP",
+          "MVC",
+          "Factory",
+          "Observer",
+          "Singleton",
+          "Decorator",
+          "Agile",
+          "SDLC",
+          "Data Structures & Algorithms"
+        ],
+        "levels": []
+      },
+      {
+        "title": "Soft Skills",
+        "items": [
+          "Problem-Solving",
+          "Team Collaboration",
+          "Adaptability",
+          "Time Management",
+          "Leadership",
+          "Analytical Thinking"
+        ],
+        "levels": []
+      }
+    ],
+    "stack": [
+      "Python",
+      "Machine Learning",
+      "LangChain",
+      "Vector DBs",
+      "React",
+      "FastAPI",
+      "Docker",
+      "GitHub Actions",
+      "AWS",
+      "MLflow",
+      "Python",
+      "Machine Learning",
+      "LangChain",
+      "Vector DBs",
+      "React",
+      "FastAPI",
+      "Docker",
+      "GitHub Actions",
+      "AWS",
+      "MLflow"
+    ],
+    "filters": [
+      {
+        "value": "all",
+        "label": "All"
+      },
+      {
+        "value": "ai",
+        "label": "AI"
+      },
+      {
+        "value": "mlops",
+        "label": "MLOps"
+      },
+      {
+        "value": "web",
+        "label": "Web"
+      },
+      {
+        "value": "data",
+        "label": "Data Science"
+      },
+      {
+        "value": "desktop",
+        "label": "Desktop"
+      }
+    ],
+    "search": "Search projects, tech, or outcomes",
+    "command": "Search sections, projects, skills...",
+    "detailLabels": [
+      "Problem",
+      "Solution",
+      "Architecture",
+      "Performance",
+      "Features",
+      "Future Improvements"
+    ],
+    "summary": {
+      "title": "Key Skills Demonstrated",
+      "groups": [
+        {
+          "title": "Competition Skills",
+          "items": [
+            "Agentic AI & Multi-Agent Systems",
+            "Problem-Solving Under Pressure",
+            "Team Collaboration & Leadership",
+            "Prompt Engineering & LLM Interaction",
+            "Creative AI Innovation",
+            "Business Communication & Pitching"
+          ]
+        },
+        {
+          "title": "Technical Skills",
+          "items": [
+            "Machine Learning (scikit-learn, TensorFlow)",
+            "Backend API Development (FastAPI)",
+            "Deep Learning & Neural Networks",
+            "MLOps & Model Deployment",
+            "Data Engineering & ETL Pipelines",
+            "AI Ethics & Responsible Development"
+          ]
+        }
+      ]
+    },
+    "contact": [
+      {
+        "title": "Email",
+        "link": {
+          "href": "mailto:hammadasher2@gmail.com",
+          "label": "hammadasher2@gmail.com",
+          "title": "",
+          "aria": ""
+        }
+      },
+      {
+        "title": "Phone",
+        "link": {
+          "href": "tel:+923367599691",
+          "label": "+92-336-7599691",
+          "title": "",
+          "aria": ""
+        }
+      },
+      {
+        "title": "LinkedIn",
+        "link": {
+          "href": "https://linkedin.com/in/hammad-asher-b08826329",
+          "label": "Connect on LinkedIn",
+          "title": "",
+          "aria": ""
+        }
+      },
+      {
+        "title": "GitHub",
+        "link": {
+          "href": "https://github.com/hammadAsher100",
+          "label": "View GitHub Profile",
+          "title": "",
+          "aria": ""
+        }
+      }
+    ],
+    "form": {
+      "action": "https://formspree.io/f/xnjkzqqv",
+      "fields": [
+        {
+          "label": "Your Name",
+          "id": "formName",
+          "name": "name",
+          "type": "text",
+          "placeholder": "John Doe"
+        },
+        {
+          "label": "Your Email",
+          "id": "formEmail",
+          "name": "email",
+          "type": "email",
+          "placeholder": "john@example.com"
+        },
+        {
+          "label": "Subject",
+          "id": "formSubject",
+          "name": "subject",
+          "type": "text",
+          "placeholder": "Internship, research, collaboration..."
+        },
+        {
+          "label": "Message",
+          "id": "formMessage",
+          "name": "message",
+          "type": "textarea",
+          "placeholder": "Hey Hammad, I'd love to chat about..."
+        }
+      ],
+      "submit": "Send Message",
+      "sending": "Sending...",
+      "success": "Message sent successfully!",
+      "failure": "Oops! There was a problem submitting your form",
+      "required": "Please fill in all fields."
+    },
+    "footer": {
+      "logo": "<MHA />",
+      "social": [
+        {
+          "href": "tel:+923367599691",
+          "label": "",
+          "title": "",
+          "aria": "Call phone number"
+        },
+        {
+          "href": "mailto:hammadasher2@gmail.com",
+          "label": "",
+          "title": "",
+          "aria": "Send email"
+        },
+        {
+          "href": "https://linkedin.com/in/hammad-asher-b08826329",
+          "label": "",
+          "title": "",
+          "aria": "LinkedIn profile"
+        },
+        {
+          "href": "https://github.com/hammadAsher100",
+          "label": "",
+          "title": "",
+          "aria": "GitHub profile"
+        }
+      ],
+      "lines": [
+        "Designed & Built by Muhammad Hammad Asher",
+        "6 Projects · 15+ Technologies · 2 Competition Wins",
+        "📚 Currently: Diploma in AI & Data Science at SMIT",
+        "© All rights reserved. | Last updated:"
+      ]
+    },
+    "projects": [
+      {
+        "category": "ai",
+        "details": [
+          "Sensor anomaly review often fails when a single model has blind spots.",
+          "Used multiple cognitive agents to challenge each other through adversarial reasoning rounds.",
+          "Input parser -> sensor agents -> dialectic debate -> anomaly verdict -> evidence report.",
+          "Won 1st place in the Agentic AI track at Techathon 2.0.",
+          "Multi-agent debate, prompt-injection defense, binary parser, rich CLI reports.",
+          "Add persistent vector memory, browser dashboard, and benchmark suite."
+        ],
+        "badge": "1st Place — Techathon 2.0",
+        "image": {
+          "src": "images/Tatrus.png",
+          "alt": "Tartarus Dialectic Engine preview"
+        },
+        "links": [
+          {
+            "href": "https://github.com/hammadAsher100/Agentic_ai_Physics_law",
+            "label": "",
+            "title": "GitHub",
+            "aria": "View Tartarus Dialectic Engine on GitHub"
+          }
+        ],
+        "title": "Tartarus Dialectic Engine",
+        "subtitle": "Agentic AI Anomaly Detection System",
+        "description": "A 4-stage multi-agent AI pipeline where each sensor node runs as an independent GPT-4o Cognitive Entity participating in Autonomous Adversarial Dialectic rounds. Includes prompt injection defence and .pyc binary parser using Python's marshal module.",
+        "tech": [
+          "Python",
+          "OpenAI GPT-4o",
+          "Multi-Agent",
+          "Rich CLI",
+          "marshal/importlib"
+        ],
+        "actions": [
+          "Read More",
+          "Architecture"
+        ]
+      },
+      {
+        "category": "mlops",
+        "details": [
+          "Bank campaign teams need reliable subscription predictions and model governance.",
+          "Built a production-style MLOps pipeline with tracking, versioning, drift checks, and automated gates.",
+          "Raw data -> DVC pipeline -> model training -> MLflow registry -> FastAPI inference -> Streamlit UI.",
+          "Trained on 45K+ records with reproducible experiments and deployment-ready APIs.",
+          "DVC, MLflow, FastAPI, Docker, Kubernetes, drift detection, GitHub Actions.",
+          "Add live monitoring, scheduled retraining, and feature store integration."
+        ],
+        "badge": "Featured",
+        "image": {
+          "src": "images/Bank-Marketing.png",
+          "alt": "Bank Marketing MLOps Pipeline preview"
+        },
+        "links": [
+          {
+            "href": "https://github.com/hammadAsher100/Bank-Marketing-Customer-Subscription-Prediction-MLOps",
+            "label": "",
+            "title": "GitHub",
+            "aria": "View Bank Marketing MLOps Pipeline on GitHub"
+          },
+          {
+            "href": "https://mlops-saylani-9deyypoxdzmnsr4wvuyshg.streamlit.app/",
+            "label": "",
+            "title": "Live App",
+            "aria": "View Bank Marketing MLOps Pipeline live app"
+          }
+        ],
+        "title": "Bank Marketing MLOps Pipeline",
+        "subtitle": "Production-Grade MLOps System",
+        "description": "Production-grade MLOps system predicting bank term deposit subscriptions from 45K+ records. Full pipeline: DVC data versioning, MLflow experiment tracking, containerized FastAPI inference, Docker/Kubernetes deployment, drift detection with auto-retraining CI/CD, and GitHub Actions automated quality gates.",
+        "tech": [
+          "Python",
+          "scikit-learn",
+          "MLflow",
+          "DVC",
+          "FastAPI",
+          "Docker",
+          "Kubernetes",
+          "GitHub Actions",
+          "Streamlit",
+          "Evidently AI"
+        ],
+        "actions": [
+          "Read More",
+          "Architecture"
+        ]
+      },
+      {
+        "category": "web",
+        "details": [
+          "Hospital operations need role-specific workflows with appointment and inventory control.",
+          "Delivered a Flask MVC system with patient, appointment, pharmacy, and admin workflows.",
+          "Flask MVC -> PostgreSQL -> Jinja templates -> Render deployment.",
+          "Deployed on Render with PostgreSQL-backed persistent data.",
+          "Role-based access, conflict detection, inventory workflows, admin dashboard.",
+          "Add analytics, notifications, and doctor availability optimization."
+        ],
+        "badge": "",
+        "image": {
+          "src": "images/Hospital-Management.png",
+          "alt": "MediCore Hospital Management System preview"
+        },
+        "links": [
+          {
+            "href": "https://github.com/hammadAsher100/Hospital_Management_System_FLASK",
+            "label": "",
+            "title": "GitHub",
+            "aria": "View MediCore HMS on GitHub"
+          },
+          {
+            "href": "https://hospital-management-system-flask.onrender.com/",
+            "label": "",
+            "title": "Live Demo",
+            "aria": "View MediCore HMS live demo"
+          }
+        ],
+        "title": "MediCore — Hospital Management System",
+        "subtitle": "Full-Stack Role-Based Web Application",
+        "description": "Full-stack role-based web application with Flask and MVC architecture. Features patient registration, appointment scheduling with real-time conflict detection, pharmacy inventory, and admin dashboard. Deployed on Render with PostgreSQL.",
+        "tech": [
+          "Python",
+          "Flask",
+          "PostgreSQL",
+          "Jinja2",
+          "HTML5",
+          "CSS3",
+          "GitHub Actions",
+          "Render"
+        ],
+        "actions": [
+          "Read More",
+          "Architecture"
+        ]
+      },
+      {
+        "category": "data",
+        "details": [
+          "Weather and financial signals are fragmented across APIs and hard to compare quickly.",
+          "Created a Streamlit ETL dashboard joining API data into interactive Plotly analytics.",
+          "API ingestion -> pandas transforms -> Plotly charts -> Streamlit Cloud.",
+          "Processes metrics across 15,000+ global entities.",
+          "Live API ingestion, global metrics, financial indicators, interactive dashboards.",
+          "Add caching, user watchlists, and alert rules."
+        ],
+        "badge": "",
+        "image": {
+          "src": "images/Weather-Finance.png",
+          "alt": "Weather & Finance ETL Dashboard preview"
+        },
+        "links": [
+          {
+            "href": "https://github.com/hammadAsher100/Weather_Finance_dashboard",
+            "label": "",
+            "title": "GitHub",
+            "aria": "View Weather & Finance ETL Dashboard on GitHub"
+          },
+          {
+            "href": "https://weatherfinancedashboard.streamlit.app/",
+            "label": "",
+            "title": "Live App",
+            "aria": "View Weather & Finance ETL Dashboard live app"
+          }
+        ],
+        "title": "Weather & Finance ETL Analytics Dashboard",
+        "subtitle": "Real-Time ETL Pipeline & Interactive Dashboard",
+        "description": "Real-time ETL pipeline ingesting data from OpenWeatherMap and Alpha Vantage APIs, processing metrics for 15,000+ global entities. Interactive Plotly dashboards with financial indicators and atmospheric metrics deployed on Streamlit Cloud.",
+        "tech": [
+          "Python",
+          "Streamlit",
+          "pandas",
+          "Plotly",
+          "REST APIs",
+          "OpenWeatherMap",
+          "Alpha Vantage"
+        ],
+        "actions": [
+          "Read More",
+          "Architecture"
+        ]
+      },
+      {
+        "category": "web",
+        "details": [
+          "Cinema visitors need a quick way to inspect showtimes and seat context.",
+          "Built a responsive static web app with JSON-driven movie and schedule data.",
+          "Static UI -> Fetch API -> local JSON -> responsive schedule views.",
+          "Fast GitHub Pages deployment with no backend dependency.",
+          "Showtime filtering, responsive layouts, seat highlighting, JSON data flow.",
+          "Add booking simulation, admin schedule editor, and payment mock flow."
+        ],
+        "badge": "",
+        "image": {
+          "src": "images/cinema.png",
+          "alt": "Cinema Schedule Website preview"
+        },
+        "links": [
+          {
+            "href": "https://github.com/hammadAsher100/Movie-Theater-Website",
+            "label": "",
+            "title": "GitHub",
+            "aria": "View Cinema Schedule Website on GitHub"
+          },
+          {
+            "href": "https://hammadasher100.github.io/Movie-Theater-Website/",
+            "label": "",
+            "title": "Live Demo",
+            "aria": "View Cinema Schedule Website live demo"
+          }
+        ],
+        "title": "Cinema Schedule Website",
+        "subtitle": "Responsive Web Application",
+        "description": "Responsive cinema website with dynamic showtime filtering, seat highlighting, and local JSON data management — all built with vanilla HTML, CSS, and JavaScript using the Fetch API for data retrieval.",
+        "tech": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "Fetch API",
+          "JSON"
+        ],
+        "actions": [
+          "Read More",
+          "Architecture"
+        ]
+      },
+      {
+        "category": "desktop",
+        "details": [
+          "Users need a simple desktop utility for compressing files and folders.",
+          "Implemented Huffman coding with a Windows Forms interface for compression and decompression.",
+          "WinForms UI -> file selector -> Huffman encoder/decoder -> .huf archive output.",
+          "Demonstrates applied data structures in a practical desktop workflow.",
+          "File compression, folder handling, decompression, data structure implementation.",
+          "Add drag-and-drop, compression analytics, and batch progress reporting."
+        ],
+        "badge": "",
+        "image": {
+          "src": "images/zipit.png",
+          "alt": "ZipIT-Smart file compression system preview"
+        },
+        "links": [
+          {
+            "href": "https://github.com/Samiullahbaig661/ZipIt-Smart",
+            "label": "",
+            "title": "GitHub",
+            "aria": "View ZipIT-Smart on GitHub"
+          }
+        ],
+        "title": "ZipIT-Smart",
+        "subtitle": "File Compression & Decompression System",
+        "description": "Windows Forms application built in C# (.NET 10) that compresses and decompresses files, images, and folders using Huffman coding for efficient storage. Features a simple UI for selecting files/folders and automatically handles compressed .huf archives.",
+        "tech": [
+          "C#",
+          ".NET 10",
+          "Huffman Coding",
+          "Data Structures",
+          "Windows Forms"
+        ],
+        "actions": [
+          "Read More",
+          "Architecture"
+        ]
+      }
+    ],
+    "certificates": [
+      {
+        "title": "Competitions & Hackathons",
+        "items": [
+          {
+            "badge": "Winner",
+            "image": {
+              "src": "certificates/BUDS_Idea_pitching.png",
+              "alt": "Idea Pitching Winner Certificate"
+            },
+            "title": "Idea Pitching Module — Techathon 2.0",
+            "issuer": "Bahria University Developers Society (BUDS) · 2026",
+            "description": "Won the Idea Pitching competition at Techathon 2.0 and received an offer for pre-incubation at Bahria University Business Incubation Center. Demonstrated exceptional entrepreneurial thinking, business presentation skills, and the ability to effectively communicate innovative technical solutions to judges and diverse audiences. Selected among top startups for the 17th Launchpad with in-kind support grant from NJ HOLDINGS Group Ltd, London UK.",
+            "tags": [
+              "Competition Winner",
+              "Entrepreneurship",
+              "Business Presentation",
+              "Innovation"
+            ],
+            "links": [
+              {
+                "href": "certificates/IdeaPitching_offerLetter.png",
+                "label": "View Proof",
+                "title": "",
+                "aria": ""
+              }
+            ]
+          },
+          {
+            "badge": "Winner",
+            "image": {
+              "src": "certificates/Buds_AgenticAi.png",
+              "alt": "Agentic AI Competition Winner Certificate"
+            },
+            "title": "Agentic AI Competition — Techathon 2.0",
+            "issuer": "Bahria University Developers Society (BUDS) · 2026",
+            "description": "Won 1st place as part of the winning team \"Node Knights\" for outstanding innovation in building intelligent agentic AI solutions. Demonstrated advanced problem-solving, AI system design, and team collaboration while competing against top university teams across Pakistan. Received Certificate of Appreciation for exceptional performance in developing autonomous AI agents.",
+            "tags": [
+              "Competition Winner",
+              "Agentic AI",
+              "Innovation",
+              "Team Leadership"
+            ],
+            "links": [
+              {
+                "href": "certificates/Tecathon_Team_Winning_certificate.png",
+                "label": "View Certificate",
+                "title": "",
+                "aria": ""
+              }
+            ]
+          },
+          {
+            "badge": "Runner-Up",
+            "image": {
+              "src": "certificates/ProCom_TheHeist.png",
+              "alt": "The Heist Procom Runner-Up Certificate"
+            },
+            "title": "The Heist — Procom",
+            "issuer": "FAST NUCES Karachi · 2025",
+            "description": "Placed 2nd (Runner-Up) in one of Pakistan's premier tech competitions, solving complex algorithmic challenges and demonstrating strong analytical thinking and competitive programming skills under time pressure. Competed against top universities nationwide and achieved podium finish.",
+            "tags": [
+              "Runner-Up",
+              "Problem Solving",
+              "Algorithms",
+              "Competitive Programming"
+            ],
+            "links": [
+              {
+                "href": "certificates/ProCom_TheHeist.png",
+                "label": "View Certificate",
+                "title": "",
+                "aria": ""
+              }
+            ]
+          },
+          {
+            "badge": "",
+            "image": {
+              "src": "certificates/DevDay_AigotTalent.png",
+              "alt": "AI Got Talent Certificate"
+            },
+            "title": "AI Got Talent — Developers Day '26",
+            "issuer": "FAST NUCES Karachi, ACM · April 30, 2026",
+            "description": "Participated in AI innovation showcase, demonstrating creative applications of artificial intelligence and machine learning. Showcased technical proficiency and innovative thinking in developing AI-powered solutions.",
+            "tags": [
+              "AI Innovation",
+              "Machine Learning",
+              "Creative Problem Solving"
+            ],
+            "links": [
+              {
+                "href": "certificates/DevDay_AigotTalent.png",
+                "label": "View Certificate",
+                "title": "",
+                "aria": ""
+              }
+            ]
+          },
+          {
+            "badge": "",
+            "image": {
+              "src": "certificates/DevDay_PromptPrognisis.png",
+              "alt": "Prompt Prognosis Certificate"
+            },
+            "title": "Prompt Prognosis — Developers Day '26",
+            "issuer": "FAST NUCES Karachi, ACM · April 30, 2026",
+            "description": "Participated in prompt engineering competition, mastering the art of crafting effective prompts for large language models. Demonstrated expertise in LLM interaction, natural language processing, and AI-assisted problem-solving.",
+            "tags": [
+              "Prompt Engineering",
+              "LLM",
+              "NLP"
+            ],
+            "links": [
+              {
+                "href": "certificates/DevDay_PromptPrognisis.png",
+                "label": "View Certificate",
+                "title": "",
+                "aria": ""
+              }
+            ]
+          },
+          {
+            "badge": "",
+            "image": {
+              "src": "certificates/DevDay_detective_delimma.png",
+              "alt": "Detective Dyspnea Certificate"
+            },
+            "title": "Detective Dyspnea — Developers Day '25",
+            "issuer": "FAST NUCES Karachi · April 17, 2025",
+            "description": "Participated in a challenging detective-style problem-solving event that required analytical thinking, pattern recognition, and collaborative investigation skills. Enhanced logical reasoning and team coordination abilities.",
+            "tags": [
+              "Analytical Thinking",
+              "Problem Solving",
+              "Team Collaboration"
+            ],
+            "links": [
+              {
+                "href": "certificates/DevDay_detective_delimma.png",
+                "label": "View Certificate",
+                "title": "",
+                "aria": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Technical Certifications",
+        "items": [
+          {
+            "badge": "",
+            "image": {
+              "src": "certificates/DataCamp_Sckitlearn.png",
+              "alt": "Supervised Learning with scikit-learn Certificate"
+            },
+            "title": "Supervised Learning with scikit-learn",
+            "issuer": "DataCamp · Completed: June 24, 2026 · 4 hours",
+            "description": "Mastered supervised machine learning algorithms including classification and regression models. Gained hands-on experience with model training, evaluation, hyperparameter tuning, and cross-validation using Python's scikit-learn library.",
+            "tags": [
+              "Machine Learning",
+              "scikit-learn",
+              "Python",
+              "Model Training",
+              "Classification",
+              "Regression"
+            ],
+            "links": [
+              {
+                "href": "certificates/DataCamp_Sckitlearn.png",
+                "label": "View Certificate",
+                "title": "",
+                "aria": ""
+              }
+            ]
+          },
+          {
+            "badge": "",
+            "image": {
+              "src": "certificates/DataCamp_FastApi.png",
+              "alt": "Introduction to FastAPI Certificate"
+            },
+            "title": "Introduction to FastAPI",
+            "issuer": "DataCamp · Completed: May 1, 2026 · 4 hours",
+            "description": "Learned modern API development using FastAPI, one of the fastest Python web frameworks. Covered RESTful API design, automatic API documentation, request validation, async operations, and deploying production-ready APIs.",
+            "tags": [
+              "FastAPI",
+              "REST API",
+              "Python",
+              "Backend Development",
+              "Async Programming"
+            ],
+            "links": [
+              {
+                "href": "certificates/DataCamp_FastApi.png",
+                "label": "View Certificate",
+                "title": "",
+                "aria": ""
+              }
+            ]
+          },
+          {
+            "badge": "",
+            "image": {
+              "src": "certificates/Introduction to modern ai.png",
+              "alt": "Introduction to Modern AI Certificate"
+            },
+            "title": "Introduction to Modern AI",
+            "issuer": "Cisco Networking Academy via Saylani Welfare International Trust · 2026",
+            "description": "Comprehensive introduction to modern AI fundamentals including machine learning basics, large language models (LLMs), prompt engineering techniques, multimodal AI systems, and ethical AI development. Gained foundational knowledge of how AI transforms industries.",
+            "tags": [
+              "AI Fundamentals",
+              "LLM",
+              "Prompt Engineering",
+              "Multimodal AI",
+              "AI Ethics"
+            ],
+            "links": [
+              {
+                "href": "certificates/Introduction to modern ai.png",
+                "label": "View Certificate",
+                "title": "",
+                "aria": ""
+              }
+            ]
+          },
+          {
+            "badge": "In Progress",
+            "image": null,
+            "title": "AI & Data Science Diploma",
+            "issuer": "Saylani Mass IT Training (SMIT) · July 2025 – Present",
+            "description": "Currently pursuing comprehensive diploma covering end-to-end machine learning pipelines, deep learning architectures (CNNs, RNNs, Transformers), MLOps practices, real-world data engineering, and production AI deployment. Building expertise in TensorFlow, PyTorch, and cloud-based ML systems.",
+            "tags": [
+              "In Progress",
+              "Python",
+              "TensorFlow",
+              "Deep Learning",
+              "MLOps",
+              "Data Engineering"
+            ],
+            "links": []
+          }
+        ]
+      }
+    ]
+  },
+  "assets": {
+    "images/Bank-Marketing.png": "9b35c815de9a48d6ee58b90ad3eeef6565449aa682b610a32e2317ba3194d9db",
+    "images/cinema.png": "ae97ff3ee76fc76506a4bb10154884df54964a870b5bdcc29b2b215bfc6efc06",
+    "images/Hospital-Management.png": "1fcde0c0bda9a4652b08b2a0fe7d42ecdd886c6e1e8f7ed4f9f3d7b337896506",
+    "images/MyImage.jpeg": "1b9808a23504268ea368b8c958c9273207484ef0a3a3470dbe6022e931ac1d09",
+    "images/Procom.png": "41318be21ffdc53784b6a97b6fd8a971cd5b4d9300907e2fd41aea8d22df6468",
+    "images/Runner-up - The Hiest.jpg": "6c1694584e12c3fafc3b45721b198dd25a59777cc02fbee736b62e0e50770193",
+    "images/Tatrus.png": "717e3b85f787b22f63d405a73ab90cbe90575b3f0fd75b1f5696c2c94f0c2ca9",
+    "images/Techathon 2.0 - Winner.jpg": "09986de279cd87394c977d073710d23cdb07aceab4a2640978867733d631cb63",
+    "images/Weather-Finance.png": "3a13048fdc2a7c065db008d1a72c7035b6bf0bf08784a11fa6380d3cd415b42b",
+    "images/zipit.png": "f196b80ab7cda327f31f32e5ca33a4d20ca2c41c774989324984ee96aacbcc49",
+    "certificates/Buds_AgenticAi.png": "253090d2a63232adcbb9af9bfc6bb127f800d7dd38ffe4a0807d7e172a20d87e",
+    "certificates/BUDS_Idea_pitching.png": "0ea0ebdf5282fa00fa123fc9328a6b98a32a901963260a3b9cb5f720cf1838c1",
+    "certificates/DataCamp_FastApi.png": "8180e8919c2a9ac590d40e09069ee4286f126b409604bb44112512d38dfa49b7",
+    "certificates/DataCamp_Sckitlearn.png": "652357683abb3d8e70066db5e5274d11fb8c72f7330da18c131dfb624f0bccd4",
+    "certificates/DevDay_AigotTalent.png": "2b90240bf3a059cf988adaa9ceceaa4248d3654fc2df40d2b96d13babbae4ba4",
+    "certificates/DevDay_detective_delimma.png": "de22370fc9288fc7a2c2d7eb8574c80e6eb5f8e6d320da936c236093ccdc3ae1",
+    "certificates/DevDay_PromptPrognisis.png": "307d1255ffde0008d0f6dbc474ff418e4196b37604a964ec415a3374d59df857",
+    "certificates/IdeaPitching_offerLetter.png": "53ba214be9564874b23f9403a96f6dd95fc84275323244278620ec71b86d904d",
+    "certificates/Introduction to modern ai.png": "28d529af54e472c0b09fb06e140cae1c14746a80d8ca08f3d79accc2985ff604",
+    "certificates/ProCom_TheHeist.png": "8a8ae61ace8802c39cc459b3d8f8575d89b996b375477ac01e385f949bde7806",
+    "certificates/Tecathon_Team_Winning_certificate.png": "816229b35cd95080dd06691f18456d75c2f050dfdfd8348ae844a4f5e1412361",
+    "Hammad_Asher_Resume.pdf": "1e7f5a4181ebad70f9a798eb34bc889fac7b08b07d371d394f62dd4ffb758e4a"
+  },
+  "text": [
+    "Skip to main content",
+    "<",
+    "MHA",
+    "/>",
+    "Home",
+    "About",
+    "Education",
+    "Achievements",
+    "Skills",
+    "Projects",
+    "Certificates",
+    "Contact",
+    "Resume",
+    "👋",
+    "Hello, I'm",
+    "Muhammad",
+    "Hammad Asher",
+    "Software Engineering Student",
+    "Building agentic AI systems, production MLOps pipelines, and polished full-stack products for research, internships, and real-world engineering teams.",
+    "Karachi, Pakistan",
+    "Get In Touch",
+    "View Projects",
+    "Download Resume",
+    "Print Resume",
+    "6+",
+    "shipped projects",
+    "2",
+    "competition wins",
+    "3.63",
+    "CGPA",
+    "RAG + Vector DB",
+    "MLflow / DVC",
+    "FastAPI",
+    "about_me.py",
+    "class",
+    "SoftwareEngineer",
+    ":",
+    "def",
+    "__init__",
+    "(",
+    "self",
+    "): self.name =",
+    "\"Hammad Asher\"",
+    "self.role =",
+    "\"Student Developer\"",
+    "self.interests = [",
+    "\"AI/ML\"",
+    ",",
+    "\"Full-Stack\"",
+    ",",
+    "\"Data Science\"",
+    "] self.university =",
+    "\"Bahria University\"",
+    "def",
+    "say_hi",
+    "(",
+    "self",
+    "):",
+    "print",
+    "(",
+    "\"Let's build something amazing!\"",
+    ")",
+    "# Let's go! 🚀",
+    "me = SoftwareEngineer() me.say_hi()",
+    "Scroll Down",
+    "01.",
+    "About Me",
+    "Software Engineering student at",
+    "Bahria University Karachi",
+    "(2024–2028) building hands-on projects in full-stack development, MLOps pipelines, and machine learning engineering. My work spans end-to-end MLOps workflows, real-time ETL dashboards, and role-based web applications.",
+    "Seeking an internship in software engineering or AI/ML engineering.",
+    "6+",
+    "Projects Built",
+    "2",
+    "Competition Wins",
+    "15+",
+    "Technologies",
+    "MLOps",
+    "& AI",
+    "Currently Learning",
+    "MLOps",
+    "FastAPI",
+    "React",
+    "Docker",
+    "LLM Fine-tuning",
+    "Beyond the Code",
+    "🎮 Gaming enthusiast — strategy games sharpen algorithmic thinking",
+    "📚 Currently reading about LLM architectures and transformer models",
+    "🌍 Based in Karachi — open to remote internships worldwide",
+    "Degree",
+    "BSE Software Engineering",
+    "University",
+    "Bahria University, Karachi",
+    "Location",
+    "Karachi, Pakistan",
+    "Seeking",
+    "Internship Opportunities",
+    "02.",
+    "Education",
+    "Current",
+    "Bahria University, Karachi",
+    "Bachelor of Software Engineering (BSE)",
+    "2024 – Present (Expected 2028)",
+    "CGPA",
+    "3.63 / 4.00",
+    "Relevant Coursework:",
+    "Data Structures & Algorithms · Operating Systems · DBMS · Software Design & Architecture · OOP · Design & Analysis of Algorithms",
+    "Ongoing",
+    "Saylani Mass IT Training (SMIT)",
+    "Diploma in AI & Data Science",
+    "July 2025 – Present",
+    "Artificial Intelligence",
+    "Machine Learning",
+    "Data Science",
+    "03.",
+    "Achievements",
+    "1st Place",
+    "Agentic AI Track — Techathon 2.0",
+    "National University-Level Hackathon · 2026",
+    "Designed and presented a multi-agent AI pipeline (Tartarus Dialectic Engine) competing against university teams across Pakistan. Won 1st place in the Agentic AI category with a GPT-4o-powered adversarial anomaly detection system.",
+    "View Award",
+    "Runner-Up",
+    "The Heist — Procom 2025",
+    "FAST NUCES · Nation-Level Competition · 2025",
+    "Placed 2nd in a nation-level competitive problem-solving event hosted by one of Pakistan's top engineering universities.",
+    "View Award",
+    "Selected",
+    "Pre-Incubation at Bahria University Business Incubation Center",
+    "Business Incubation Center (BIC), Bahria University Karachi Campus · May 30, 2026",
+    "Selected among top startups for the 17th Launchpad of Business Incubation Center at Bahria University Karachi Campus 2026. Awarded an in-kind support grant worth 15,000 GBP per member (60,000 GBP total for 4 members) from NJ HOLDINGS Group Ltd, London UK, for training & development. Granted 6 months of physical incubation space (May 30 – December 30, 2026) with potential extension upon successful performance review.",
+    "View Proof",
+    "04.",
+    "Skills & Technologies",
+    "Languages & Web",
+    "C++",
+    "85%",
+    "Python",
+    "90%",
+    "Java",
+    "80%",
+    "C# / .NET",
+    "75%",
+    "JavaScript",
+    "80%",
+    "MySQL / SQL Server",
+    "75%",
+    "Data Science & ML",
+    "scikit-learn",
+    "TensorFlow / Keras",
+    "Deep Learning (CNNs, RNNs)",
+    "Supervised Learning",
+    "Unsupervised Learning",
+    "Regression & Classification",
+    "Model Evaluation & Tuning",
+    "NumPy",
+    "pandas",
+    "Matplotlib",
+    "Backend & APIs",
+    "Flask",
+    "FastAPI",
+    "RESTful API Design",
+    "MLOps & Deployment",
+    "MLflow",
+    "DVC",
+    "Evidently AI",
+    "Great Expectations",
+    "PySpark",
+    "Docker",
+    "Kubernetes (basics)",
+    "GitHub Actions",
+    "Streamlit Cloud",
+    "Render",
+    "AWS (basics)",
+    "Hugging Face",
+    "DagsHub",
+    "Design Patterns & Concepts",
+    "OOP",
+    "MVC",
+    "Factory",
+    "Observer",
+    "Singleton",
+    "Decorator",
+    "Agile",
+    "SDLC",
+    "Data Structures & Algorithms",
+    "Soft Skills",
+    "Problem-Solving",
+    "Team Collaboration",
+    "Adaptability",
+    "Time Management",
+    "Leadership",
+    "Analytical Thinking",
+    "05.",
+    "Featured Projects",
+    "Searchable, filterable case studies across AI, MLOps, data engineering, web apps, and desktop software.",
+    "All",
+    "AI",
+    "MLOps",
+    "Web",
+    "Data Science",
+    "Desktop",
+    "1st Place — Techathon 2.0",
+    "Tartarus Dialectic Engine",
+    "Agentic AI Anomaly Detection System",
+    "A 4-stage multi-agent AI pipeline where each sensor node runs as an independent GPT-4o Cognitive Entity participating in Autonomous Adversarial Dialectic rounds. Includes prompt injection defence and .pyc binary parser using Python's marshal module.",
+    "Python",
+    "OpenAI GPT-4o",
+    "Multi-Agent",
+    "Rich CLI",
+    "marshal/importlib",
+    "Read More",
+    "Architecture",
+    "Featured",
+    "Bank Marketing MLOps Pipeline",
+    "Production-Grade MLOps System",
+    "Production-grade MLOps system predicting bank term deposit subscriptions from 45K+ records. Full pipeline: DVC data versioning, MLflow experiment tracking, containerized FastAPI inference, Docker/Kubernetes deployment, drift detection with auto-retraining CI/CD, and GitHub Actions automated quality gates.",
+    "Python",
+    "scikit-learn",
+    "MLflow",
+    "DVC",
+    "FastAPI",
+    "Docker",
+    "Kubernetes",
+    "GitHub Actions",
+    "Streamlit",
+    "Evidently AI",
+    "Read More",
+    "Architecture",
+    "MediCore — Hospital Management System",
+    "Full-Stack Role-Based Web Application",
+    "Full-stack role-based web application with Flask and MVC architecture. Features patient registration, appointment scheduling with real-time conflict detection, pharmacy inventory, and admin dashboard. Deployed on Render with PostgreSQL.",
+    "Python",
+    "Flask",
+    "PostgreSQL",
+    "Jinja2",
+    "HTML5",
+    "CSS3",
+    "GitHub Actions",
+    "Render",
+    "Read More",
+    "Architecture",
+    "Weather & Finance ETL Analytics Dashboard",
+    "Real-Time ETL Pipeline & Interactive Dashboard",
+    "Real-time ETL pipeline ingesting data from OpenWeatherMap and Alpha Vantage APIs, processing metrics for 15,000+ global entities. Interactive Plotly dashboards with financial indicators and atmospheric metrics deployed on Streamlit Cloud.",
+    "Python",
+    "Streamlit",
+    "pandas",
+    "Plotly",
+    "REST APIs",
+    "OpenWeatherMap",
+    "Alpha Vantage",
+    "Read More",
+    "Architecture",
+    "Cinema Schedule Website",
+    "Responsive Web Application",
+    "Responsive cinema website with dynamic showtime filtering, seat highlighting, and local JSON data management — all built with vanilla HTML, CSS, and JavaScript using the Fetch API for data retrieval.",
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "Fetch API",
+    "JSON",
+    "Read More",
+    "Architecture",
+    "ZipIT-Smart",
+    "File Compression & Decompression System",
+    "Windows Forms application built in C# (.NET 10) that compresses and decompresses files, images, and folders using Huffman coding for efficient storage. Features a simple UI for selecting files/folders and automatically handles compressed .huf archives.",
+    "C#",
+    ".NET 10",
+    "Huffman Coding",
+    "Data Structures",
+    "Windows Forms",
+    "Read More",
+    "Architecture",
+    "06.",
+    "Tech Stack",
+    "Python",
+    "Machine Learning",
+    "LangChain",
+    "Vector DBs",
+    "React",
+    "FastAPI",
+    "Docker",
+    "GitHub Actions",
+    "AWS",
+    "MLflow",
+    "Python",
+    "Machine Learning",
+    "LangChain",
+    "Vector DBs",
+    "React",
+    "FastAPI",
+    "Docker",
+    "GitHub Actions",
+    "AWS",
+    "MLflow",
+    "07.",
+    "Certifications & Achievements",
+    "A comprehensive showcase of my technical certifications and competitive achievements — demonstrating both theoretical knowledge and practical, hands-on problem-solving skills in AI, machine learning, and software development.",
+    "Competitions & Hackathons",
+    "Winner",
+    "Idea Pitching Module — Techathon 2.0",
+    "Bahria University Developers Society (BUDS) · 2026",
+    "Won the Idea Pitching competition at Techathon 2.0 and received an offer for pre-incubation at Bahria University Business Incubation Center. Demonstrated exceptional entrepreneurial thinking, business presentation skills, and the ability to effectively communicate innovative technical solutions to judges and diverse audiences. Selected among top startups for the 17th Launchpad with in-kind support grant from NJ HOLDINGS Group Ltd, London UK.",
+    "Competition Winner",
+    "Entrepreneurship",
+    "Business Presentation",
+    "Innovation",
+    "View Proof",
+    "Winner",
+    "Agentic AI Competition — Techathon 2.0",
+    "Bahria University Developers Society (BUDS) · 2026",
+    "Won 1st place as part of the winning team \"Node Knights\" for outstanding innovation in building intelligent agentic AI solutions. Demonstrated advanced problem-solving, AI system design, and team collaboration while competing against top university teams across Pakistan. Received Certificate of Appreciation for exceptional performance in developing autonomous AI agents.",
+    "Competition Winner",
+    "Agentic AI",
+    "Innovation",
+    "Team Leadership",
+    "View Certificate",
+    "Runner-Up",
+    "The Heist — Procom",
+    "FAST NUCES Karachi · 2025",
+    "Placed 2nd (Runner-Up) in one of Pakistan's premier tech competitions, solving complex algorithmic challenges and demonstrating strong analytical thinking and competitive programming skills under time pressure. Competed against top universities nationwide and achieved podium finish.",
+    "Runner-Up",
+    "Problem Solving",
+    "Algorithms",
+    "Competitive Programming",
+    "View Certificate",
+    "AI Got Talent — Developers Day '26",
+    "FAST NUCES Karachi, ACM · April 30, 2026",
+    "Participated in AI innovation showcase, demonstrating creative applications of artificial intelligence and machine learning. Showcased technical proficiency and innovative thinking in developing AI-powered solutions.",
+    "AI Innovation",
+    "Machine Learning",
+    "Creative Problem Solving",
+    "View Certificate",
+    "Prompt Prognosis — Developers Day '26",
+    "FAST NUCES Karachi, ACM · April 30, 2026",
+    "Participated in prompt engineering competition, mastering the art of crafting effective prompts for large language models. Demonstrated expertise in LLM interaction, natural language processing, and AI-assisted problem-solving.",
+    "Prompt Engineering",
+    "LLM",
+    "NLP",
+    "View Certificate",
+    "Detective Dyspnea — Developers Day '25",
+    "FAST NUCES Karachi · April 17, 2025",
+    "Participated in a challenging detective-style problem-solving event that required analytical thinking, pattern recognition, and collaborative investigation skills. Enhanced logical reasoning and team coordination abilities.",
+    "Analytical Thinking",
+    "Problem Solving",
+    "Team Collaboration",
+    "View Certificate",
+    "Technical Certifications",
+    "Supervised Learning with scikit-learn",
+    "DataCamp · Completed: June 24, 2026 · 4 hours",
+    "Mastered supervised machine learning algorithms including classification and regression models. Gained hands-on experience with model training, evaluation, hyperparameter tuning, and cross-validation using Python's scikit-learn library.",
+    "Machine Learning",
+    "scikit-learn",
+    "Python",
+    "Model Training",
+    "Classification",
+    "Regression",
+    "View Certificate",
+    "Introduction to FastAPI",
+    "DataCamp · Completed: May 1, 2026 · 4 hours",
+    "Learned modern API development using FastAPI, one of the fastest Python web frameworks. Covered RESTful API design, automatic API documentation, request validation, async operations, and deploying production-ready APIs.",
+    "FastAPI",
+    "REST API",
+    "Python",
+    "Backend Development",
+    "Async Programming",
+    "View Certificate",
+    "Introduction to Modern AI",
+    "Cisco Networking Academy via Saylani Welfare International Trust · 2026",
+    "Comprehensive introduction to modern AI fundamentals including machine learning basics, large language models (LLMs), prompt engineering techniques, multimodal AI systems, and ethical AI development. Gained foundational knowledge of how AI transforms industries.",
+    "AI Fundamentals",
+    "LLM",
+    "Prompt Engineering",
+    "Multimodal AI",
+    "AI Ethics",
+    "View Certificate",
+    "In Progress",
+    "AI & Data Science Diploma",
+    "Saylani Mass IT Training (SMIT) · July 2025 – Present",
+    "Currently pursuing comprehensive diploma covering end-to-end machine learning pipelines, deep learning architectures (CNNs, RNNs, Transformers), MLOps practices, real-world data engineering, and production AI deployment. Building expertise in TensorFlow, PyTorch, and cloud-based ML systems.",
+    "In Progress",
+    "Python",
+    "TensorFlow",
+    "Deep Learning",
+    "MLOps",
+    "Data Engineering",
+    "Key Skills Demonstrated",
+    "Competition Skills",
+    "Agentic AI & Multi-Agent Systems",
+    "Problem-Solving Under Pressure",
+    "Team Collaboration & Leadership",
+    "Prompt Engineering & LLM Interaction",
+    "Creative AI Innovation",
+    "Business Communication & Pitching",
+    "Technical Skills",
+    "Machine Learning (scikit-learn, TensorFlow)",
+    "Backend API Development (FastAPI)",
+    "Deep Learning & Neural Networks",
+    "MLOps & Model Deployment",
+    "Data Engineering & ETL Pipelines",
+    "AI Ethics & Responsible Development",
+    "08.",
+    "Get In Touch",
+    "I'm currently looking for internship opportunities. Whether you have a question or just want to say hi, feel free to reach out!",
+    "Email",
+    "hammadasher2@gmail.com",
+    "Phone",
+    "+92-336-7599691",
+    "LinkedIn",
+    "Connect on LinkedIn",
+    "GitHub",
+    "View GitHub Profile",
+    "Your Name",
+    "Your Email",
+    "Subject",
+    "Message",
+    "Send Message",
+    "<",
+    "MHA",
+    "/>",
+    "Designed & Built by",
+    "Muhammad Hammad Asher",
+    "6 Projects · 15+ Technologies · 2 Competition Wins",
+    "📚 Currently: Diploma in AI & Data Science at SMIT",
+    "©",
+    "All rights reserved. | Last updated:",
+    "Problem",
+    "Solution",
+    "Architecture",
+    "Performance",
+    "Features",
+    "Future Improvements"
+  ],
+  "urls": [
+    "#main-content",
+    "#hero",
+    "#hero",
+    "#about",
+    "#education",
+    "#achievements",
+    "#skills",
+    "#projects",
+    "#certificates",
+    "#contact",
+    "Hammad_Asher_Resume.pdf",
+    "#contact",
+    "#projects",
+    "Hammad_Asher_Resume.pdf",
+    "tel:+923367599691",
+    "mailto:hammadasher2@gmail.com",
+    "https://linkedin.com/in/hammad-asher-b08826329",
+    "https://github.com/hammadAsher100",
+    "#about",
+    "images/Techathon 2.0 - Winner.jpg",
+    "images/Runner-up - The Hiest.jpg",
+    "certificates/IdeaPitching_offerLetter.png",
+    "https://github.com/hammadAsher100/Agentic_ai_Physics_law",
+    "https://github.com/hammadAsher100/Bank-Marketing-Customer-Subscription-Prediction-MLOps",
+    "https://mlops-saylani-9deyypoxdzmnsr4wvuyshg.streamlit.app/",
+    "https://github.com/hammadAsher100/Hospital_Management_System_FLASK",
+    "https://hospital-management-system-flask.onrender.com/",
+    "https://github.com/hammadAsher100/Weather_Finance_dashboard",
+    "https://weatherfinancedashboard.streamlit.app/",
+    "https://github.com/hammadAsher100/Movie-Theater-Website",
+    "https://hammadasher100.github.io/Movie-Theater-Website/",
+    "https://github.com/Samiullahbaig661/ZipIt-Smart",
+    "certificates/IdeaPitching_offerLetter.png",
+    "certificates/Tecathon_Team_Winning_certificate.png",
+    "certificates/ProCom_TheHeist.png",
+    "certificates/DevDay_AigotTalent.png",
+    "certificates/DevDay_PromptPrognisis.png",
+    "certificates/DevDay_detective_delimma.png",
+    "certificates/DataCamp_Sckitlearn.png",
+    "certificates/DataCamp_FastApi.png",
+    "certificates/Introduction to modern ai.png",
+    "mailto:hammadasher2@gmail.com",
+    "tel:+923367599691",
+    "https://linkedin.com/in/hammad-asher-b08826329",
+    "https://github.com/hammadAsher100",
+    "tel:+923367599691",
+    "mailto:hammadasher2@gmail.com",
+    "https://linkedin.com/in/hammad-asher-b08826329",
+    "https://github.com/hammadAsher100"
+  ]
+}

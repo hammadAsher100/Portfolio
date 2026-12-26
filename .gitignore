@@ -25,6 +25,7 @@ yarn-error.log*
 *.tmp
 *.temp
 .cache/
+.wrangler/
 
 # Build outputs (if you add build tools later)
 dist/
@@ -33,7 +34,8 @@ build/
 
 # Dependencies (if you add npm/yarn later)
 node_modules/
-package-lock.json
+test-results/
+playwright-report/
 yarn.lock
 
 # Personal files (don't commit actual resume/photos until ready)
@@ -46,3 +48,6 @@ yarn.lock
 # Backup files
 *.bak
 *.backup
+
+# Original artist export stays local, only the optimized edition is published.
+/models/Hammad_model.glb

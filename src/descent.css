@@ -1,0 +1,153 @@
+.stage {
+  z-index: 0;
+  pointer-events: none;
+}
+main,
+footer {
+  position: relative;
+}
+.cinematic #hero:before {
+  display: none;
+}
+.cinematic .fall {
+  height: var(--flight);
+}
+.chapter,
+footer {
+  padding: clamp(68px, 8vw, 145px) 8vw;
+  margin: auto;
+  max-width: 1900px;
+}
+header {
+  margin-bottom: clamp(32px, 4.5vw, 80px);
+}
+h2,
+h3,
+h4 {
+  line-height: 1.06;
+  letter-spacing: -0.058em;
+  font-weight: 550;
+}
+h2 {
+  font-size: clamp(40px, 7.2vw, 140px);
+  text-wrap: balance;
+}
+h2 small {
+  display: block;
+  margin-bottom: 18px;
+  color: var(--accent);
+}
+h3 {
+  font-size: clamp(29px, 3.65vw, 72px);
+  text-wrap: balance;
+}
+h4 {
+  font-size: clamp(21px, 1.8vw, 34px);
+}
+.chapter p,
+footer p,
+dialog p {
+  color: var(--muted);
+  max-width: 63ch;
+  margin-top: 1.3em;
+}
+.gauge {
+  display: none;
+}
+.cinematic .gauge {
+  position: fixed;
+  right: 2vw;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+  color: #d9faff;
+  font-size: 10px;
+  mix-blend-mode: screen;
+}
+.gauge div {
+  height: 128px;
+  width: 17px;
+  background: repeating-linear-gradient(to bottom, #fff8 0 1px, transparent 1px 8px);
+  clip-path: polygon(60% 0, 100% 0, 100% 100%, 60% 100%, 60% 53%, 0 53%, 0 47%, 60% 47%);
+}
+.zone {
+  padding-block: 6vh;
+}
+.zone > div {
+  max-width: 670px;
+}
+.zone h3 {
+  margin-top: 24px;
+}
+.zone .organizer {
+  color: var(--ice);
+  font-weight: 600;
+}
+.tag {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.tag:before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  border-bottom: 1px solid var(--accent);
+  padding: 8px 0;
+  font-weight: 600;
+}
+.action svg {
+  color: var(--accent);
+}
+.cinematic .zone {
+  min-height: 143svh;
+  position: relative;
+}
+.cinematic .zone > div {
+  position: sticky;
+  top: 21vh;
+  width: 52%;
+}
+.cinematic #achievements {
+  padding-bottom: 70svh;
+}
+@media (max-width: 900px), (max-height: 630px) {
+  .cinematic .zone > div {
+    width: 100%;
+    position: static;
+  }
+  .cinematic .zone {
+    min-height: 0;
+    padding: 15vh 0 30vh;
+  }
+  .cinematic #achievements {
+    background: linear-gradient(transparent, #010914bf 15% 86%, transparent);
+  }
+  .cinematic .gauge {
+    display: none;
+  }
+  .chapter,
+  footer {
+    padding-inline: var(--gutter);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hero {
+    animation: arrive 0.25s ease-out;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.5;
+  }
+}

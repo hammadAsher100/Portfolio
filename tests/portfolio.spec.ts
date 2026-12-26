@@ -1,0 +1,156 @@
+import { test, expect, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { projects } from '../src/data/projects'
+import { profile } from '../src/data/profile'
+
+const original: { text: string[]; urls: string[] } = JSON.parse(
+  readFileSync('tests/original.json', 'utf8'),
+)
+async function load(page: Page) {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('./')
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.locator('.loader')).toHaveCount(0)
+  return errors
+}
+
+test('cinematic loads, visits all sections and returns to the surface', async ({ page }) => {
+  await page.setViewportSize({ width: 950, height: 650 })
+  const models: string[] = []
+  let decoded = false
+  page.on('response', (res) => {
+    if (res.url().endsWith('Hammad_4k.glb') && res.ok()) models.push(res.url())
+  })
+  page.on('console', (message) => {
+    if (message.text().startsWith('Avatar GLB')) decoded = true
+  })
+  const errors = await load(page)
+  await page.mouse.wheel(0, 100)
+  await expect(page.locator('.stage.live canvas')).toBeVisible()
+  expect(await page.locator('.sound').getAttribute('aria-pressed')).toBe('false')
+  expect(models).toHaveLength(1)
+  expect(decoded).toBe(true)
+  for (const y of [454, 1230, 2105, 2320, 2710, 4580, 2380, 1230]) {
+    await page.evaluate(async (y) => {
+      scrollTo(0, y)
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      )
+    }, y)
+    await expect(page.locator('.stage.live canvas')).toBeVisible()
+  }
+  const chapters = page.locator('main section')
+  await expect(chapters).toHaveCount(9)
+  for (const chapter of await chapters.all()) {
+    await chapter.evaluate((el) => el.scrollIntoView())
+    await expect(chapter).toBeInViewport()
+  }
+  await expect(page.locator('.location-count')).toHaveText('07 / 07')
+  const print = page.locator('.print').first()
+  await print.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const box = (await print.boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.9, box.y + 80)
+  await page.mouse.down()
+  await page.mouse.move(8, box.y + 80, { steps: 6 })
+  await page.mouse.up()
+  await expect(page.locator('.rail-position').first()).toContainText('02 /')
+  await expect(page.locator('.lightbox')).toBeHidden()
+  await page.locator('.wordmark').click()
+  await expect(page.locator('h1')).toBeInViewport()
+  await expect(page.locator('.stage.live canvas')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('mobile shows the cover before loading the 2K actor on demand', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const models: string[] = []
+  page.on('request', (req) => {
+    if (req.url().endsWith('.glb')) models.push(req.url())
+  })
+  const errors = await load(page)
+  await expect(page.locator('h1')).toBeInViewport()
+  expect(models).toEqual([])
+  await page.mouse.wheel(0, 200)
+  await expect(page.locator('.stage.live canvas')).toBeVisible()
+  expect(models.filter((url) => url.endsWith('Hammad_model.glb'))).toHaveLength(1)
+  expect(models.some((url) => url.endsWith('Hammad_4k.glb'))).toBe(false)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  expect(errors).toEqual([])
+})
+
+test('mobile reduced motion preserves all text, URLs and project detail fields', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  const errors = await load(page)
+  await expect(page.locator('canvas')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  const links = await page
+    .locator('a[href]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('href')))
+  expect(original.urls.filter((url) => !links.includes(url))).toEqual([])
+  const normalize = (text: string) => text.replace(/\s+/g, '')
+  let rendered = normalize((await page.locator('body').textContent()) ?? '')
+  for (const p of projects) {
+    await page.getByRole('button', { name: p.title, exact: true }).click()
+    const dialog = page.locator('.project-modal')
+    await expect(dialog).toBeVisible()
+    const details = await dialog.innerText()
+    for (const line of p.details) expect(details).toContain(line)
+    rendered += normalize(details)
+    await page.keyboard.press('Escape')
+  }
+  expect(original.text.filter((text) => !rendered.includes(normalize(text)))).toEqual([])
+  await page.locator('.work-index a').nth(2).click()
+  await expect(page.locator('#work-3')).toBeInViewport()
+  await page.locator('.print').first().click()
+  await expect(page.locator('.lightbox img')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Next certificate' }).first().click()
+  await expect
+    .poll(() =>
+      page
+        .locator('.rail-track')
+        .first()
+        .evaluate((el) => el.scrollLeft),
+    )
+    .toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Toggle menu' }).click()
+  await page.locator('.menu-panel a[href="#skills"]').click()
+  await expect(page.locator('#skills')).toBeInViewport()
+  await page.locator('.star-map a').nth(3).press('Enter')
+  await expect(page.locator('#skill-3')).toBeInViewport()
+  expect(errors).toEqual([])
+})
+
+test('no WebGL, fragment links, search, filtering and mock submission', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'OffscreenCanvas', { value: undefined })
+    const original = HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      value: function (this: HTMLCanvasElement, type: string) {
+        return type === 'webgl2' ? null : Reflect.apply(original, this, [type])
+      },
+    })
+  })
+  const errors = await load(page)
+  await expect(page.locator('.stage')).toHaveCount(0)
+  await page.locator('nav a[href="#projects"]').click()
+  await expect(page.locator('#projects')).toBeInViewport()
+  await page.locator('.filters').getByText('Web', { exact: true }).click()
+  await expect(page.locator('#projects>.project')).toHaveCount(2)
+  await page.locator('.toolbar input').fill('MediCore')
+  await expect(page.locator('#projects>.project')).toHaveCount(1)
+  await page.keyboard.press('Control+k')
+  await expect(page.locator('.palette')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.route(profile.form.action, (route) => route.fulfill({ json: { ok: true } }))
+  for (const field of profile.form.fields)
+    await page.locator('#' + field.id).fill(field.type === 'email' ? 'test@example.com' : 'Playwright')
+  await page.locator('.send').click()
+  await expect(page.locator('form [role=status]')).toHaveText(profile.form.success)
+  expect(errors).toEqual([])
+})

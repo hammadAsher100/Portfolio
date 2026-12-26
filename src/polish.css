@@ -1,0 +1,158 @@
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 18;
+  pointer-events: none;
+  transform: translate(-50px, -50px);
+  transition: transform 85ms ease-out;
+  mix-blend-mode: screen;
+}
+.cursor:before {
+  content: '';
+  display: block;
+  border: 1px solid #99eaf591;
+  width: 24px;
+  height: 24px;
+  border-radius: 100%;
+  translate: -50% -50%;
+  transition:
+    scale 0.3s,
+    background 0.3s;
+}
+.cursor.over:before {
+  scale: 1.65;
+  background: #5bfaff14;
+}
+nav a[aria-current='location']:not(.wordmark) {
+  color: var(--accent);
+}
+::selection {
+  background: #92eef6;
+  color: #010c1b;
+}
+::view-transition-group(*) {
+  animation-duration: 0.6s;
+  animation-timing-function: var(--ease);
+}
+.cinematic .identity {
+  animation: surface-in 1s var(--ease);
+}
+@keyframes surface-in {
+  from {
+    translate: 0 1.5vh;
+    opacity: 0;
+  }
+}
+.gauge {
+  text-shadow: 0 1px 5px #000;
+}
+.stage:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #00081866, transparent 16% 80%, #01081355);
+}
+.cinematic #achievements .zone:focus-within > div {
+  opacity: 1 !important;
+}
+.cinematic .chapter:not(#achievements) {
+  background: linear-gradient(105deg, #0109166e, #00122440);
+}
+@media (max-width: 650px) {
+  .gauge {
+    display: none;
+  }
+  #hero:before {
+    background-size: auto 61%;
+    background-position: 72% 4svh;
+    mask-image: linear-gradient(transparent, #000 10% 54%, transparent 66%);
+  }
+  .cinematic #hero:after {
+    background: linear-gradient(transparent 43%, #03091666 60%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-group .tags span:hover {
+    translate: none;
+  }
+  .print:hover img {
+    scale: 1;
+  }
+}
+.location {
+  text-shadow:
+    0 2px 6px #000,
+    0 0 10px #000;
+}
+@media (max-width: 650px) {
+  .stage.idle {
+    background-color: #020912;
+  }
+}
+@media (min-width: 901px) {
+  .cinematic .zone > div {
+    top: clamp(90px, 16vh, 200px);
+  }
+}
+@media (max-width: 370px) {
+  .horizon .location svg {
+    display: none;
+  }
+  .horizon {
+    letter-spacing: 0;
+  }
+  .tools {
+    gap: 15px;
+  }
+}
+@media (max-height: 500px) {
+  .menu-panel {
+    padding-top: 65px;
+  }
+}
+@media (forced-colors: active) {
+  .stage,
+  .loader,
+  .cursor {
+    display: none;
+  }
+}
+@media print {
+  .stage,
+  nav,
+  .horizon,
+  .loader,
+  .cursor,
+  .gauge,
+  .command,
+  .fall,
+  dialog,
+  .toolbar,
+  .menu-panel {
+    display: none !important;
+  }
+  .cinematic .zone {
+    min-height: 0;
+  }
+  .cinematic .zone > div {
+    position: static;
+    width: auto;
+  }
+  .rail-track {
+    display: block;
+  }
+  .rail-track article {
+    width: 100%;
+    break-inside: avoid;
+  }
+  .chapter {
+    padding: 25px 0;
+  }
+  .cinematic #achievements {
+    padding-bottom: 0;
+  }
+  .cinematic #hero {
+    opacity: 1 !important;
+  }
+}

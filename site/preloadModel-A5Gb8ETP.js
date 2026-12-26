@@ -1,0 +1,1 @@
+import{F as s}from"./three.core-CwPf8mA8.js";const t=new Map;function p(e){const n=t.get(e);if(n)return n;const r=new s().setResponseType("arraybuffer").loadAsync(e).then(o=>{if(typeof o=="string")throw Error("Expected binary glTF");return o});return r.catch(()=>t.delete(e)),t.set(e,r),r}export{p as preloadModel};
