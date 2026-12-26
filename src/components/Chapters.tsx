@@ -1,4 +1,5 @@
 import { profile } from '../data/profile'
+import { projects } from '../data/projects'
 import { Arrow } from './Opening'
 export function Heading({ id }: { id: keyof typeof profile.headings }) {
   const { number, title, subtitle } = profile.headings[id]
@@ -19,7 +20,15 @@ export function Heading({ id }: { id: keyof typeof profile.headings }) {
 export function Descent() {
   return (
     <>
-      <div id="descent" className="fall" aria-hidden />
+      <div id="descent" className="fall">
+        <div className="flight-note">
+          <span className="tag mono">{projects[0].title}</span>
+          <p>
+            I built a team of AI agents that <em>question each other</em> to catch faulty sensor
+            readings.
+          </p>
+        </div>
+      </div>
       <aside className="gauge mono" aria-hidden>
         <span className="location-count" />
         <output>000 M</output>
