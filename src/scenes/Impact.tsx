@@ -51,7 +51,13 @@ export function Impact({ sky }: { sky: Texture }) {
   })
   if (!sheet) return null
   return (
-    <primitive object={sheet} frustumCulled={false} position-y={surfaceY} renderOrder={4}>
+    <primitive
+      object={sheet}
+      frustumCulled={false}
+      position-y={surfaceY}
+      scale={[0.58, 0.72, 0.58]}
+      renderOrder={4}
+    >
       <shaderMaterial
         ref={material}
         uniforms={{ age: { value: 0 }, sky: { value: sky } }}
