@@ -1,5 +1,5 @@
 import { choreography } from '../config/poses.ts'
-import { clamp, smooth } from './journey.ts'
+import { clamp } from './journey.ts'
 
 // The water plane stays fixed in world space. The eye reaches it after the boots.
 export const surfaceY = -4.06
@@ -18,5 +18,5 @@ export function altitude(fall: number, boot: number) {
     return start + (-1.06 + boot - start) * q * q
   }
   // Exponential drag at entry gives way to slow terminal descent.
-  return -1.06 + boot - 1.96 * (1 - Math.exp(-4 * t)) - 0.5 * t + follow(t)
+  return -1.06 + boot - 2.1 * (1 - Math.exp(-3 * t)) - 0.72 * t + follow(t)
 }
