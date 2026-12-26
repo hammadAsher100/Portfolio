@@ -93,6 +93,7 @@ export function Navigation() {
         <button className="circle close" aria-label="Close menu" onClick={() => menu.current?.close()}>
           ×
         </button>
+        <Orbit />
         {p.nav.map((n, i) => (
           <a href={n.href} key={n.href} onClick={() => menu.current?.close()}>
             <small aria-hidden>0{i + 1}</small>
@@ -110,7 +111,6 @@ export function Opening() {
   const h = p.hero
   return (
     <section id="hero">
-      <Orbit />
       <div className="identity">
         <h1 aria-label={h.name.join(' ')}>
           {h.name
