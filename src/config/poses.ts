@@ -96,7 +96,7 @@ export const poses = {
 } satisfies Record<string, Pose>
 export const choreography = {
   // Intervals in local approach, entry and descent progress, respectively.
-  reach: [0, 0.135],
+  reach: [0, 0.72],
   enter: 0.123,
   uprightZoom: 1.46,
   brace: [0.82, 1],
