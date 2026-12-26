@@ -97,7 +97,6 @@ export const poses = {
 export const choreography = {
   // Intervals in local approach, entry and descent progress, respectively.
   reach: [0, 0.72],
-  enter: 0.123,
   uprightZoom: 0.68,
   brace: [0.73, 1],
   drift: [0.1, 1],
