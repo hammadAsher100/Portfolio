@@ -143,7 +143,7 @@ void main(){
     col+=echo.rgb*submerged*.31*caustic*(1.-wet)*(1.-smoothstep(.03,.18,t))*exp(-abs(level-p.y)*6.);
   }
   if(t>.13&&depth<.135){
-   vec2 wake=vec2(dx,p.y-.45);
+   vec2 wake=vec2(dx,p.y-.24-.22*smoothstep(.3,1.,t));
    float f=noise(wake*96.-t*6.)*.37+noise(wake*176.+t)*.31+hash(floor(wake*480.))*.32;
    float trail=abs(dx)-(.048+.259*max(.0,wake.y));
    float jet=ring(trail,.0,.095)*smoothstep(.42,.86,f)*smoothstep(.24,.82,p.y);
