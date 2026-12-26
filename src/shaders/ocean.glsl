@@ -113,8 +113,8 @@ void main(){
   p.y+=rings*.006*signal;
   level+=mix(.003,.032,rush)*(noise(vec2(dx*11.,time*.55))-.5);
   float waterline=mix(-.02,1.08,crossing)+.048*sin(9.*dx+t*18.)+.037*(crest-.5)+.014*sin(24.*dx-t*28.);
-  wet=smoothstep(-.01,.01,waterline-p.y)*smoothstep(.28,.34,t);
-  spray=(ring(p.y,waterline,.008)+.36*ring(p.y,waterline,.033)*turbul)*(.35+crest)*smoothstep(.28,.38,t)*(1.-smoothstep(.5,.58,t));
+  wet=smoothstep(-.01,.01,waterline-p.y)*smoothstep(.15,.20,t);
+  spray=(ring(p.y,waterline,.008)+.36*ring(p.y,waterline,.033)*turbul)*(.35+crest)*smoothstep(.16,.26,t)*(1.-smoothstep(.44,.52,t));
   p.y+=.034*spray*sin(6.*dx+11.*t);
  }else wet=1.;
  vec3 col=vec3(0.);
