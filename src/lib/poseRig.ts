@@ -88,7 +88,7 @@ export function poseRig(body: Group) {
         x = c.wrist * Math.sin(time * 1.47 + side)
         y = side * c.wrist * Math.sin(time * 1.12)
       } else if (key === 'Thigh') x = side * (c.legOffset + wave * 1.6)
-      else if (key === 'Calf') x = side * (-4 + wave * 1.7)
+      else if (key === 'Calf') x = side * (-9 + 3 * Math.sin(time * 0.59 + q * 2 + d * 2 - 0.55))
       const amount = floating * radians
       delta.setFromEuler(euler.set(x * amount, y * amount, z * amount))
       joint.quaternion
