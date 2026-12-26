@@ -469,3 +469,13 @@ h1 span:last-child:after {
     height: 36px;
   }
 }
+
+.menu-panel a:focus-visible {
+  outline-offset: 2px;
+}
+.links a {
+  min-height: 44px;
+}
+.sound {
+  min-height: 44px;
+}
