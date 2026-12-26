@@ -183,3 +183,16 @@ html:not(.cinematic) #descent {
   width: min(35vw, 640px);
   text-shadow: 0 2px 18px #010b1f;
 }
+
+.flight-note p {
+  font-size: clamp(25px, min(3.25vw, 5.5svh), 68px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.13;
+  text-wrap: balance;
+  margin-top: 24px;
+}
+.flight-note em {
+  color: #92ecfa;
+  font-style: normal;
+}
