@@ -161,3 +161,14 @@ test('the braced pose and first splash share one contact frame', () => {
     assert.ok(Math.abs(altitude(impact, boot) - 3 - boot - surfaceY) < 1e-6)
   }
 })
+
+test('the model descends monotonically in world space through impact and immersion', () => {
+  let previous = Infinity
+  for (let i = 0; i <= 500; i++) {
+    const fall = i / 500
+    const y = altitude(fall, 0.18) - 3 * approach(fall) - follow(phase(fall))
+    assert.ok(y < previous)
+    previous = y
+  }
+  assert.ok(previous < surfaceY - 2)
+})
