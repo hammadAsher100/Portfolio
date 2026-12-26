@@ -179,3 +179,11 @@ test('the camera follows after contact and joins the canyon without a cut', () =
   assert.ok(Math.abs(follow(1) + 3 + 13 - 19.17) < 1e-6)
   for (let i = 1; i <= 100; i++) assert.ok(follow(i / 100) > follow((i - 1) / 100))
 })
+
+test('the diver stays within the vertical field of view during the crossing', () => {
+  for (let i = 0; i <= 100; i++) {
+    const fall = c.approachEnd + ((1 - c.approachEnd) * i) / 100
+    const y = altitude(fall, 0.18)
+    assert.ok(y > -1.8 && y < 0.5)
+  }
+})
