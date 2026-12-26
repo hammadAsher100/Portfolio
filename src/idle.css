@@ -104,3 +104,9 @@ html:not(.cinematic) #hero .still {
     }
   }
 }
+
+@media print, (forced-colors: active) {
+  #hero .still {
+    display: none;
+  }
+}
