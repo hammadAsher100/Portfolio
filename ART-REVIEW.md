@@ -43,3 +43,11 @@ The first 75-frame sweep in the production preview, before the extra offscreen w
 In the full production capture after graphics warmup was added, the 1440 × 900 viewport averaged 59.2 fps with a 16.9 ms p95. The 390 × 844 viewport averaged 40.5 fps with a 49.8 ms p95. Both ended at the lowest adaptive setting. Initial display is substantially faster, but 60 fps is not sustained across all scroll tests. The final build budget check counted 192,724 bytes of gzip JavaScript including the desktop loading manager.
 
 For the latest screenshots, use .cache/review/published/{1440,390}. The folder name refers to a local production preview. It contains cover.jpg, page.jpg, the film and impact sheets and individual entry00–entry47 samples. For comparison .cache/review/scan contains the previous impact frames. The two first-pass logs are in .cache/review/startup and .cache/review/startup2. The preserved input GLB has SHA-256 digest 3E9D1FF1BDBB01C7971DBA3610382ABDD56E5681E65D4C21F178737D8B0A7D29.
+
+## Background freefall review
+
+The opening now keeps the name and actions in HTML and places the figure against the moon. [OFF+BRAND’s Lando Norris case study](https://www.itsoffbrand.com/our-work/lando-norris) informed the balance of large type and one moving subject. The [Scroll Ocean Dive demo](https://webdevpuneet.com/ui-snippets/three-scroll-ocean-dive/) informed the change in light as the camera goes underwater. The satellite remains interactive in the menu.
+
+Check the desktop opening before any input, then scroll through the project introduction. At 56% of the measured flight, the water should meet the braced figure. The sheet rises over the contact area while a blue silhouette remains visible underneath. The camera then crosses the surface. Scrolling backward should restore the airborne pose.
+
+Chromium review covered 320, 390, 768 and 1440 CSS pixel widths, with extra samples around impact and the lens crossing. The mobile cover uses a transparent render until interaction. Reduced motion keeps the still and skips the extended flight. The frame intervals recorded earlier in this document belong to previous builds.
