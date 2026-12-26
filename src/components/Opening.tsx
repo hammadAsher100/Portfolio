@@ -111,6 +111,7 @@ export function Opening() {
   const h = p.hero
   return (
     <section id="hero">
+      <div className="still" aria-hidden />
       <div className="identity">
         <p className="roles mono">
           <i />
