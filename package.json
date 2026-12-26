@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "model": "node scripts/prepare-model.mjs",
+    "poster": "node scripts/poster.mjs",
     "splash": "node scripts/prepare-splash.mjs",
     "build": "vite build",
     "pages": "node scripts/pages.mjs && node scripts/verify-pages.mjs",
