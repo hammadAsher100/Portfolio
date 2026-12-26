@@ -355,9 +355,9 @@ h1 span:last-child:after {
     font-size: 15vw;
   }
   .roles {
-    font-size: 4vw;
-    gap: 0.65em;
-    margin-top: 3vh;
+    font-size: clamp(9px, 2.65vw, 13px);
+    gap: 0.82em;
+    margin-bottom: 2.2svh;
   }
   .horizon {
     bottom: 4svh;
