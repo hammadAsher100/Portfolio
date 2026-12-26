@@ -7,9 +7,9 @@ export type Pose = Record<
 >
 export const looseArm = {
   neutral: [
-    [0, 0, 8],
-    [-9, 0, 0],
-    [0, 0, 0],
+    [15, 0, 24],
+    [-16, 0, 7],
+    [9, -20, 5],
   ],
   reach: [
     [6, 0, 18],
