@@ -35,7 +35,7 @@ void main(){
   if(mist)size*=5.8;
   vec2 plane=vec2(v.y,-v.x)*tex.x+v*tex.y*(1.+abs(speed-36.8*s)*.145);
   eye.xy+=plane*size;
-  alpha=step(0.,s)*smoothstep(-.018,.026,y)*(1.-smoothstep(.31,.52,t))*(.32+.56*r);
+  alpha=step(0.,s)*smoothstep(-.018,.026,y)*(1.-smoothstep(.22,.34,t))*(.32+.56*r);
   if(mist)alpha*=.067;
   air=1.;
   gl_Position=projectionMatrix*eye;
