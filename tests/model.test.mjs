@@ -172,3 +172,10 @@ test('the model descends monotonically in world space through impact and immersi
   }
   assert.ok(previous < surfaceY - 2)
 })
+
+test('the camera follows after contact and joins the canyon without a cut', () => {
+  assert.equal(follow(-1), 0)
+  assert.equal(follow(0), 0)
+  assert.ok(Math.abs(follow(1) + 3 + 13 - 19.17) < 1e-6)
+  for (let i = 1; i <= 100; i++) assert.ok(follow(i / 100) > follow((i - 1) / 100))
+})
