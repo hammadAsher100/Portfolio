@@ -138,7 +138,7 @@ export function Avatar({ model }: { model: Model | null }) {
     object.visible = depth < 1
     if (!object.visible) return
     const aspect = size.width / size.height
-    const offset = smooth((aspect - 0.62) / 0.7)
+    const offset = size.width <= 650 ? 0 : 1
     const idle = clock.elapsedTime
     const floating = 1 - smooth((q - c.brace[0]) / (1 - c.brace[0]))
     const zoom = c.entryZoom + (c.fallZoom - c.entryZoom) * floating + (c.sinkZoom - c.entryZoom) * under
