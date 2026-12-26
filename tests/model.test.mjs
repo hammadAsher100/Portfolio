@@ -194,3 +194,11 @@ test('full-body framing leaves room for the portfolio', () => {
     assert.ok((avatar.height * zoom) / visibleHeight < 0.3)
   }
 })
+
+test('the fallback portrait is small and retains transparent edges', async () => {
+  const { default: sharp } = await import('sharp')
+  const image = await sharp('src/freefall.webp').metadata()
+  assert.equal(image.hasAlpha, true)
+  assert.equal(image.width, image.height)
+  assert.ok(statSync('src/freefall.webp').size < 60000)
+})
