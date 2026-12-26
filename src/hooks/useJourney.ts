@@ -47,7 +47,11 @@ export function useJourney(animated: boolean) {
         reading.value = String(Math.round((journey.depth - journey.rise) * 100)).padStart(3, '0') + ' M'
       root.classList.toggle('scrolled', y > 50)
       root.style.setProperty('--progress', String(journey.progress))
-      if (animated) hero.style.opacity = String(1 - clamp((y / h) * 1.55))
+      if (animated) {
+        const phone = innerWidth <= 650
+        const faded = clamp((y / h) * (phone ? 3.6 : 1.55))
+        hero.style.opacity = String(1 - faded)
+      }
     }
     root.classList.toggle('cinematic', animated)
     const observer = new ResizeObserver(measure)
