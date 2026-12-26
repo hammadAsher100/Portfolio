@@ -155,7 +155,7 @@ export function Avatar({ model }: { model: Model | null }) {
       camera.position.y + altitude(fall, 0.315 * scale) + lift - under * depth * 1.07,
       0,
     )
-    object.scale.setScalar(scale)
+    object.scale.setScalar(scale * (1 - 0.29 * smooth(depth)))
     if (!puppet.current) object.rotation.set(-0.2, 0.3 + depth * 4, 0.25)
     rig.current(idle, delta, wet)
     puppet.current?.(q, t, depth, idle)
