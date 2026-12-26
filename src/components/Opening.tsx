@@ -112,6 +112,10 @@ export function Opening() {
   return (
     <section id="hero">
       <div className="identity">
+        <p className="roles mono">
+          <i />
+          {h.roles[0]} <b>/</b> {h.roles[2]}
+        </p>
         <h1 aria-label={h.name.join(' ')}>
           {h.name
             .join(' ')
@@ -120,10 +124,6 @@ export function Opening() {
               <span key={word}>{word}</span>
             ))}
         </h1>
-        <p className="roles">
-          <i />
-          {h.roles[0]} <b>/</b> {h.roles[2]}
-        </p>
       </div>
       <div className="horizon mono">
         <a href={h.scroll.href} aria-label={h.scroll.aria}>
