@@ -86,7 +86,7 @@ void main(){
  float lens=0.;
  float foam=0.;
  vec2 offset=vec2(0.);
- float crossing=smoothstep(.285,.59,t);
+ float crossing=smoothstep(.16,.52,t);
  if(t>0.&&depth<.19){
   float seed=hash(vec2(floor(p.x*aspect*7.),0.));
   vec2 lensUv=p*vec2(aspect,1.)*7.;
