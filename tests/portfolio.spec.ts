@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { choreography } from '../src/config/poses'
 import { projects } from '../src/data/projects'
 import { profile } from '../src/data/profile'
 
@@ -35,7 +36,12 @@ test('cinematic loads, visits all sections and returns to the surface', async ({
   expect(models).toHaveLength(1)
   expect(decoded).toBe(true)
   await page.mouse.wheel(0, 100)
-  for (const y of [454, 1230, 2105, 2320, 2710, 4580, 2380, 1230]) {
+  const end = await page
+    .locator('#achievements')
+    .evaluate((el) => (el as HTMLElement).offsetTop - innerHeight * 0.55)
+  const hit = choreography.approachEnd
+  for (const fraction of [0.22, hit - 0.02, hit, hit + 0.065, 0.71, 0.96, 1.25, 0.69, hit, 0.26]) {
+    const y = end * fraction
     await page.evaluate(async (y) => {
       scrollTo(0, y)
       await new Promise<void>((resolve) =>
