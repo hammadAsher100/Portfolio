@@ -339,7 +339,7 @@ h1 span:last-child:after {
   }
   #hero {
     align-items: flex-end;
-    padding: 0 var(--gutter) max(21svh, 110px);
+    padding: 0 var(--gutter) max(14svh, 85px);
   }
   #hero:after {
     background: linear-gradient(0deg, #01091644, #01091699 38%, transparent 72%);
