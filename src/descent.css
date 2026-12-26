@@ -159,3 +159,15 @@ dialog p {
 .cinematic #hero:focus-within {
   opacity: 1 !important;
 }
+
+.fall {
+  display: none;
+}
+.cinematic .fall {
+  display: block;
+  position: relative;
+}
+html:not(.cinematic) #descent {
+  display: block;
+  height: 0;
+}
