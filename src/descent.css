@@ -171,3 +171,15 @@ html:not(.cinematic) #descent {
   display: block;
   height: 0;
 }
+
+.flight-note {
+  display: none;
+}
+.cinematic .flight-note {
+  display: block;
+  position: absolute;
+  top: 20svh;
+  left: 7.5vw;
+  width: min(35vw, 640px);
+  text-shadow: 0 2px 18px #010b1f;
+}
