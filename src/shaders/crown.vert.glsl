@@ -14,6 +14,6 @@ void main(){
  transformed.y+=flutter*.74*h;
  world=(modelMatrix*vec4(transformed,1.)).xyz;
  detail=vec3(radial*(1.+h*.07),h);
- sheet=smoothstep(0.,.028,age)*(1.-smoothstep(.225,.445,age))*smoothstep(-.04,.016,transformed.y);
+ sheet=smoothstep(0.,.028,age)*(1.-smoothstep(.18,.32,age))*smoothstep(-.04,.016,transformed.y);
  gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
 }
