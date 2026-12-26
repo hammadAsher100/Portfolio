@@ -216,3 +216,10 @@ html:not(.cinematic) #descent {
     margin-top: 12px;
   }
 }
+
+.cinematic .flight-note {
+  pointer-events: none;
+}
+.flight-note .tag {
+  letter-spacing: 0.075em;
+}
