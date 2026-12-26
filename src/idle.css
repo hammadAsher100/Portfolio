@@ -90,3 +90,17 @@ html:not(.cinematic) #hero .still {
     left: 50%;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage.idle:after {
+    animation: float-cover 6s ease-in-out alternate infinite;
+  }
+  @keyframes float-cover {
+    from {
+      transform: translateY(-3%) rotate(-2deg);
+    }
+    to {
+      transform: translateY(3%) rotate(2deg);
+    }
+  }
+}
