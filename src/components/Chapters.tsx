@@ -19,7 +19,7 @@ export function Heading({ id }: { id: keyof typeof profile.headings }) {
 export function Descent() {
   return (
     <>
-      <div className="fall" aria-hidden />
+      <div id="descent" className="fall" aria-hidden />
       <aside className="gauge mono" aria-hidden>
         <span className="location-count" />
         <output>000 M</output>
