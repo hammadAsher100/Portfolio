@@ -138,7 +138,7 @@ void main(){
  }
  if(depth<1.){
   vec2 halo=(p-actor)*vec2(aspect,1.);
-  col+=vec3(.024,.082,.135)*exp(-dot(halo,halo)*34.)*(1.-smoothstep(0.,impact,fall));
+  col+=vec3(.013,.048,.098)*exp(-dot(halo,halo)*29.)*(1.-smoothstep(0.,impact,fall));
   float submerged=1.-smoothstep(-.004,.004,p.y-level);
   float caustic=noise(vec2(p.y*94.+time*1.8,dx*11.));
   vec2 bend=vec2(sin(32.*p.y+time),caustic-.5)*mix(.002,.006,ring(t,.39,.18));
