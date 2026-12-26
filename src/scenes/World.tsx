@@ -253,7 +253,7 @@ export default function World({ ready, fail }: Props) {
   }, [ready])
   const [tier, setTier] = useState(innerWidth < 850 ? 1 : 2)
   const promoted = useRef(false)
-  const dpr = tier === 2 ? 2 : tier === 1 ? 1.15 : innerWidth < 850 ? 0.88 : 0.72
+  const dpr = tier === 2 ? 2 : tier === 1 ? 1.15 : innerWidth < 850 ? 0.88 : 0.9
   return (
     <div data-tier={tier} className={drawn ? 'stage live' : 'stage idle'} aria-hidden>
       <Canvas
