@@ -91,7 +91,9 @@ test('quaternion poses are continuous and independent of scroll history at a fix
     return [body, ...bones].map((b) => b.quaternion.clone())
   }
   const neutral = frame(0, -1, 0)
-  assert.ok(c.reach[1] >= 0.1 && c.reach[1] <= 0.15)
+  assert.ok(c.reach[1] > 0.5 && c.reach[1] < c.brace[0])
+  const start = new Vector3(0, 1, 0).applyQuaternion(neutral[0])
+  assert.ok(start.x < -0.6 && start.y > 0.25)
   const reach = frame(c.reach[1], -0.4, 0)
   const axis = new Vector3(0, 1, 0).applyQuaternion(reach[0])
   assert.ok(axis.x < -0.95)
