@@ -63,7 +63,7 @@ export function poseRig(body: Group) {
       brace = blend(q, c.brace),
       drift = spring((t - c.drift[0]) / (c.drift[1] - c.drift[0])),
       sink = spring((d - c.sink[0]) / (c.sink[1] - c.sink[0]))
-    const floating = reach * (1 - brace) + drift
+    const floating = 1 - brace + drift
     const wave = Math.sin(time * 0.59 + q * 2 + d * 2)
     for (let i = 0; i < fingers.length; i++) {
       const digit = fingers[i]
