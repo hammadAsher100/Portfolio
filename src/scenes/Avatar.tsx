@@ -140,7 +140,7 @@ export function Avatar({ model }: { model: Model | null }) {
     const aspect = size.width / size.height
     const offset = smooth((aspect - 0.62) / 0.7)
     const idle = clock.elapsedTime
-    const floating = 1 - smooth((q - 0.8) / 0.2)
+    const floating = 1 - smooth((q - c.brace[0]) / (1 - c.brace[0]))
     const zoom = c.entryZoom + (c.fallZoom - c.entryZoom) * floating + (c.sinkZoom - c.entryZoom) * under
     const frame = c.uprightZoom + (zoom - c.uprightZoom) * c.easing(Math.min(1, q / c.reach[1]))
     const scale = Math.min(frame, aspect * 1.13)
