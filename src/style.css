@@ -250,7 +250,7 @@ body:has(dialog[open]) {
   margin-top: -2vh;
 }
 h1 {
-  font-weight: 700;
+  font-weight: 560;
   font-size: min(8.65vw, 15vh);
   letter-spacing: -0.045em;
   line-height: 0.87;
