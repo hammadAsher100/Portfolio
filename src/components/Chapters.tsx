@@ -22,7 +22,9 @@ export function Descent() {
     <>
       <div id="descent" className="fall">
         <div className="flight-note">
-          <span className="tag mono">{projects[0].title}</span>
+          <span className="tag mono">
+            {projects.find((project) => project.image.src === 'images/Tatrus.png')?.title}
+          </span>
           <p>
             I built a team of AI agents that <em>question each other</em> to catch faulty sensor
             readings.
