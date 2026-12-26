@@ -254,7 +254,6 @@ h1 {
   font-size: min(8.65vw, 15vh);
   letter-spacing: -0.045em;
   line-height: 0.87;
-  text-transform: uppercase;
   margin-left: -0.054em;
 }
 h1 span {
