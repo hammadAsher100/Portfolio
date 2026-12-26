@@ -1,5 +1,5 @@
 attribute vec3 seed;
-uniform float portal,route;
+uniform float portal,route,surfaceY;
 uniform vec2 cursor,vanish;
 uniform float time,aspect,fall,depth,rise,impact;
 varying vec2 tex;
@@ -28,7 +28,7 @@ void main(){
     radius*=1.4;
     y*=.38;
   }
-  vec3 point=vec3(.58*(along+cos(a)*radius),-4.06+.72*y,.58*sin(a)*radius);
+  vec3 point=vec3(.58*(along+cos(a)*radius),surfaceY+.72*y,.58*sin(a)*radius);
   vec4 eye=viewMatrix*vec4(point,1.);
   vec2 v=normalize(vec2(cos(a)*(1.2+3.83*r),speed-36.8*s));
   float size=.005+.017*pow(f,6.)+.006*z;

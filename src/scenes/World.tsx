@@ -2,7 +2,7 @@ import { Impact } from './Impact'
 import canyonSrc from '../canyon.webp'
 import cavernSrc from '../cavern.webp'
 import { City } from './City'
-import { follow, phase } from '../lib/entry'
+import { follow, phase, surfaceY } from '../lib/entry'
 import { EffectComposer, Bloom, DepthOfField, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode, type DepthOfFieldEffect } from 'postprocessing'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
@@ -74,6 +74,7 @@ function Environment({
       cavern: { value: cavern },
       diver: { value: diver },
       track: { value: 0 },
+      surfaceY: { value: surfaceY },
       portal: { value: 0 },
       route: { value: 0 },
       velocity: { value: 0 },
