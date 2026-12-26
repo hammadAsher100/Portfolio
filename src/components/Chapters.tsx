@@ -34,7 +34,7 @@ export function Descent() {
         <output>000 M</output>
         <div />
       </aside>
-      <section id="achievements" className="chapter">
+      <section id="achievements" className="chapter" aria-label={profile.headings.achievements.title}>
         <span id="main-content" tabIndex={-1} />
         <Heading id="achievements" />
         {profile.awards.map((a) => (
