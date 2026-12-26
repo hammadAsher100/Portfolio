@@ -151,3 +151,7 @@ dialog p {
     opacity: 0.5;
   }
 }
+
+.cinematic:not(.scrolled) .gauge {
+  visibility: hidden;
+}
