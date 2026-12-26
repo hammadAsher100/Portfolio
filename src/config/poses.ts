@@ -115,7 +115,7 @@ export const choreography = {
   entrySeconds: 10,
   sinkSeconds: 36,
   fallZoom: 0.72,
-  entryZoom: 1.53,
+  entryZoom: 0.69,
   sinkZoom: 1.31,
   introScreens: 0.52,
   approachEnd: 0.51,
