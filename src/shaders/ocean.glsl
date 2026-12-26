@@ -1,5 +1,6 @@
 uniform sampler2D diver,canyon,cavern;uniform float track,surfaceY;
 uniform sampler2D sky;
+uniform bool stacked;
 uniform float portal,route,velocity;
 uniform vec2 cursor,actor;
 uniform float time,aspect,fall,depth,rise,impact;
@@ -15,10 +16,10 @@ float noise(vec2 p){
 }
 float ring(float d,float radius,float w){return 1.-smoothstep(0.,w,abs(d-radius));}
 vec3 surface(vec2 p,float hit){
- float portrait=1.-smoothstep(.72,1.25,aspect);
+ float portrait=stacked?1.:0.;
  float scale=mix(1.,mix(.61,1.,smoothstep(0.,.09,fall)),portrait);
  vec2 uv=(p-vec2(.5,1.-portrait*.045))/scale+vec2(.5,1.);
- float anchor=mix(.5,.72,portrait);
+ float anchor=mix(.5,.72,1.-smoothstep(.75,1.35,aspect));
  uv.x=(uv.x-anchor)*min(aspect*.5,1.)+anchor;
  uv.y=(uv.y-.5)*min(2./aspect,1.)+.5;
  float drop=smoothstep(.02,impact,fall);

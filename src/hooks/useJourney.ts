@@ -49,7 +49,7 @@ export function useJourney(animated: boolean) {
       root.classList.toggle('scrolled', y > 50)
       root.style.setProperty('--progress', String(journey.progress))
       if (animated) {
-        const phone = innerWidth <= 650
+        const phone = innerWidth <= 650 && h > 500
         const appear = clamp((journey.fall - (phone ? 0.19 : 0.17)) / 0.07)
         const leave = clamp((journey.fall - 0.36) / 0.09)
         note.style.opacity = String(appear * (1 - leave))

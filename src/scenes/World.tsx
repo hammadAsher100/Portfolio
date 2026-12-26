@@ -69,6 +69,7 @@ function Environment({
       depth: { value: 0 },
       rise: { value: 0 },
       aspect: { value: 1 },
+      stacked: { value: false },
       sky: { value: sky },
       canyon: { value: canyon },
       cavern: { value: cavern },
@@ -91,6 +92,7 @@ function Environment({
     sea.current.uniforms = particles.current.uniforms = uniforms
     uniforms.time.value = clock.elapsedTime
     uniforms.aspect.value = size.width / size.height
+    uniforms.stacked.value = size.width <= 650 && size.height > 500
     uniforms.actor.value.set(journey.actorX, journey.actorY)
     uniforms.fall.value = journey.fall
     uniforms.depth.value = journey.depth
