@@ -385,3 +385,19 @@ h1 span:last-child:after {
 .stage {
   z-index: 0;
 }
+
+.hero-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.5vw, 52px);
+  margin-top: clamp(24px, 4.4svh, 58px);
+}
+.hero-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-size: clamp(15px, 1.12vw, 21px);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
