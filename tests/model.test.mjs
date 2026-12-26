@@ -7,7 +7,7 @@ import { MeshoptDecoder } from 'meshoptimizer'
 import { Bone, Group, Vector3 } from 'three'
 import { avatar } from '../src/config/avatar.ts'
 import { choreography as c } from '../src/config/poses.ts'
-import { altitude, approach, phase, follow, surfaceY } from '../src/lib/entry.ts'
+import { viewHeight, altitude, approach, phase, follow, surfaceY } from '../src/lib/entry.ts'
 import { poseRig } from '../src/lib/poseRig.ts'
 
 const limbs =
@@ -189,7 +189,7 @@ test('the diver stays within the vertical field of view during the crossing', ()
 })
 
 test('full-body framing leaves room for the portfolio', () => {
-  const visibleHeight = 12 * Math.tan((22 * Math.PI) / 180)
+  const visibleHeight = viewHeight
   for (const zoom of [c.uprightZoom, c.fallZoom, c.entryZoom, c.sinkZoom]) {
     assert.ok((avatar.height * zoom) / visibleHeight < 0.3)
   }

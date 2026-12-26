@@ -1,4 +1,4 @@
-uniform sampler2D diver,canyon,cavern;uniform float track,surfaceY;
+uniform sampler2D diver,canyon,cavern;uniform float track,surfaceY,viewHeight;
 uniform sampler2D sky;
 uniform bool stacked;
 uniform float portal,route,velocity;
@@ -91,7 +91,7 @@ void main(){
  p+=(p-.5)*dot(p-.5,p-.5)*velocity*.065;
  float hit=(fall-impact)/(1.-impact);
  float t=max(0.,hit);
- float level=.5+(surfaceY+3.+track)/4.85;
+ float level=.5+(surfaceY+3.+track)/viewHeight;
  float wet=0.;
  float spray=0.;
  float lens=0.;

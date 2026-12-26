@@ -2,7 +2,7 @@ import { Impact } from './Impact'
 import canyonSrc from '../canyon.webp'
 import cavernSrc from '../cavern.webp'
 import { City } from './City'
-import { follow, phase, surfaceY } from '../lib/entry'
+import { fieldOfView, cameraDistance, viewHeight, follow, phase, surfaceY } from '../lib/entry'
 import { EffectComposer, Bloom, DepthOfField, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode, type DepthOfFieldEffect } from 'postprocessing'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
@@ -76,6 +76,7 @@ function Environment({
       diver: { value: diver },
       track: { value: 0 },
       surfaceY: { value: surfaceY },
+      viewHeight: { value: viewHeight },
       portal: { value: 0 },
       route: { value: 0 },
       velocity: { value: 0 },
@@ -253,7 +254,7 @@ export default function World({ ready, fail }: Props) {
   return (
     <div data-tier={tier} className={drawn ? 'stage live' : 'stage idle'} aria-hidden>
       <Canvas
-        camera={{ fov: 44, position: [0, 0, 6] }}
+        camera={{ fov: fieldOfView, position: [0, 0, cameraDistance] }}
         dpr={Math.min(dpr, devicePixelRatio)}
         flat
         gl={{ alpha: false, antialias: false, powerPreference: 'high-performance' }}

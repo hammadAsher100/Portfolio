@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { AnimationMixer, Group } from 'three'
 import { journey, smooth } from '../lib/journey'
 import type { Model } from '../lib/loadAvatar'
-import { altitude, phase, approach, follow } from '../lib/entry'
+import { cameraDistance, viewHeight, altitude, phase, approach, follow } from '../lib/entry'
 import { avatar } from '../config/avatar'
 
 function Suit() {
@@ -126,13 +126,13 @@ export function Avatar({ model }: { model: Model | null }) {
     const wet = smooth(t),
       under = smooth((t - 0.29) / 0.62)
     const shake = t > 0 ? Math.sin(t * 42) * Math.exp(-14 * t) * 0.026 : 0
-    camera.position.set(shake * 0.4, -q * 3 - follow(t) - depth * 13 + shake, 6)
+    camera.position.set(shake * 0.4, -q * 3 - follow(t) - depth * 13 + shake, cameraDistance)
     if (depth === 1) {
       const path = journey.route
       camera.position.set(
         Math.sin(path * 2.25) * 1.45,
         -19.17 + Math.sin(path * 2.8) * 0.8,
-        6 - path * 7,
+        cameraDistance - path * 7,
       )
     }
     object.visible = depth < 1
@@ -146,7 +146,11 @@ export function Avatar({ model }: { model: Model | null }) {
     const frame = c.uprightZoom + (zoom - c.uprightZoom) * c.easing(Math.min(1, q / c.reach[1]))
     const scale = Math.min(frame, aspect * (stacked ? 1.13 : 0.78))
     const side =
-      0.237 * 4.85 * aspect * offset * (1 - smooth((q - 0.13) / 0.87) + smooth((t - 0.65 + depth) / 0.4))
+      0.237 *
+      viewHeight *
+      aspect *
+      offset *
+      (1 - smooth((q - 0.13) / 0.87) + smooth((t - 0.65 + depth) / 0.4))
     const sway = Math.sin(idle * 0.52 + depth * 3) * c.sway * (1 - depth * 0.6)
     const lift =
       Math.cos(idle * 0.85) * 0.065 * (floating + under) + (stacked ? 0.58 * (1 - smooth(q / 0.84)) : 0)
@@ -155,8 +159,8 @@ export function Avatar({ model }: { model: Model | null }) {
       camera.position.y + altitude(fall, 0.265 * scale) + lift - under * depth * 0.79,
       0,
     )
-    journey.actorX = 0.5 + (object.position.x - camera.position.x) / (4.85 * aspect)
-    journey.actorY = 0.5 + (object.position.y - camera.position.y) / 4.85
+    journey.actorX = 0.5 + (object.position.x - camera.position.x) / (viewHeight * aspect)
+    journey.actorY = 0.5 + (object.position.y - camera.position.y) / viewHeight
     object.scale.setScalar(scale * (1 - 0.29 * smooth(depth)))
     if (!puppet.current) object.rotation.set(-0.2, 0.3 + depth * 4, 0.25)
     rig.current(idle, delta, wet)

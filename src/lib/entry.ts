@@ -2,6 +2,9 @@ import { choreography } from '../config/poses.ts'
 import { clamp } from './journey.ts'
 
 // The water plane stays fixed in world space. The eye reaches it after the boots.
+export const fieldOfView = 44
+export const cameraDistance = 6
+export const viewHeight = 2 * cameraDistance * Math.tan((fieldOfView * Math.PI) / 360)
 export const surfaceY = -4.06
 export const approach = (fall: number) => clamp(fall / choreography.approachEnd)
 export const phase = (fall: number) => (fall - choreography.approachEnd) / (1 - choreography.approachEnd)
