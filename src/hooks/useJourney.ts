@@ -54,7 +54,7 @@ export function useJourney(animated: boolean) {
     observer.observe(document.body)
     window.addEventListener('scroll', measure, { passive: true })
     window.addEventListener('resize', measure)
-    if (scrollY) measure()
+    measure()
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', measure)
