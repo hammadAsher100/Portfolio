@@ -129,7 +129,7 @@ void main(){
  if(depth<1.){
   float submerged=1.-smoothstep(-.004,.004,p.y-level);
   float caustic=noise(vec2(p.y*94.+time*1.8,dx*11.));
-  vec2 bend=vec2(sin(32.*p.y+time),caustic-.5)*mix(.004,.025,ring(t,.44,.17));
+  vec2 bend=vec2(sin(32.*p.y+time),caustic-.5)*mix(.002,.006,ring(t,.39,.18));
   vec4 body=texture2D(diver,p+bend*submerged*wet);
   float transmission=.57*exp(-5.*max(level-p.y,0.));
   float reveal=mix(1.,mix(transmission,1.,wet),submerged);
