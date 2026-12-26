@@ -445,3 +445,27 @@ h1 span:last-child:after {
     gap: 0.8em;
   }
 }
+
+@media (max-height: 550px) and (min-width: 651px) {
+  .identity {
+    margin-top: 4svh;
+  }
+  .roles {
+    margin-bottom: 10px;
+  }
+  .hero-links {
+    margin-top: 16px;
+  }
+  .hero-links a {
+    padding-block: 0.55em !important;
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .horizon {
+    bottom: 3svh;
+  }
+  .horizon .circle {
+    width: 36px;
+    height: 36px;
+  }
+}
