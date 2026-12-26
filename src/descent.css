@@ -223,3 +223,17 @@ html:not(.cinematic) #descent {
 .flight-note .tag {
   letter-spacing: 0.075em;
 }
+
+@media (max-height: 500px) {
+  .cinematic .flight-note {
+    top: 26svh;
+    width: 40vw;
+  }
+  .flight-note p {
+    font-size: clamp(16px, 3.5vw, 22px);
+    margin-top: 8px;
+  }
+  .flight-note .tag {
+    font-size: 9px;
+  }
+}
