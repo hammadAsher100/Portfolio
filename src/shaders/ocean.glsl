@@ -109,7 +109,7 @@ void main(){
   float front=d-.13-.77*t+.027*(crest-.5);
   float signal=smoothstep(.0,.024,t)*(1.-smoothstep(.24,.43,t));
   float rings=sin(front*137.+crest*3.)*exp(-abs(front)*11.);
-  foam=signal*(smoothstep(.42,.76,crest)*turbul*ring(d,.06+t*.6,.07+t*.32)+.17*ring(front,.0,.017)*turbul);
+  foam=(1.-smoothstep(.20,.33,t))*signal*(smoothstep(.42,.76,crest)*turbul*ring(d,.06+t*.6,.07+t*.32)+.17*ring(front,.0,.017)*turbul);
   p.y+=rings*.006*signal;
   level+=mix(.003,.032,rush)*(noise(vec2(dx*11.,time*.55))-.5);
   float waterline=mix(-.02,1.08,crossing)+.048*sin(9.*dx+t*18.)+.037*(crest-.5)+.014*sin(24.*dx-t*28.);
