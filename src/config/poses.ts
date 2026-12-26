@@ -99,7 +99,7 @@ export const choreography = {
   reach: [0, 0.72],
   enter: 0.123,
   uprightZoom: 1.46,
-  brace: [0.82, 1],
+  brace: [0.73, 1],
   drift: [0.1, 1],
   sink: [0, 0.94],
   easing: (x: number) => x * x * (3 - 2 * x),
