@@ -55,6 +55,7 @@ export function useJourney(animated: boolean) {
         note.style.opacity = String(appear * (1 - leave))
         note.style.translate = '0 ' + (Math.min(y, 2 * h) - h) * (phone ? 1 : 0.79) + 'px'
         const faded = clamp((y / h) * (phone ? 3.6 : 1.55))
+        hero.classList.toggle('faded', faded === 1)
         hero.style.opacity = String(1 - faded)
         hero.style.translate = phone ? '0 ' + faded * h * 0.23 + 'px' : ''
       }
@@ -69,6 +70,7 @@ export function useJourney(animated: boolean) {
       observer.disconnect()
       window.removeEventListener('scroll', measure)
       window.removeEventListener('resize', measure)
+      hero.classList.remove('faded')
       hero.style.opacity = ''
       hero.style.translate = ''
     }

@@ -247,3 +247,7 @@ html:not(.cinematic) #descent {
     margin-top: 6px;
   }
 }
+
+#hero.faded:not(:has(:focus-visible)) a {
+  pointer-events: none;
+}
