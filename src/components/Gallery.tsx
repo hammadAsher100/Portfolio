@@ -237,6 +237,8 @@ export function Gallery() {
       <button
         className="command mono"
         aria-label="Open portfolio search"
+        aria-keyshortcuts="Control+k Meta+k"
+        aria-haspopup="dialog"
         onClick={() => palette.current.showModal()}
       >
         Ctrl K
