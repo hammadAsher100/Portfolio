@@ -33,7 +33,7 @@ vec3 surface(vec2 p,float hit){
  uv.y+=sea*.002*sin(uv.x*91.+time+sin(uv.y*311.+time));
  uv.y=abs(uv.y);
  vec3 col=texture2D(sky,clamp(uv,.001,.999)).rgb;
- col+=vec3(.038,.085,.14)*mist;
+ col+=vec3(.015,.04,.073)*mist;
  col*=darken*(1.-smoothstep(.98,1.065,uv.y));
 return col;
 }
