@@ -54,7 +54,7 @@ void main(){
    float x=.5+.237*smoothstep(.65,1.05,t+depth)*smoothstep(.62,1.32,aspect);
    vec2 plume=vec2(x+(.029+b*.115)*sin(a+time*.52)/aspect,.55+b*.66-depth*.19);
    float burst=1.-smoothstep(.0,.075,depth);
-   vec2 wake=vec2(.5+cos(a)*(.067+r*.21)*(t+.32)/aspect,.09+seed.y*.89+(t-.53)*.96);
+   vec2 wake=vec2(.5+cos(a)*(.048+r*.13)*(t+.32)/aspect,.09+seed.y*.89+(t-.53)*.96);
    c=mix(c,mix(plume,wake,burst),step(seed.z,.83)*(1.-smoothstep(.91,1.,depth)));
    quad*=1.+bubble*(.55+2.75*pow(f,7.));
    alpha=(.12+.39*r)*bubble*max(burst*.52,step(.68,seed.z));
