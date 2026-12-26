@@ -145,7 +145,7 @@ void main(){
   if(t>.13&&depth<.135){
    vec2 wake=vec2(dx,p.y-.24-.22*smoothstep(.3,1.,t));
    float f=noise(wake*96.-t*6.)*.37+noise(wake*176.+t)*.31+hash(floor(wake*480.))*.32;
-   float trail=abs(dx)-(.048+.259*max(.0,wake.y));
+   float trail=abs(dx)-(.026+.155*max(.0,wake.y));
    float jet=ring(trail,.0,.095)*smoothstep(.42,.86,f)*smoothstep(.24,.82,p.y);
    col+=vec3(.33,.69,.82)*jet*.18*wet*(1.-smoothstep(.0,.115,depth))*(1.-body.a);
   }
