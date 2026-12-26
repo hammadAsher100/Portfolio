@@ -256,6 +256,7 @@ export default function World({ ready, fail }: Props) {
       <Canvas
         camera={{ fov: 44, position: [0, 0, 6] }}
         dpr={Math.min(dpr, devicePixelRatio)}
+        flat
         gl={{ alpha: false, antialias: false, powerPreference: 'high-performance' }}
       >
         <PerformanceMonitor
