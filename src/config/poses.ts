@@ -109,7 +109,7 @@ export const choreography = {
   breath: 1.6,
   wrist: 4,
   finger: 12,
-  legOffset: 6,
+  legOffset: 12,
   turnLimit: 5,
   spring: 3,
   entrySeconds: 10,
