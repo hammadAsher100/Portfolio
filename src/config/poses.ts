@@ -41,9 +41,9 @@ export const poses = {
     Upperarm: [-91, 7, 17],
     Forearm: [-18, 0, -6],
     Hand: [11, 28, 0],
-    Thigh: [0, 0, 0],
-    Calf: [0, 0, 0],
-    Foot: [0, 0, 0],
+    Thigh: [-15, 0, 5],
+    Calf: [28, 0, 0],
+    Foot: [18, 0, 0],
   },
   reach: {
     body: [-48, -4, 84],
