@@ -12,6 +12,8 @@ export const journey = {
   portal: 0,
   route: 0,
   velocity: 0,
+  actorX: 0.5,
+  actorY: 0.5,
   pointerX: 0,
   pointerY: 0,
 }

@@ -78,6 +78,7 @@ function Environment({
       portal: { value: 0 },
       route: { value: 0 },
       velocity: { value: 0 },
+      actor: { value: new Vector2() },
       cursor: { value: new Vector2() },
     }),
     [sky, canyon, cavern, diver],
@@ -90,6 +91,7 @@ function Environment({
     sea.current.uniforms = particles.current.uniforms = uniforms
     uniforms.time.value = clock.elapsedTime
     uniforms.aspect.value = size.width / size.height
+    uniforms.actor.value.set(journey.actorX, journey.actorY)
     uniforms.fall.value = journey.fall
     uniforms.depth.value = journey.depth
     uniforms.rise.value = journey.rise
