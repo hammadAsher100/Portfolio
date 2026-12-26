@@ -110,3 +110,10 @@ html:not(.cinematic) #hero .still {
     display: none;
   }
 }
+
+@media (min-width: 651px) {
+  .stage.idle:after,
+  html:not(.cinematic) #hero .still {
+    max-width: 37.5vw;
+  }
+}
