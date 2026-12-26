@@ -412,3 +412,20 @@ h1 span:last-child:after {
 .hero-links a:first-child:hover {
   background: var(--accent);
 }
+
+.hero-links svg {
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 2;
+}
+.hero-links a + a svg {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-links svg {
+    transition: translate 0.35s var(--ease);
+  }
+  .hero-links a:is(:hover, :focus-visible) svg {
+    translate: 2px -2px;
+  }
+}
