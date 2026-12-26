@@ -152,7 +152,7 @@ export function Avatar({ model }: { model: Model | null }) {
       (size.width <= 650 ? 0.58 * (1 - smooth(q / 0.84)) : 0)
     object.position.set(
       side + sway * (floating + under),
-      camera.position.y + altitude(fall, 0.315 * scale) + lift - under * depth * 0.79,
+      camera.position.y + altitude(fall, 0.265 * scale) + lift - under * depth * 0.79,
       0,
     )
     object.scale.setScalar(scale * (1 - 0.29 * smooth(depth)))
