@@ -8,6 +8,7 @@ export function useJourney(animated: boolean) {
     const award = document.querySelector<HTMLElement>('#achievements')!
     const end = document.querySelector<HTMLElement>('#about')!
     const hero = document.querySelector<HTMLElement>('#hero')!
+    const note = document.querySelector<HTMLElement>('.flight-note')!
     const sections = Array.from(document.querySelectorAll<HTMLElement>('main section'))
     const reading = document.querySelector<HTMLOutputElement>('.gauge output')
     const locations = sections.slice(2)
@@ -49,6 +50,9 @@ export function useJourney(animated: boolean) {
       root.style.setProperty('--progress', String(journey.progress))
       if (animated) {
         const phone = innerWidth <= 650
+        const appear = clamp((journey.fall - (phone ? 0.19 : 0.095)) / 0.07)
+        const leave = clamp((journey.fall - 0.36) / 0.09)
+        note.style.opacity = String(appear * (1 - leave))
         const faded = clamp((y / h) * (phone ? 3.6 : 1.55))
         hero.style.opacity = String(1 - faded)
         hero.style.translate = phone ? '0 ' + faded * h * 0.23 + 'px' : ''
