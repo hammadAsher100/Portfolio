@@ -79,7 +79,7 @@ export function poseRig(body: Group) {
       if (key === 'body') {
         x = wave * c.pitch
         z = c.roll * Math.sin(time * 0.72 + q * 4)
-        y = drift * 1.2 * Math.sin(time * 0.31)
+        y = 3 * Math.sin(time * 0.31) + 9 * Math.sin(q * Math.PI) * (1 - drift)
       } else if (key === 'Head') {
         y = 3 * Math.sin(time * 0.39 + q * 2)
         x = -wave * 1.4
