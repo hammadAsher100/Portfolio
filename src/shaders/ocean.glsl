@@ -102,7 +102,7 @@ void main(){
  float dx=(p.x-.5)*aspect;
  if(t<.62){
   float rush=smoothstep(.08,.43,t);
-  vec2 ripple=vec2(dx*.78,(p.y-level)*mix(4.5,2.2,rush));
+  vec2 ripple=vec2(dx*1.34,(p.y-level)*mix(6.8,3.4,rush));
   float d=length(ripple);
   float turbul=.65*noise(ripple*96.+t*6.)+.35*hash(floor(ripple*480.));
   float crest=noise(ripple*23.-t*3.)*.7+.3*turbul;
