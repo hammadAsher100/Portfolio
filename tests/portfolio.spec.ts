@@ -31,6 +31,7 @@ test('cinematic loads, visits all sections and returns to the surface', async ({
   const errors = await load(page)
   await expect(page.locator('.stage.live canvas')).toBeVisible()
   expect(await page.locator('.sound').getAttribute('aria-pressed')).toBe('false')
+  await expect(page.locator('.stage')).toHaveCSS('pointer-events', 'none')
   expect(models).toHaveLength(1)
   expect(decoded).toBe(true)
   await page.mouse.wheel(0, 100)
