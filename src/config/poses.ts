@@ -35,9 +35,9 @@ export const looseArm = {
 export const poses = {
   neutral: {
     body: [-36, 14, 54],
-    Spine01: [0, 0, 0],
-    Spine02: [0, 0, 0],
-    Head: [0, 0, 0],
+    Spine01: [-6, 0, 2],
+    Spine02: [-4, 2, 2],
+    Head: [-12, -6, 4],
     Upperarm: [0, 0, 8],
     Forearm: [-9, 0, 0],
     Hand: [0, 0, 0],
