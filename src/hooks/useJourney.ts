@@ -53,6 +53,7 @@ export function useJourney(animated: boolean) {
         const appear = clamp((journey.fall - (phone ? 0.19 : 0.095)) / 0.07)
         const leave = clamp((journey.fall - 0.36) / 0.09)
         note.style.opacity = String(appear * (1 - leave))
+        note.style.translate = '0 ' + (Math.min(y, 2 * h) - h) * (phone ? 0.92 : 0.68) + 'px'
         const faded = clamp((y / h) * (phone ? 3.6 : 1.55))
         hero.style.opacity = String(1 - faded)
         hero.style.translate = phone ? '0 ' + faded * h * 0.23 + 'px' : ''
