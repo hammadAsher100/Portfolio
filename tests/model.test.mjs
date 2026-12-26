@@ -187,3 +187,10 @@ test('the diver stays within the vertical field of view during the crossing', ()
     assert.ok(y > -1.8 && y < 0.5)
   }
 })
+
+test('full-body framing leaves room for the portfolio', () => {
+  const visibleHeight = 12 * Math.tan((22 * Math.PI) / 180)
+  for (const zoom of [c.uprightZoom, c.fallZoom, c.entryZoom, c.sinkZoom]) {
+    assert.ok((avatar.height * zoom) / visibleHeight < 0.3)
+  }
+})
