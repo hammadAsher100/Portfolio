@@ -1,11 +1,10 @@
-import { choreography } from '../config/poses'
-import { motion } from '../config'
-import { clamp, smooth } from './journey'
+import { choreography } from '../config/poses.ts'
+import { clamp, smooth } from './journey.ts'
 
 // The water plane stays fixed in world space. The eye reaches it after the boots.
 export const surfaceY = -4.06
-export const approach = (fall: number) => clamp(fall / motion.impact)
-export const phase = (fall: number) => (fall - motion.impact) / (1 - motion.impact)
+export const approach = (fall: number) => clamp(fall / choreography.approachEnd)
+export const phase = (fall: number) => (fall - choreography.approachEnd) / (1 - choreography.approachEnd)
 export const follow = (t: number) => 3.17 * smooth((t - 0.14) / 0.79)
 export function altitude(fall: number, boot: number) {
   const t = phase(fall)
