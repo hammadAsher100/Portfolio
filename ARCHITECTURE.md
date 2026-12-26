@@ -21,18 +21,20 @@ Percentages are local to each measured chapter so that reflow, search and device
 
 | Chapter | Travel | Direction |
 | --- | --- | --- |
-| Opening | 0% | Name, roles, sky, ocean |
-| Approach | 0–13.5% | Enter upright and ease back with the left hand reaching |
-| Approach | 13.5–82% | Horizontal reach, small roll, pitch and wrist motion |
-| Approach | 82–100% | Arm retraction and head turn |
-| Entry | 0–100% | Surface impact, crown, droplets, foam, crossing into the wake |
+| Opening | 0% | A suspended figure beside the name, roles and shortcuts |
+| Approach | 0–72% | Roll from the diagonal into a horizontal reach as the project appears |
+| Approach | 72–73% | Hold the reach |
+| Approach | 73–100% | Brace and settle the free arm |
+| Entry | 0–16% | Surface impact, crown, reflected and refracted silhouette |
+| Entry | 16–52% | The camera crosses the waterline through the spray |
+| Entry | 52–100% | Bubbles rise as the camera follows the sinking figure |
 | Achievements | 0–81% | Three reading zones, controlled turn toward upright, bubble plume |
 | Achievements | 81–95.5% | Noise dissolve into rising bubbles |
 | Achievements | 95.5–100% | Quiet water before the iris opens |
 | Portal | 135vh | Ripple and light reveal the ice city |
 | Ascent | 0–100% | Extended profile, projects, education, certificate rails, skills and stack, contact at the light |
 
-For viewport height H, the approach starts at 0.52H. The entry ends at the measured top of #achievements minus 0.55H. The first 51% of this span is the airborne approach. With a 100svh cover and 540svh spacer, the fall runs from 52vh to 323.83vh and the entry ends at 585vh. Use the measured offsets on short screens and devices with changing browser bars. Descent ends 1.85 viewports above #about. The iris ends when #about reaches the viewport midpoint. The midpoint then interpolates between seven measured locations. The camera travels seven world units per location, so scrolling long sections slows the camera.
+The approach starts at the top of the document. Entry ends at the measured top of #achievements minus 55% of the viewport height. The first 56% of this span is airborne. With a 100svh cover and 335svh spacer, impact occurs at 212.8vh and entry ends at 380vh when svh and vh agree. Use the measured offsets on short screens and devices with changing browser bars. Descent ends 1.85 viewports above #about. The iris ends when #about reaches the viewport midpoint. The midpoint then interpolates between seven measured locations. The camera travels seven world units per location, so scrolling long sections slows the camera.
 
 ## Supplied scan and motion
 
