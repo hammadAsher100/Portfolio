@@ -155,3 +155,7 @@ dialog p {
 .cinematic:not(.scrolled) .gauge {
   visibility: hidden;
 }
+
+.cinematic #hero:focus-within {
+  opacity: 1 !important;
+}
