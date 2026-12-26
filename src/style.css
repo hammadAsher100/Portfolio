@@ -269,11 +269,11 @@ h1 span:last-child:after {
   border-radius: 50%;
 }
 .roles {
-  gap: 1em;
-  margin-top: 4.4vh;
-  font-size: clamp(17px, 1.56vw, 30px);
-  letter-spacing: -0.035em;
-  font-weight: 450;
+  gap: 1.1em;
+  margin-bottom: clamp(16px, 3svh, 40px);
+  font-size: clamp(12px, 1vw, 16px);
+  letter-spacing: 0.105em;
+  color: #ccedf9;
 }
 .roles i {
   height: 2px;
