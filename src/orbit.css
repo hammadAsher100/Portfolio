@@ -1,6 +1,13 @@
 #hero {
   overflow: clip;
 }
+.menu-panel {
+  overflow-x: clip;
+  isolation: isolate;
+}
+.menu-panel .orbit {
+  z-index: -1;
+}
 .orbit {
   position: absolute;
   left: calc(50% + max(20.5vw, 41vh));
@@ -186,7 +193,8 @@ h1 {
 }
 @media (max-width: 650px) {
   .orbit {
-    left: 68%;
+    left: 96%;
+    opacity: 0.45;
     top: 31%;
     width: min(45svh, 92vw);
   }
