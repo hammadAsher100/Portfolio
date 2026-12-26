@@ -34,6 +34,15 @@ vec3 surface(vec2 p,float hit){
  uv.y=abs(uv.y);
  vec3 col=texture2D(sky,clamp(uv,.001,.999)).rgb;
  col+=vec3(.015,.04,.073)*mist;
+ // Fine windblown ice in the moonlight.
+ vec2 air=vec2(p.x*aspect,p.y);
+ air.x+=.32*air.y;
+ vec2 dust=air*vec2(38.,16.)-vec2(0.,time*.32+fall*18.);
+ vec2 cell=floor(dust);
+ float seed=hash(cell);
+ vec2 local=fract(dust)-.5;
+ float sparks=exp(-dot(local*vec2(16.,9.),local*vec2(16.,9.)));
+ col+=vec3(.22,.65,.93)*sparks*smoothstep(.86,1.,seed)*smoothstep(.28,.65,p.y)*(1.-drop);
  col*=darken*(1.-smoothstep(.98,1.065,uv.y));
 return col;
 }
