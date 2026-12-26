@@ -156,7 +156,7 @@ dialog p {
   visibility: hidden;
 }
 
-.cinematic #hero:focus-within {
+.cinematic #hero:has(:focus-visible) {
   opacity: 1 !important;
 }
 
