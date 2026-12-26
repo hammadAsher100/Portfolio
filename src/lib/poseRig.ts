@@ -84,6 +84,9 @@ export function poseRig(body: Group) {
       else if (key === 'Upperarm') {
         x = side * wave * 1.8
         z = side * Math.sin(time * 0.47) * 1.6
+      } else if (key === 'Forearm') {
+        x = 3.5 * Math.sin(time * 0.52 + side * 0.9)
+        z = side * wave * 1.7
       } else if (key === 'Hand') {
         x = c.wrist * Math.sin(time * 1.47 + side)
         y = side * c.wrist * Math.sin(time * 1.12)
