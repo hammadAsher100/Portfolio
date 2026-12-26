@@ -50,6 +50,10 @@ Edit [poses.ts](src/config/poses.ts) and refresh the preview.
 - `choreography.reach` and `brace` use approach fractions. `drift` uses entry fractions. `sink` and `vanish` use descent fractions. `easing` shapes the approach. `spring` sets the damped response for entry and descent. `turnLimit` bounds base rotation per authored second of `entrySeconds` and `sinkSeconds`. Fast scrubbing moves through that timeline faster.
 - Adjust `roll`, `pitch`, `sway`, `breath`, `wrist`, `finger` and `legOffset` for movement. The four zoom values control framing. Keep the release and impact aligned if changing the camera or scale.
 
+## Rebuild the static pose
+
+After editing the opening pose, run `npx playwright install chromium` once and then `npm run poster`. This renders [freefall.webp](src/freefall.webp) locally from the tracked 2K model. Check it against the live figure on a narrow phone and with reduced motion enabled. Regenerate the social preview separately if the composition changes.
+
 ## Replace or rebuild the avatar
 
 The site includes [2K](models/runtime/Hammad_model.glb) and [4K](models/runtime/Hammad_4k.glb) Meshopt variants. The loader selects 4K from 901 CSS pixels wide. No model processing is needed on a fresh checkout. The original local export at `models/Hammad_model.glb` is gitignored. From a checkout with that file, run
@@ -98,6 +102,6 @@ To publish from that build, sign in to the correct Cloudflare account and run `n
 
 ## Performance and accessibility
 
-On phones and tablets up to 900 CSS pixels wide, the counter tracks fonts and a 45 KB cover image. First input or a deep link starts the 2K model request and WebGL initialization. This keeps the opening light, with a possible delay before the 3D scene appears on slow connections. Desktop preloads the 4K model and full sky with the counter. On smaller or slower devices, the renderer lowers resolution and particle counts and skips bloom. Reduced motion, forced colors and missing WebGL use ordinary HTML sections and native scrolling. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full timeline, assumptions and fallback behavior.
+On phones and tablets up to 900 CSS pixels wide, the counter tracks fonts, a 45 KB ocean cover and a 30 KB render of the figure. First input or a deep link starts the 2K model request and WebGL initialization. This keeps the opening light, with a possible delay before the 3D scene appears on slow connections. Desktop preloads the 4K model and full sky with the counter. On smaller or slower devices, the renderer lowers resolution and particle counts and skips bloom. Reduced motion, forced colors and missing WebGL use ordinary HTML sections and native scrolling. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full timeline, assumptions and fallback behavior.
 
 Run `node scripts/review.mjs review` against the dev server on port 5173. Set `GPU=1` in the environment for full Chromium and check the renderer in the report. Each viewport under `.cache/review/review/` receives a page sheet, three cinematic sheets, four contact sheets with 48 additional impact frames, an iris sequence, full-size frames and a JSON log. Frame intervals measure a warm 75-frame scroll separately from screenshots. The review flags a frozen scene if the fall and underwater samples are too similar. See [the review](ART-REVIEW.md) for the measurements and limits.
