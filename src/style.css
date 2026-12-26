@@ -401,3 +401,14 @@ h1 span:last-child:after {
   font-weight: 550;
   letter-spacing: -0.02em;
 }
+
+.hero-links a:first-child {
+  padding: 0.94em 1.55em;
+  background: var(--ice);
+  color: #051221;
+  border-radius: 50px;
+  gap: 1.25em;
+}
+.hero-links a:first-child:hover {
+  background: var(--accent);
+}
