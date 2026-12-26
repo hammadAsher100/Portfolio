@@ -134,7 +134,7 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
   const gl = useThree((s) => s.gl)
   const [actors] = useState(() => new Scene())
   const target = useFBO({ type: UnsignedByteType })
-  const samples = quality >= 0.68 ? 2 : 0
+  const samples = Math.min(gl.capabilities.maxSamples, 2)
   useLayoutEffect(() => {
     if (target.samples !== samples) {
       target.dispose()
