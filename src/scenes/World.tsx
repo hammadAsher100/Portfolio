@@ -141,22 +141,16 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
       target.samples = samples
     }
   }, [samples, target])
-  // Upload the skin and 4K map into the offscreen pass once, before crossing the drop threshold.
-  const primed = useRef(false)
   // Render just the body with alpha so reflected and submerged pixels use the exact pose.
   useFrame(({ gl, camera }) => {
     const actor = actors.getObjectByName('Diver')
-    if (!actor || (primed.current && !actor.visible)) return
-    const visible = actor.visible
-    actor.visible = true
+    if (!actor?.visible) return
     const previous = gl.getRenderTarget(),
       alpha = gl.getClearAlpha()
     gl.setRenderTarget(target)
     gl.setClearAlpha(0)
     gl.clear()
     gl.render(actors, camera)
-    actor.visible = visible
-    primed.current = true
     gl.setClearAlpha(alpha)
     gl.setRenderTarget(previous)
   }, -1)
