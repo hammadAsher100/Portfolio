@@ -81,6 +81,8 @@ export function Navigation() {
           <button
             className="circle menu"
             aria-label="Toggle menu"
+            aria-haspopup="dialog"
+            aria-controls="navigation"
             onClick={() => menu.current?.showModal()}
           >
             <i />
@@ -89,7 +91,13 @@ export function Navigation() {
         </div>
         <div className="progress" />
       </nav>
-      <dialog ref={menu} className="menu-panel" aria-label="Navigation" data-lenis-prevent>
+      <dialog
+        id="navigation"
+        ref={menu}
+        className="menu-panel"
+        aria-label="Navigation"
+        data-lenis-prevent
+      >
         <button className="circle close" aria-label="Close menu" onClick={() => menu.current?.close()}>
           ×
         </button>
