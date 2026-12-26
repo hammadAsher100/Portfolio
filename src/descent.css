@@ -248,6 +248,6 @@ html:not(.cinematic) #descent {
   }
 }
 
-#hero.faded:not(:has(:focus-visible)) a {
+#hero.faded:not(:has(:focus-visible)) :is(a, button, .featured-work) {
   pointer-events: none;
 }

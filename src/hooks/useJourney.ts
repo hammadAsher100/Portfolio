@@ -38,7 +38,7 @@ export function useJourney(animated: boolean) {
         if (count)
           count.textContent =
             index < 0 ? '' : String(index + 1).padStart(2, '0') + ' / 0' + locations.length
-        document.querySelectorAll('nav a').forEach((a) => {
+        document.querySelectorAll('nav a, .menu-panel a, .chapter-jumps a').forEach((a) => {
           if (a.getAttribute('href') === '#' + current) a.setAttribute('aria-current', 'location')
           else a.removeAttribute('aria-current')
         })
@@ -47,7 +47,9 @@ export function useJourney(animated: boolean) {
       if (reading)
         reading.value = String(Math.round((journey.depth - journey.rise) * 100)).padStart(3, '0') + ' M'
       root.classList.toggle('scrolled', y > 50)
+      root.classList.toggle('reading', index >= 0)
       root.style.setProperty('--progress', String(journey.progress))
+      if (animated) root.style.setProperty('--dive-progress', String(journey.fall))
       if (animated) {
         const phone = innerWidth <= 650 && h > 500
         const appear = clamp((journey.fall - (phone ? 0.19 : 0.17)) / 0.07)

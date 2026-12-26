@@ -55,6 +55,52 @@ export function activate() {
         scrollTrigger: { trigger, start: 'top 95%', end: 'top 60%', scrub: true },
       })
     })
+
+    const statement = document.querySelector('.statement p')!
+    gsap.fromTo(
+      statement.querySelectorAll('span'),
+      { color: '#869eae' },
+      {
+        color: '#f4fbff',
+        duration: 3,
+        stagger: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: statement, start: 'top 82%', end: 'bottom 52%', scrub: 0.25 },
+      },
+    )
+    gsap.utils.toArray<HTMLElement>('.metrics strong span').forEach((counter, index) => {
+      const final = counter.textContent!
+      const value = parseFloat(final)
+      const decimals = final.includes('.') ? final.split('.')[1].length : 0
+      const state = { amount: 0 }
+      gsap.to(state, {
+        amount: value,
+        duration: 1.35,
+        delay: index * 0.08,
+        ease: 'power3.out',
+        onUpdate: () => {
+          counter.textContent = state.amount.toFixed(decimals) + (final.endsWith('+') ? '+' : '')
+        },
+        onComplete: () => {
+          counter.textContent = final
+        },
+        scrollTrigger: { trigger: counter, start: 'top 93%', once: true },
+      })
+    })
+    gsap.utils.toArray<HTMLElement>('.metrics, .levels, .timeline article').forEach((group) => {
+      const metrics = group.classList.contains('metrics')
+      const elements = group.querySelectorAll(metrics ? 'strong' : '.level i')
+      if (!elements.length) return
+      gsap.from(elements, {
+        ...(metrics
+          ? { yPercent: 45, opacity: 0, rotateX: -40 }
+          : { scaleX: 0, transformOrigin: 'left' }),
+        stagger: 0.09,
+        duration: 0.85,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: group, start: 'top 91%', once: true },
+      })
+    })
     gsap.fromTo(
       '.timeline',
       { '--path': 0 },
@@ -110,6 +156,9 @@ export function activate() {
     cta.style.transform = ''
     observer.disconnect()
     scope.revert()
+    document.querySelectorAll<HTMLElement>('.metrics strong').forEach((el) => {
+      if (el.firstElementChild) el.firstElementChild.textContent = el.getAttribute('aria-label')
+    })
     gsap.ticker.remove(tick)
     lenis.destroy()
   }

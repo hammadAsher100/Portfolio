@@ -1,6 +1,6 @@
 import { useReading } from '../hooks/useReading'
 import { dimensions } from '../data/dimensions'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import { projects } from '../data/projects'
 import { profile } from '../data/profile'
@@ -55,14 +55,16 @@ function Panel({ project, open }: { project: Project; open?: (heading?: string) 
   )
 }
 
-export function Gallery() {
+export type GalleryControls = { open: (p: Project) => void }
+export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
   const [filter, setFilter] = useState('all')
+  const [grid, setGrid] = useState(true)
   const [query, search] = useState('')
   const [selected, select] = useState<Project>()
   const dialog = useRef<HTMLDialogElement>(null!)
   const [command, setCommand] = useState('')
   const palette = useRef<HTMLDialogElement>(null!)
-  const current = useReading('#projects > article', filter + ' ' + query)
+  const current = useReading('#projects > article', String(grid) + filter + ' ' + query)
   const id = (p: Project) => 'work-' + (projects.indexOf(p) + 1)
   const filtered = projects.filter(
     (p) =>
@@ -72,6 +74,15 @@ export function Gallery() {
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   )
+  const sequence = selected && filtered.includes(selected) ? filtered : projects
+  const position = selected ? sequence.indexOf(selected) : 0
+  function advance(direction: number) {
+    const next = sequence[(position + direction + sequence.length) % sequence.length]
+    changeView(() => {
+      select(next)
+      dialog.current.scrollTop = 0
+    })
+  }
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
       if (
@@ -87,7 +98,7 @@ export function Gallery() {
     return () => window.removeEventListener('keydown', shortcut)
   }, [])
   useEffect(() => {
-    if (!matchMedia('(pointer:fine)').matches) return
+    if (!matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches) return
     let cancelled = false
     let release: (() => void) | undefined
     const observer = new IntersectionObserver(
@@ -113,6 +124,7 @@ export function Gallery() {
       observer.disconnect()
     }
   }, [query, filter])
+  useImperativeHandle(ref, () => ({ open }))
   function open(p: Project, heading?: string) {
     changeView(() => {
       select(p)
@@ -134,12 +146,16 @@ export function Gallery() {
     return name.toLowerCase().includes(command.toLowerCase())
   }
   return (
-    <section className="chapter" id="projects">
+    <section className="chapter" id="projects" data-layout={grid ? 'gallery' : 'details'}>
       <Heading id="projects" />
       <div className="row toolbar">
-        <div className="row filters">
+        <div className="row filters" role="group" aria-label="Filter projects">
           {profile.filters.map((f) => (
-            <button key={f.value} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
+            <button
+              key={f.value}
+              aria-pressed={filter === f.value}
+              onClick={() => changeView(() => setFilter(f.value))}
+            >
               {f.label}
             </button>
           ))}
@@ -152,7 +168,43 @@ export function Gallery() {
           onChange={(e) => search(e.target.value)}
         />
       </div>
-      {!filtered.length && <p role="status">No matching projects</p>}
+      <div className="gallery-options">
+        <div className="result-count mono" role="status">
+          {filtered.length === 0
+            ? 'No matching projects'
+            : filtered.length + ' ' + (filtered.length === 1 ? 'project' : 'projects')}
+          {(filter !== 'all' || query) && (
+            <button
+              onClick={() => {
+                search('')
+                setFilter('all')
+              }}
+            >
+              Clear filters ×
+            </button>
+          )}
+        </div>
+        <div className="layout-switch" role="group" aria-label="Project layout">
+          {['Gallery', 'Details'].map((label, index) => (
+            <button
+              key={label}
+              aria-pressed={grid === (index === 0)}
+              onClick={() => changeView(() => setGrid(index === 0))}
+            >
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden>
+                <path
+                  d={
+                    index === 0
+                      ? 'M1 1H7V7H1ZM9 1H15V7H9ZM1 9H7V15H1ZM9 9H15V15H9Z'
+                      : 'M1 1H15V4H1ZM1 6.5H15V9.5H1ZM1 12H15V15H1Z'
+                  }
+                />
+              </svg>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
       {filtered.length > 1 && (
         <div className="work-index mono" role="navigation" aria-label="Project index">
           {filtered.map((p, i) => (
@@ -173,7 +225,7 @@ export function Gallery() {
         </div>
       )}
       {filtered.map((p, i) => (
-        <article className="project" id={id(p)} key={p.title} tabIndex={-1}>
+        <article className="project" data-category={p.category} id={id(p)} key={p.title} tabIndex={-1}>
           <div className="exhibit">
             <div className="mono">
               <span>
@@ -181,15 +233,34 @@ export function Gallery() {
               </span>{' '}
               {p.category}
             </div>
-            <button className="preview" aria-label={p.title} onClick={() => open(p)}>
-              <img
-                style={{
-                  viewTransitionName: selected === p ? 'none' : 'preview-' + projects.indexOf(p),
-                }}
-                loading="lazy"
-                {...p.image}
-                {...dimensions[p.image.src]}
-              />
+            <button
+              className="artwork"
+              aria-label={p.title}
+              aria-haspopup="dialog"
+              onClick={() => open(p)}
+            >
+              <span
+                className="preview"
+                style={
+                  {
+                    '--fit': (dimensions[p.image.src].width / dimensions[p.image.src].height) * 48 + '%',
+                  } as React.CSSProperties
+                }
+              >
+                <img
+                  style={{
+                    viewTransitionName: selected === p ? 'none' : 'preview-' + projects.indexOf(p),
+                  }}
+                  loading="lazy"
+                  {...p.image}
+                  {...dimensions[p.image.src]}
+                />
+              </span>
+              {grid && (
+                <span className="enlarge" aria-hidden>
+                  <Arrow />
+                </span>
+              )}
             </button>
           </div>
           <Panel project={p} open={(heading) => open(p, heading)} />
@@ -204,28 +275,51 @@ export function Gallery() {
           close()
         }}
         aria-label={selected?.title}
+        onKeyDown={(event) => {
+          if (sequence.length > 1 && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+            event.preventDefault()
+            advance(event.key === 'ArrowRight' ? 1 : -1)
+          }
+        }}
       >
-        <button className="circle close" aria-label="Close project" onClick={close}>
-          ×
-        </button>
+        <div className="case-nav">
+          <span className="mono" aria-live="polite">
+            {String(position + 1).padStart(2, '0')} / {String(sequence.length).padStart(2, '0')}{' '}
+            <span>{selected?.title}</span>
+          </span>
+          {sequence.length > 1 && (
+            <>
+              <button className="circle" aria-label="Previous project" onClick={() => advance(-1)}>
+                ←
+              </button>
+              <button className="circle" aria-label="Next project" onClick={() => advance(1)}>
+                →
+              </button>
+            </>
+          )}
+          <button className="circle close" aria-label="Close project" onClick={close}>
+            ×
+          </button>
+        </div>
         {selected && (
           <>
-            <div className="project">
+            <div className="project" key={selected.title}>
               <img
                 style={{ viewTransitionName: 'preview-' + projects.indexOf(selected) }}
                 {...selected.image}
                 {...dimensions[selected.image.src]}
               />
               <div>
-                <span className="mono">
-                  {selected.category} / {selected.subtitle}
-                </span>
+                <span className="mono">{selected.category}</span>
                 <Panel project={selected} />
               </div>
             </div>
-            <div className="case">
+            <div className="case" key={'details-' + selected.title}>
               {profile.detailLabels.map((title, i) => (
                 <article key={title} id={'detail-' + title}>
+                  <span className="mono" aria-hidden>
+                    0{i + 1}
+                  </span>
                   <h4>{title}</h4>
                   <p>{selected.details[i]}</p>
                 </article>

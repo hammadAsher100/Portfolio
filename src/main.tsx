@@ -1,4 +1,5 @@
-import { Gallery } from './components/Gallery'
+import { useRef } from 'react'
+import { Gallery, type GalleryControls } from './components/Gallery'
 import { Certificates } from './components/Certificates'
 import { Profile, Education, Skills, Footer } from './components/Profile'
 import { Contact } from './components/Contact'
@@ -13,15 +14,16 @@ import './style.css'
 
 document.documentElement.style.setProperty('--ease', motion.ease)
 function App() {
+  const gallery = useRef<GalleryControls>(null)
   return (
     <>
       <Cinema />
       <Navigation />
       <main>
-        <Opening />
+        <Opening openProject={(project) => gallery.current?.open(project)} />
         <Descent />
         <Profile />
-        <Gallery />
+        <Gallery ref={gallery} />
         <Education />
         <Certificates />
         <Skills />
@@ -38,3 +40,5 @@ import './polish.css'
 import './idle.css'
 import './orbit.css'
 import './chapters.css'
+import './interactions.css'
+import './gallery.css'

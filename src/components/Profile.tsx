@@ -30,6 +30,19 @@ function Socials({ footer = false }) {
     </div>
   )
 }
+function Statement() {
+  const line =
+    'I build software that helps people spot problems in data. My projects range from agents that debate sensor readings to dashboards that track weather and financial markets.'
+  return (
+    <div className="statement">
+      <p>
+        {line.split(' ').map((word, i) => (
+          <span key={i}>{word} </span>
+        ))}
+      </p>
+    </div>
+  )
+}
 export function Profile() {
   const { hero: h, about: a } = p
   return (
@@ -67,7 +80,7 @@ export function Profile() {
               <Arrow />
             </button>
           </div>
-          <Tags items={h.proof} />
+
           <Tags items={h.roles} />
           <details>
             <summary>{h.file}</summary>
@@ -75,6 +88,20 @@ export function Profile() {
             <pre>{h.code}</pre>
           </details>
         </div>
+      </div>
+      <Statement />
+      <div className="metrics">
+        {h.proof.map((fact) => {
+          const [amount, ...words] = fact.split(' ')
+          return (
+            <div key={fact}>
+              <strong aria-label={amount}>
+                <span aria-hidden>{amount}</span>
+              </strong>{' '}
+              <span className="mono">{words.join(' ')}</span>
+            </div>
+          )
+        })}
       </div>
       <div className="profile-notes split">
         <div>

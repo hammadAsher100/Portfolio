@@ -114,6 +114,7 @@
   position: absolute;
 }
 .horizon a,
+.horizon button,
 .identity > * {
   pointer-events: auto;
 }

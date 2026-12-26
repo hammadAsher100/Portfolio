@@ -36,6 +36,15 @@ export function Descent() {
         <output>000 M</output>
         <div />
       </aside>
+      <div className="chapter-jumps" role="navigation" aria-label="Chapter shortcuts">
+        {(
+          ['about', 'projects', 'education', 'certificates', 'skills', 'tech-stack', 'contact'] as const
+        ).map((id) => (
+          <a href={'#' + id} key={id} aria-label={profile.headings[id].title}>
+            <span className="mono">{profile.headings[id].title}</span>
+          </a>
+        ))}
+      </div>
       <section id="achievements" className="chapter" aria-label={profile.headings.achievements.title}>
         <span id="main-content" tabIndex={-1} />
         <Heading id="achievements" />
