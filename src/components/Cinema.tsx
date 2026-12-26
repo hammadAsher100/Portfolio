@@ -142,7 +142,7 @@ export function Cinema() {
       <Safety fallback={fail}>
         <Suspense fallback={<div className="stage idle" />}>
           {!compact && !done && <Progress report={report} finish={finish} fail={fail} />}
-          {started && capable ? <World ready={finish} fail={fail} /> : <div className="stage idle" />}
+          {capable ? <World ready={finish} fail={fail} /> : <div className="stage idle" />}
         </Suspense>
       </Safety>
       {!done && <Preloader ready={ready} progress={ready ? 100 : progress} done={() => setDone(true)} />}
