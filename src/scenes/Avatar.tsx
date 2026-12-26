@@ -147,7 +147,9 @@ export function Avatar({ model }: { model: Model | null }) {
     const side =
       0.237 * 4.85 * aspect * offset * (1 - smooth((q - 0.13) / 0.87) + smooth((t - 0.65 + depth) / 0.4))
     const sway = Math.sin(idle * 0.68 + depth * 4) * c.sway
-    const lift = Math.cos(idle * 0.85) * 0.065 * (floating + under)
+    const lift =
+      Math.cos(idle * 0.85) * 0.065 * (floating + under) +
+      (size.width <= 650 ? 0.58 * (1 - smooth(q / 0.84)) : 0)
     object.position.set(
       side + sway * (floating + under),
       camera.position.y + altitude(fall, 0.315 * scale) + lift - under * depth * 1.07,
