@@ -29,11 +29,11 @@ test('cinematic loads, visits all sections and returns to the surface', async ({
     if (message.text().startsWith('Avatar GLB')) decoded = true
   })
   const errors = await load(page)
-  await page.mouse.wheel(0, 100)
   await expect(page.locator('.stage.live canvas')).toBeVisible()
   expect(await page.locator('.sound').getAttribute('aria-pressed')).toBe('false')
   expect(models).toHaveLength(1)
   expect(decoded).toBe(true)
+  await page.mouse.wheel(0, 100)
   for (const y of [454, 1230, 2105, 2320, 2710, 4580, 2380, 1230]) {
     await page.evaluate(async (y) => {
       scrollTo(0, y)
