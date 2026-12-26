@@ -51,6 +51,7 @@ export function useJourney(animated: boolean) {
         const phone = innerWidth <= 650
         const faded = clamp((y / h) * (phone ? 3.6 : 1.55))
         hero.style.opacity = String(1 - faded)
+        hero.style.translate = phone ? '0 ' + faded * h * 0.23 + 'px' : ''
       }
     }
     root.classList.toggle('cinematic', animated)
@@ -64,6 +65,7 @@ export function useJourney(animated: boolean) {
       window.removeEventListener('scroll', measure)
       window.removeEventListener('resize', measure)
       hero.style.opacity = ''
+      hero.style.translate = ''
     }
   }, [animated])
 }
