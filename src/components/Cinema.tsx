@@ -12,6 +12,7 @@ import CapabilityWorker from '../lib/capability.worker?worker&inline'
 import { Preloader } from './Preloader'
 import { useJourney } from '../hooks/useJourney'
 import cover from '../cover.webp'
+import figure from '../freefall.webp'
 import { assets, compact, motion } from '../config'
 const Progress = lazy(() => import('../scenes/Progress'))
 const World = lazy(() => import('../scenes/World'))
@@ -49,8 +50,11 @@ export function Cinema() {
     if (!active || !compact) return
     const poster = new Image()
     poster.src = cover
+    const still = new Image()
+    still.src = figure
     const loads = [
       poster.decode(),
+      still.decode(),
       document.fonts.load('600 36px Space'),
       document.fonts.load('12px Plex'),
     ]
