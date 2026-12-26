@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'meshoptimizer'
 import { Bone, Group, Vector3 } from 'three'
 import { avatar } from '../src/config/avatar.ts'
 import { choreography as c } from '../src/config/poses.ts'
+import { altitude, approach, phase, follow, surfaceY } from '../src/lib/entry.ts'
 import { poseRig } from '../src/lib/poseRig.ts'
 
 const limbs =
@@ -149,4 +150,14 @@ test('the Blender sheet decodes with contact, impulse and breakup shapes', async
   const count = sheet.getAttribute('POSITION').getCount()
   assert.equal(count, sheet.getAttribute('TEXCOORD_0').getCount())
   for (const shape of sheet.listTargets()) assert.equal(shape.getAttribute('POSITION').getCount(), count)
+})
+
+test('the braced pose and first splash share one contact frame', () => {
+  const impact = c.approachEnd
+  assert.equal(approach(impact), 1)
+  assert.equal(phase(impact), 0)
+  assert.equal(follow(phase(impact)), 0)
+  for (const boot of [0.1, 0.18, 0.22]) {
+    assert.ok(Math.abs(altitude(impact, boot) - 3 - boot - surfaceY) < 1e-6)
+  }
 })
