@@ -353,7 +353,7 @@ h1 span:last-child:after {
     margin: 0;
   }
   h1 {
-    font-size: 15vw;
+    font-size: min(15vw, 7.4svh);
   }
   .roles {
     font-size: clamp(9px, 2.65vw, 13px);
