@@ -479,3 +479,29 @@ h1 span:last-child:after {
 .sound {
   min-height: 44px;
 }
+
+@media (max-height: 500px) and (max-width: 650px) {
+  #hero {
+    align-items: center;
+    padding-bottom: 0;
+  }
+  .identity {
+    margin-top: 30px;
+  }
+  .roles {
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: min(9vw, 10vh);
+  }
+  .hero-links {
+    margin-top: 15px;
+  }
+  .hero-links a {
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .horizon {
+    bottom: 12px;
+  }
+}

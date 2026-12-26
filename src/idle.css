@@ -83,7 +83,7 @@ html:not(.cinematic) #hero .still {
   pointer-events: none;
 }
 
-@media (max-width: 650px) {
+@media (max-width: 650px) and (min-height: 501px) {
   .stage.idle:after,
   html:not(.cinematic) #hero .still {
     top: 31.6%;
