@@ -196,3 +196,23 @@ html:not(.cinematic) #descent {
   color: #92ecfa;
   font-style: normal;
 }
+
+@media (max-width: 900px) {
+  .cinematic .flight-note {
+    width: 42vw;
+    left: var(--gutter);
+  }
+  .flight-note .tag {
+    font-size: 10px;
+  }
+}
+@media (max-width: 650px) {
+  .cinematic .flight-note {
+    width: 85vw;
+    top: 7svh;
+  }
+  .flight-note p {
+    font-size: clamp(20px, min(6.4vw, 3.5svh), 32px);
+    margin-top: 12px;
+  }
+}
