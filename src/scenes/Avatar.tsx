@@ -143,7 +143,7 @@ export function Avatar({ model }: { model: Model | null }) {
     const floating = 1 - smooth((q - 0.8) / 0.2)
     const zoom = c.entryZoom + (c.fallZoom - c.entryZoom) * floating + (c.sinkZoom - c.entryZoom) * under
     const frame = c.uprightZoom + (zoom - c.uprightZoom) * c.easing(Math.min(1, q / c.reach[1]))
-    const scale = Math.min(frame, aspect * 2.08 + under * (0.02 + smooth(depth / 0.65) * 0.26))
+    const scale = Math.min(frame, aspect * 1.13)
     const side =
       0.237 * 4.85 * aspect * offset * (1 - smooth((q - 0.13) / 0.87) + smooth((t - 0.65 + depth) / 0.4))
     const sway = Math.sin(idle * 0.68 + depth * 4) * c.sway
