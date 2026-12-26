@@ -82,3 +82,11 @@ html:not(.cinematic) #hero .still {
     radial-gradient(closest-side, #478ab359, transparent);
   pointer-events: none;
 }
+
+@media (max-width: 650px) {
+  .stage.idle:after,
+  html:not(.cinematic) #hero .still {
+    top: 31.6%;
+    left: 50%;
+  }
+}
