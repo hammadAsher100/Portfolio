@@ -135,7 +135,7 @@ export function Opening() {
         </div>
       </div>
       <div className="horizon mono">
-        <a href={h.scroll.href} aria-label={h.scroll.aria}>
+        <a href="#descent" aria-label="Scroll down into the portfolio">
           <span className="circle">
             <Arrow down />
           </span>
