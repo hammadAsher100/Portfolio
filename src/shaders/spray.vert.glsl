@@ -1,6 +1,6 @@
 attribute vec3 seed;
 uniform float portal,route,surfaceY;
-uniform vec2 cursor,vanish;
+uniform vec2 cursor,vanish,actor;
 uniform float time,aspect,fall,depth,rise,impact;
 varying vec2 tex;
 varying float alpha,bubble;
@@ -51,7 +51,7 @@ void main(){
  }else{
    bubble=smoothstep(.25,.45,t);
    float b=fract(seed.y+time*.086+depth*3.);
-   float x=.5+.237*smoothstep(.65,1.05,t+depth)*smoothstep(.62,1.32,aspect);
+   float x=actor.x;
    vec2 plume=vec2(x+(.019+b*.08)*(1.-depth*.4)*sin(a+time*.52)/aspect,.55+b*.66-depth*.19);
    float burst=1.-smoothstep(.0,.075,depth);
    vec2 wake=vec2(.5+cos(a)*(.048+r*.13)*(t+.32)/aspect,.09+seed.y*.89+(t-.53)*.96);
