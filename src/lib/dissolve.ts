@@ -46,7 +46,10 @@ export function dissolveMaterial(root: Group, unrigged: boolean) {
           )
           .replace(
             '#include <opaque_fragment>',
-            '#include <opaque_fragment>\ndissolveEdge(gl_FragColor);',
+            `float rimLight = pow(1. - clamp(dot(normal,normalize(vViewPosition)),0.,1.), 3.);
+ outgoingLight += vec3(.12,.49,.83)*rimLight*(1.-.52*wet);
+ #include <opaque_fragment>
+ dissolveEdge(gl_FragColor);`,
           )
     }
     material.customProgramCacheKey = () => (unrigged ? 'flow' : 'dissolve')
