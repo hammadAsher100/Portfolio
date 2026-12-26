@@ -132,7 +132,7 @@ void main(){
   vec2 bend=vec2(sin(32.*p.y+time),caustic-.5)*mix(.002,.006,ring(t,.39,.18));
   vec4 body=texture2D(diver,p+bend*submerged);
   float transmission=.57*exp(-5.*max(level-p.y,0.));
-  float reveal=mix(1.,mix(transmission,1.,wet),submerged);
+  float reveal=mix(1.,mix(transmission,1.,wet),submerged)*(1.-.35*depth);
   vec3 tint=mix(vec3(1.),vec3(.22,.64,.82)*(1.-depth*.35),max(wet,submerged));
   float ray=pow(max(0.,sin(17.*p.x+4.*p.y+.45*time)),4.);
   tint+=wet*vec3(.11,.28,.34)*ray;
