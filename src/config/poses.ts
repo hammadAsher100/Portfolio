@@ -118,7 +118,7 @@ export const choreography = {
   entryZoom: 0.69,
   sinkZoom: 0.61,
   introScreens: 0,
-  approachEnd: 0.51,
+  approachEnd: 0.56,
   airborneScreens: 3.35,
   vanish: [0.81, 0.955],
 } as const
