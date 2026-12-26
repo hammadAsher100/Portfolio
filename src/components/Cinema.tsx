@@ -10,6 +10,7 @@ import {
 } from 'react'
 import CapabilityWorker from '../lib/capability.worker?worker&inline'
 import { Preloader } from './Preloader'
+import { journey } from '../lib/journey'
 import { useJourney } from '../hooks/useJourney'
 import cover from '../cover.webp'
 import figure from '../freefall.webp'
@@ -95,7 +96,7 @@ export function Cinema() {
   }, [probeNow, fail])
   useLayoutEffect(() => {
     if (!active || started) return
-    // Keep the idle cover responsive and avoid a continuous GPU workload before input.
+    // Defer full chapter layout and smooth scrolling until navigation begins.
     const root = document.documentElement
     root.classList.add('at-cover')
     const begin = () => {
@@ -103,10 +104,19 @@ export function Cinema() {
       root.classList.remove('at-cover')
       start(true)
     }
+    const controller = new AbortController()
+    const preview = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') {
+        journey.pointerX = event.clientX / innerWidth - 0.5
+        journey.pointerY = 0.5 - event.clientY / innerHeight
+      }
+    }
+    if (!compact) window.addEventListener('pointermove', preview, { signal: controller.signal })
     const events = ['wheel', 'touchstart', 'scroll', 'keydown', 'pointerdown']
     events.forEach((event) => window.addEventListener(event, begin, { passive: true }))
     return () => {
       root.classList.remove('at-cover')
+      controller.abort()
       events.forEach((event) => window.removeEventListener(event, begin))
     }
   }, [active, started])
