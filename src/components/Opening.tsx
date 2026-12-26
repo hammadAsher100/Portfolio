@@ -124,6 +124,14 @@ export function Opening() {
               <span key={word}>{word}</span>
             ))}
         </h1>
+        <div className="hero-links">
+          {[h.actions[1], h.actions[0]].map((a) => (
+            <a href={a.href} key={a.href}>
+              {a.label}
+              <Arrow />
+            </a>
+          ))}
+        </div>
       </div>
       <div className="horizon mono">
         <a href={h.scroll.href} aria-label={h.scroll.aria}>
