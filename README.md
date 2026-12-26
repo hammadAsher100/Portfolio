@@ -40,7 +40,9 @@ Keep asset paths relative to the site root and preserve case, punctuation and sp
 
 ## Inspect the fall
 
-Start at the top with reduced motion off. Drag the satellite or use its arrow keys. Scroll slowly through 52–323.83vh. At 900px viewport height that is 468–2914px down the page. The horizontal reach settles at roughly 798px. The raised arm starts to lower at 2474px. Continue through the splash to 5265px, then descend past the three awards. Reverse to scrub the same transition. Short screens and changing browser bars use measured positions from [useJourney](src/hooks/useJourney.ts).
+The figure starts suspended against the moon. Scroll Down introduces the sensor project. View Projects and Get In Touch jump directly to their sections. Open the menu to drag the satellite or move it with the arrow keys.
+
+With motion enabled and a 900px viewport, the hand reaches full extension near 1,379px of scroll, the water breaks near 1,915px and the camera finishes following the figure underwater near 3,420px. Reverse to scrub the same transition. [useJourney](src/hooks/useJourney.ts) measures the actual chapter positions as the viewport changes.
 
 Edit [poses.ts](src/config/poses.ts) and refresh the preview.
 
