@@ -135,7 +135,7 @@ export function Avatar({ model }: { model: Model | null }) {
         6 - path * 7,
       )
     }
-    object.visible = fall > 0 && depth < 1
+    object.visible = depth < 1
     if (!object.visible) return
     const aspect = size.width / size.height
     const offset = smooth((aspect - 0.62) / 0.7)
