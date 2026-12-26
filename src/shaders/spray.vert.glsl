@@ -49,7 +49,7 @@ void main(){
    quad.y+=wind*.024*r;
    alpha=step(.75,seed.z)*(.26+.18*sin(time+seed.y*62.))*(1.-smoothstep(impact-.11,impact,fall));
  }else{
-   bubble=smoothstep(.36,.59,t);
+   bubble=smoothstep(.25,.45,t);
    float b=fract(seed.y+time*.086+depth*3.);
    float x=.5+.237*smoothstep(.65,1.05,t+depth)*smoothstep(.62,1.32,aspect);
    vec2 plume=vec2(x+(.029+b*.115)*sin(a+time*.52)/aspect,.55+b*.66-depth*.19);
