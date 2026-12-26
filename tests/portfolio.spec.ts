@@ -99,6 +99,8 @@ test('mobile reduced motion preserves all text, URLs and project detail fields',
   await page.setViewportSize({ width: 390, height: 844 })
   const errors = await load(page)
   await expect(page.locator('canvas')).toHaveCount(0)
+  await expect(page.locator('#hero .still')).toBeInViewport()
+  await expect(page.locator('.flight-note')).toBeHidden()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   const links = await page
     .locator('a[href]')
