@@ -209,7 +209,7 @@ html:not(.cinematic) #descent {
 @media (max-width: 650px) {
   .cinematic .flight-note {
     width: 85vw;
-    top: 7svh;
+    top: max(15svh, 96px);
   }
   .flight-note p {
     font-size: clamp(20px, min(6.4vw, 3.5svh), 32px);
