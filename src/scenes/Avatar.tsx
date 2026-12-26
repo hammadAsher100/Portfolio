@@ -146,7 +146,7 @@ export function Avatar({ model }: { model: Model | null }) {
     const scale = Math.min(frame, aspect * 1.13)
     const side =
       0.237 * 4.85 * aspect * offset * (1 - smooth((q - 0.13) / 0.87) + smooth((t - 0.65 + depth) / 0.4))
-    const sway = Math.sin(idle * 0.68 + depth * 4) * c.sway
+    const sway = Math.sin(idle * 0.52 + depth * 3) * c.sway * (1 - depth * 0.6)
     const lift =
       Math.cos(idle * 0.85) * 0.065 * (floating + under) +
       (size.width <= 650 ? 0.58 * (1 - smooth(q / 0.84)) : 0)
