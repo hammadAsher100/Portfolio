@@ -262,3 +262,37 @@ test('experience, skill examples, certificate zoom and email copying on mobile',
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   expect(errors).toEqual([])
 })
+
+test('profile code, related coursework and original award evidence on a narrow phone', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 650 })
+  const errors = await load(page)
+  await page.locator('.bio-switch button').last().click()
+  await expect(page.locator('#source pre')).toBeVisible()
+  await expect(page.locator('#source code')).toHaveText(profile.hero.code)
+  await expect(page.locator('#intro')).toBeHidden()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await page.locator('.bio-switch button').first().click()
+  await expect(page.locator('#intro')).toBeVisible()
+  for (const [i, project] of [projects[5], projects[1]].entries()) {
+    await page.locator('.study-project').nth(i).click()
+    await expect(page.locator('.project-modal')).toHaveAccessibleName(project.title)
+    await page.keyboard.press('Escape')
+  }
+  await page.locator('#award-1 .award-steps a').last().click()
+  await expect(page.locator('#award-3')).toBeInViewport()
+  const trigger = page.locator('#award-3 .inspect-award')
+  await trigger.click()
+  const dialog = page.locator('.award-viewer')
+  await expect(dialog).toHaveAccessibleName(profile.awards[2].title)
+  await page.keyboard.press('ArrowRight')
+  await expect(dialog.locator('img')).toHaveAttribute('src', profile.awards[0].link.href)
+  await dialog.getByRole('button', { name: 'Previous award' }).click()
+  await expect(dialog.locator('a')).toHaveAttribute('href', profile.awards[2].link.href)
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  expect(errors).toEqual([])
+})

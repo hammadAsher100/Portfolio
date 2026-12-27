@@ -78,6 +78,49 @@ export function activate() {
         scrollTrigger: { trigger: '#experience', start: 'top 90%', end: 'bottom 15%', scrub: 0.4 },
       },
     )
+    const portrait = document.querySelector('.portrait-frame')!
+    gsap.fromTo(
+      portrait.querySelectorAll('.shutters i'),
+      { scaleY: 1 },
+      {
+        scaleY: 0,
+        duration: 0.87,
+        ease: 'power3.inOut',
+        stagger: { each: 0.05, from: 'center' },
+        scrollTrigger: { trigger: portrait, start: 'top 92%', once: true },
+      },
+    )
+    gsap.utils.toArray<HTMLElement>('.study-visual').forEach((visual) => {
+      const layers = visual.querySelectorAll('.glass-layer')
+      const strokes = visual.querySelectorAll('.sketch')
+      const drawing = gsap.timeline({
+        scrollTrigger: { trigger: visual, start: 'top 92%', end: 'center 62%', scrub: 0.35 },
+      })
+      drawing
+        .from(layers, { y: 40, opacity: 0.12, duration: 0.7, stagger: 0.08 }, 0)
+        .fromTo(
+          strokes,
+          { strokeDasharray: 1, strokeDashoffset: 1 },
+          { strokeDashoffset: 0, ease: 'none', duration: 0.85, stagger: { amount: 0.35 } },
+          0,
+        )
+        .from(visual.querySelector('.study-focus'), { opacity: 0.3, duration: 0.6 }, 0)
+    })
+    gsap.utils.toArray<HTMLElement>('.award-copy').forEach((award) => {
+      const entry = gsap.timeline({ scrollTrigger: { trigger: award, start: 'top 92%', once: true } })
+      entry
+        .from(
+          award.querySelector('.medal'),
+          { rotationY: -100, scale: 0.6, duration: 1, ease: 'power3.out' },
+          0,
+        )
+        .from(award.querySelectorAll('.leaf'), { opacity: 0, stagger: 0.04, duration: 0.38 }, 0.1)
+        .from(
+          award.querySelectorAll('h3,.organizer,.award-links'),
+          { y: 18, opacity: 0.2, stagger: 0.11, duration: 0.65, ease: 'power3.out' },
+          0.08,
+        )
+    })
     const statement = document.querySelector('.statement p')!
     gsap.fromTo(
       statement.querySelectorAll('span'),

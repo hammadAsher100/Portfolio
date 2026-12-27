@@ -1,3 +1,4 @@
+import { StudyArt } from './StudyArt'
 import { Experience } from './Experience'
 import { useState } from 'react'
 import { projects } from '../data/projects'
@@ -46,24 +47,95 @@ function Statement() {
     </div>
   )
 }
-export function Profile() {
-  const { hero: h, about: a } = p
+function ProfileCode() {
+  const h = p.hero
+  const lines = h.code.split('\n')
   return (
-    <section className="chapter" id="about">
-      <Heading id="about" />
-      <div className="split biography">
-        <div>
-          <div className="portrait-ring">
-            <i />
-            <img className="portrait" loading="lazy" {...h.portrait} />
+    <div className="profile-source">
+      <pre aria-label={h.file} tabIndex={0}>
+        <code>
+          {lines.map((line, i) => (
+            <span className="python-line" key={i} style={{ animationDelay: i * 26 + 'ms' }}>
+              {line.split(/("[^"]*"|'[^']*'|#.*|\b(?:class|def|self|print)\b)/g).map((token, j) =>
+                j % 2 ? (
+                  <span
+                    key={j}
+                    className={
+                      /^['"]/.test(token) ? 'literal' : token.startsWith('#') ? 'comment' : 'keyword'
+                    }
+                  >
+                    {token}
+                  </span>
+                ) : (
+                  token
+                ),
+              )}
+              {i < lines.length - 1 ? '\n' : ''}
+            </span>
+          ))}
+        </code>
+      </pre>
+      <Tags items={h.snippets} />
+    </div>
+  )
+}
+function Biography() {
+  const { hero: h } = p
+  const [code, setCode] = useState(false)
+  return (
+    <div className="split biography">
+      <div className="portrait-column">
+        <figure className="portrait-frame">
+          <img className="portrait" loading="lazy" {...h.portrait} />
+          <div className="shutters" aria-hidden>
+            {Array.from({ length: 10 }, (_, i) => (
+              <i key={i} />
+            ))}
           </div>
-          <Socials />
+          <figcaption className="mono">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden
+            >
+              <path d="M12 22C9 18 4 13 4 9a8 8 0 0116 0c0 4-5 9-8 13Z" />
+              <circle cx="12" cy="9" r="2.8" />
+            </svg>
+            {h.location}
+          </figcaption>
+        </figure>
+        <Socials />
+      </div>
+      <div className="bio-panel">
+        <div role="group" aria-label="About me view" className="bio-switch">
+          <button aria-pressed={!code} aria-controls="intro" onClick={() => setCode(false)}>
+            Profile
+          </button>
+          <button aria-pressed={code} aria-controls="source" onClick={() => setCode(true)}>
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              fill="none"
+              aria-hidden
+            >
+              <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 2l-4 20" />
+            </svg>
+            {h.file}
+          </button>
         </div>
-        <div>
-          <span className="mono tag">{h.greeting}</span>
+        <div id="intro" hidden={code}>
+          <span className="mono bio-greeting">{h.greeting} Hammad Asher</span>
           <h3>{h.student}</h3>
           <p>{h.intro}</p>
-          <div className="row">
+          <Tags items={h.roles} />
+          <div className="row bio-actions">
             {h.actions.map((link) => (
               <a
                 key={link.href}
@@ -83,15 +155,20 @@ export function Profile() {
               <Arrow />
             </button>
           </div>
-
-          <Tags items={h.roles} />
-          <details>
-            <summary>{h.file}</summary>
-            <Tags items={h.snippets} />
-            <pre>{h.code}</pre>
-          </details>
+        </div>
+        <div id="source" hidden={!code}>
+          <ProfileCode />
         </div>
       </div>
+    </div>
+  )
+}
+export function Profile() {
+  const { hero: h, about: a } = p
+  return (
+    <section className="chapter" id="about">
+      <Heading id="about" />
+      <Biography />
       <Statement />
       <div className="metrics">
         {h.proof.map((fact) => {
@@ -108,7 +185,7 @@ export function Profile() {
       </div>
       <div className="profile-notes split">
         <div>
-          <img loading="lazy" className="headshot" {...a.photo} />
+          <h4>Background</h4>
           {a.bio.map((b) => (
             <p key={b}>{b}</p>
           ))}
@@ -136,34 +213,56 @@ export function Profile() {
     </section>
   )
 }
-export function Education() {
+export function Education({
+  openProject,
+}: {
+  openProject: (project: (typeof projects)[number]) => void
+}) {
   return (
     <section className="chapter" id="education">
       <Heading id="education" />
       <div className="timeline">
-        {p.education.map((entry) => (
-          <article key={entry.name}>
-            <div className="milestone" aria-hidden="true">
-              <i />
-              <b>{entry.date.match(/\d{4}/)?.[0]}</b>
-            </div>
-            <span className="mono">
-              {entry.date} / {entry.badge}
-            </span>
-            <h3>{entry.name}</h3>
-            <h4>{entry.degree}</h4>
-            {entry.percent && (
-              <>
-                <p>{entry.gpa.join(' · ')}</p>
-                <div className="level">
-                  <i style={{ width: entry.percent + '%' }} />
+        {p.education.map((entry, i) => {
+          const example = i === 0 ? projects[5] : projects[1]
+          return (
+            <article key={entry.name} className="study">
+              <div className="study-visual">
+                <StudyArt university={i === 0} />
+              </div>
+              <div className="study-info">
+                <div className="study-date mono">
+                  <span>{entry.date}</span>
+                  <span>{entry.badge}</span>
                 </div>
-                <p>{entry.courses.join(' ')}</p>
-              </>
-            )}
-            <Tags items={entry.tags} />
-          </article>
-        ))}
+                <h3>{entry.name}</h3>
+                <h4>{entry.degree}</h4>
+                {entry.percent && (
+                  <>
+                    <div className="grade">
+                      <span>{entry.gpa.join(' · ')}</span>
+                      <div className="level">
+                        <i style={{ width: entry.percent + '%' }} />
+                      </div>
+                    </div>
+                    <p className="subjects">
+                      <strong>{entry.courses[0]}</strong> {entry.courses[1]}
+                    </p>
+                  </>
+                )}
+                <Tags items={entry.tags} />
+                <button
+                  className="action study-project"
+                  aria-haspopup="dialog"
+                  onClick={() => openProject(example)}
+                >
+                  <span className="mono">Related project</span>
+                  {example.title}
+                  <Arrow />
+                </button>
+              </div>
+            </article>
+          )
+        })}
       </div>
       <Experience />
     </section>

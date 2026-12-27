@@ -1,6 +1,6 @@
 import { profile } from '../data/profile'
 import { projects } from '../data/projects'
-import { Arrow } from './Opening'
+import { Awards } from './Awards'
 export function Heading({ id }: { id: keyof typeof profile.headings }) {
   const { number, title, subtitle } = profile.headings[id]
   return (
@@ -48,23 +48,7 @@ export function Descent() {
       <section id="achievements" className="chapter" aria-label={profile.headings.achievements.title}>
         <span id="main-content" tabIndex={-1} />
         <Heading id="achievements" />
-        {profile.awards.map((a) => (
-          <article className="zone" key={a.title}>
-            <div>
-              <span className="mono tag">{a.badge}</span>
-              <h3>{a.title}</h3>
-              <p className="organizer">{a.organizer}</p>
-              <p>{a.description}</p>
-              <a className="action" href={a.link.href} target="_blank" rel="noreferrer">
-                <span aria-hidden>
-                  <img loading="lazy" src={a.link.href} alt="" />
-                </span>
-                {a.link.label}
-                <Arrow />
-              </a>
-            </div>
-          </article>
-        ))}
+        <Awards />
       </section>
     </>
   )

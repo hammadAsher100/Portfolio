@@ -24,7 +24,7 @@ function App() {
         <Descent />
         <Profile />
         <Gallery ref={gallery} />
-        <Education />
+        <Education openProject={(project) => gallery.current?.open(project)} />
         <Certificates />
         <Skills openProject={(project) => gallery.current?.open(project)} />
         <Contact />
@@ -43,3 +43,4 @@ import './chapters.css'
 import './interactions.css'
 import './gallery.css'
 import './depth.css'
+import './story.css'
