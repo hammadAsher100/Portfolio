@@ -163,10 +163,14 @@
     monospace;
   color: #d5e8f9;
 }
-.python-line {
-  display: inline-block;
+.profile-source code {
+  display: block;
+  width: max-content;
   min-width: 100%;
-  vertical-align: top;
+  font: inherit;
+}
+.python-line {
+  display: block;
 }
 .python-line:before {
   counter-increment: line;
