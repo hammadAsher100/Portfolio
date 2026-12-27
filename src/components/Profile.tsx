@@ -250,6 +250,16 @@ export function Education({
                   </>
                 )}
                 <Tags items={entry.tags} />
+                {i === 1 && (
+                  <a
+                    className="action diploma"
+                    href="certificates/SMIT_certificate.jpg"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    View SMIT certificate <Arrow />
+                  </a>
+                )}
                 <button
                   className="action study-project"
                   aria-haspopup="dialog"
@@ -383,39 +393,78 @@ export function Skills({ openProject }: { openProject: (project: (typeof project
           </div>
         </div>
       </section>
-      <section id="tech-stack" className="chapter">
-        <Heading id="tech-stack" />
-        <div className="ticker">
-          <div>
-            {p.stack.map((name, i) => (
-              <span key={i} aria-hidden={i >= p.stack.length / 2}>
-                {name}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
     </>
   )
 }
+function Shoreline() {
+  return (
+    <div className="shoreline" aria-hidden>
+      <div className="moon" />
+      <div className="signature">
+        {'Hammad Asher'.split('').map((letter, i) => (
+          <span key={i} style={{ animationRangeStart: 'entry ' + i * 2.4 + '%' }}>
+            {letter}
+          </span>
+        ))}
+      </div>
+      <svg viewBox="0 0 1200 160" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="surf" x2=".333333" spreadMethod="repeat">
+            <stop stopColor="#408dff" />
+            <stop offset=".5" stopColor="#b3ffff" />
+            <stop offset="1" stopColor="#408dff" />
+          </linearGradient>
+        </defs>
+        {[0, 1].map((layer) => (
+          <g key={layer} stroke="url(#surf)" strokeWidth=".85">
+            {Array.from({ length: 24 }, (_, i) => {
+              const y = 32 + i * 4.5 + layer * 15
+              const height = Math.cos(i * 0.15 + layer * 3) * 52
+              return (
+                <path
+                  key={i}
+                  opacity={0.72 - i * 0.029}
+                  d={'M0 ' + y + ' q150 ' + height + ' 300 0 t300 0 t300 0 t300 0 t300 0 t300 0'}
+                />
+              )
+            })}
+          </g>
+        ))}
+      </svg>
+    </div>
+  )
+}
 export function Footer() {
-  const now = new Date()
   const [by, stats, study, copyright] = p.footer.lines
   return (
-    <footer>
-      <div className="row">
-        <a href="#hero" aria-label={p.footer.logo + ' ↑ Back to top of page'}>
-          {p.footer.logo} <span aria-hidden="true">↑</span>
+    <footer className="shore">
+      <Shoreline />
+      <div className="shore-links">
+        <a className="surface-link" href="#hero" aria-label={p.footer.logo + ' ↑ Back to top of page'}>
+          <span>{p.footer.logo}</span> Back to top{' '}
+          <span className="circle">
+            <Arrow down />
+          </span>
         </a>
         <Socials footer />
       </div>
-      <p>{by}</p>
-      <p>{stats}</p>
-      <p>{study}</p>
-      <p>
-        {copyright.replace('©', '© ' + now.getFullYear())}{' '}
-        {now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-      </p>
+      <div className="credits">
+        <div>
+          <p>{by}</p>
+          <p>
+            {stats.split(' · ').map((item, i) => (
+              <span key={item}>
+                {i > 0 && ' · '}
+                <span className="stat">{item}</span>
+              </span>
+            ))}
+          </p>
+        </div>
+        <div>
+          <p>{study}</p>
+          <p>{copyright.replace('©', '© ' + new Date().getFullYear())}</p>
+        </div>
+      </div>
     </footer>
   )
 }

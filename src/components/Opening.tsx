@@ -2,6 +2,7 @@ import { projects } from '../data/projects'
 import { Orbit } from './Orbit'
 import { useEffect, useRef, useState } from 'react'
 import { profile as p } from '../data/profile'
+import { useSound } from '../hooks/useSound'
 import { assets } from '../config'
 
 export function Arrow({ down = false }: { down?: boolean }) {
@@ -96,14 +97,7 @@ function NavigationLinks() {
 }
 export function Navigation() {
   const menu = useRef<HTMLDialogElement>(null)
-  const audio = useRef<HTMLAudioElement>(null)
-  const [playing, setPlaying] = useState(false)
-  function toggleSound() {
-    const track = audio.current
-    if (!track) return
-    if (playing) track.pause()
-    else void track.play().catch(() => setPlaying(false))
-  }
+  const { playing, toggleSound, error } = useSound()
   return (
     <>
       <a className="skip" href={p.skip.href}>
@@ -118,16 +112,6 @@ export function Navigation() {
         </a>
         <NavigationLinks />
         <div className="tools">
-          {assets.sound && (
-            <audio
-              loop
-              preload="none"
-              ref={audio}
-              src={assets.sound}
-              onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
-            />
-          )}
           <button
             className="sound mono"
             onClick={toggleSound}
@@ -142,7 +126,7 @@ export function Navigation() {
               <i />
               <i />
             </span>
-            Sound {playing ? 'on' : 'off'}
+            {error ? 'Retry sound' : playing ? 'Sound on' : 'Sound off'}
           </button>
           <button
             className="circle menu"

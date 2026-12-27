@@ -69,7 +69,7 @@ For this optional rebuild, set `BLENDER` to the Blender executable or put it on 
 
 For different self-contained GLBs, set the source and both runtime paths in [avatar.ts](src/config/avatar.ts). Use an uncompressed or Meshopt GLB with ordinary image textures. A Draco or KTX2 export requires additional decoders. Other textures such as alpha masks need a custom conversion. The loader fits a 1.75 m height before framing. Check its console report and adjust scale, rotation in radians or clip names. Only the matching joint layout uses these poses. Review the rig-specific assertions in [model.test.mjs](tests/model.test.mjs) for an intentional replacement. Missing or unreadable files use a procedural suit.
 
-Only supply audio you intend to publish. Add it at `audio/ocean.mp3` and rebuild to enable the sound button. Playback starts off.
+The Sound button enables [Gentle Ocean Waves Loop by kkenny101](https://freesound.org/people/kkenny101/sounds/852826/) (CC0, high-quality MP3 preview at `audio/ocean.mp3`) and synthesized Web Audio effects. Audio stays off until a visitor enables it.
 
 ## Check and publish
 

@@ -6,9 +6,7 @@ import { Tags } from './Profile'
 import { Arrow } from './Opening'
 
 type Picture = { src: string; alt: string }
-const prints = certificates.flatMap((group) =>
-  group.items.flatMap((item) => (item.image ? [item.image] : [])),
-)
+const prints = certificates.flatMap((group) => group.items.map((item): Picture => item.image))
 function Rail({
   group,
   enlarge,
@@ -59,11 +57,7 @@ function Rail({
           if (!e.defaultPrevented) seek(index)
         }}
       >
-        {item.image ? (
-          <img draggable={false} loading="lazy" src={item.image.src} alt="" />
-        ) : (
-          <span>{item.badge}</span>
-        )}
+        <img draggable={false} loading="lazy" src={item.image.src} alt="" />
       </button>
     )
   }
@@ -132,19 +126,17 @@ function Rail({
           <article key={c.title} data-front={index === visible} aria-label={c.title}>
             {index === 0 && edge(true)}
             {index === group.items.length - 1 && edge(false)}
-            {c.image ? (
-              <button
-                className="print"
-                onClick={(e) => {
-                  if (!e.defaultPrevented && c.image) enlarge(c.image)
-                }}
-              >
-                <img draggable={false} loading="lazy" {...c.image} />
-                <span aria-hidden="true">＋</span>
-              </button>
-            ) : (
-              <div className="in-progress">{c.badge}</div>
-            )}
+
+            <button
+              className="print"
+              onClick={(e) => {
+                if (!e.defaultPrevented) enlarge(c.image)
+              }}
+            >
+              <img draggable={false} loading="lazy" {...c.image} />
+              <span aria-hidden="true">＋</span>
+            </button>
+
             <div className="print-caption">
               {c.badge && <span className="mono tag">{c.badge}</span>}
               <h4>{c.title}</h4>
@@ -222,7 +214,8 @@ export function Certificates() {
       >
         <div className="print-nav">
           <span className="mono" aria-live="polite">
-            0{index + 1} / 0{prints.length} <span>{picture.alt}</span>
+            {String(index + 1).padStart(2, '0')} / {String(prints.length).padStart(2, '0')}{' '}
+            <span>{picture.alt}</span>
           </span>
           <button className="circle" aria-label="Previous image" onClick={() => show(index - 1)}>
             ←

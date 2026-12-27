@@ -240,20 +240,20 @@ test('experience, skill examples, certificate zoom and email copying on mobile',
   const launchpad = page.getByRole('button', { name: /Bahria Launchpad/ })
   await launchpad.click()
   await expect(launchpad).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.locator('#story-1 a')).toHaveAttribute('href', profile.awards[2].link.href)
+  await expect(page.locator('#story-1 a')).toHaveAttribute('href', profile.awards[3].link.href)
   await page.locator('#skill-1 .skill-example').click()
   await expect(page.locator('.project-modal')).toHaveAccessibleName(projects[1].title)
   await page.keyboard.press('Escape')
   const rail = page.locator('.rail').first()
   await rail.locator('.rail-index button').nth(2).click()
-  await expect(rail.locator('.rail-position')).toContainText('03 / 06')
+  await expect(rail.locator('.rail-position')).toContainText('03 / 07')
   await rail.locator('[data-front=true] .print').click()
   const viewer = page.locator('.lightbox')
-  await expect(viewer.locator('.print-nav')).toContainText('03 / 09')
+  await expect(viewer.locator('.print-nav')).toContainText('03 / 11')
   await viewer.getByRole('button', { name: 'Zoom in' }).click()
   await expect(viewer.getByRole('button', { name: 'Zoom out' })).toBeVisible()
   await page.keyboard.press('ArrowLeft')
-  await expect(viewer.locator('.print-nav')).toContainText('02 / 09')
+  await expect(viewer.locator('.print-nav')).toContainText('02 / 11')
   await expect(viewer.getByRole('button', { name: 'Zoom in' })).toBeVisible()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Copy email' }).click()
@@ -286,17 +286,98 @@ test('profile code, related coursework and original award evidence on a narrow p
     await page.keyboard.press('Escape')
   }
   await page.locator('#award-1 .award-steps a').last().click()
-  await expect(page.locator('#award-3')).toBeInViewport()
-  const trigger = page.locator('#award-3 .inspect-award')
+  await expect(page.locator('#award-4')).toBeInViewport()
+  const trigger = page.locator('#award-4 .inspect-award')
   await trigger.click()
   const dialog = page.locator('.award-viewer')
-  await expect(dialog).toHaveAccessibleName(profile.awards[2].title)
+  await expect(dialog).toHaveAccessibleName(profile.awards[3].title)
   await page.keyboard.press('ArrowRight')
   await expect(dialog.locator('img')).toHaveAttribute('src', profile.awards[0].link.href)
   await dialog.getByRole('button', { name: 'Previous award' }).click()
-  await expect(dialog.locator('a')).toHaveAttribute('href', profile.awards[2].link.href)
+  await expect(dialog.locator('a')).toHaveAttribute('href', profile.awards[3].link.href)
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  expect(errors).toEqual([])
+})
+
+test('technology controls, award photos and completed diploma', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  const errors = await load(page)
+  const keys = page.locator('.stack-key')
+  await expect(keys).toHaveCount(10)
+  for (const [index, name] of profile.stack.entries()) {
+    await keys.nth(index).click()
+    await expect(page.locator('#stack-caption strong')).toHaveText(name)
+    await expect(keys.nth(index)).toHaveAttribute('aria-pressed', 'true')
+  }
+  await page.keyboard.press('ArrowDown')
+  await expect(keys.first()).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(keys.nth(5)).toBeFocused()
+  for (const i of [1, 2]) {
+    await page.locator('#award-' + (i + 1) + ' .inspect-award').click()
+    const photo = page.locator('.award-viewer img')
+    await expect(photo).toHaveAttribute('src', profile.awards[i].link.href)
+    await photo.evaluate((img: HTMLImageElement) => img.decode())
+    await page.keyboard.press('Escape')
+  }
+  await expect(page.locator('.diploma')).toHaveAttribute('href', 'certificates/SMIT_certificate.jpg')
+  const rail = page.locator('.rail').last()
+  await rail.locator('.rail-index button').last().click()
+  await expect(rail.locator('.rail-position')).toContainText('04 / 04')
+  await rail.locator('[data-front=true] .print').click()
+  await expect(page.locator('.lightbox img')).toHaveAttribute('src', 'certificates/SMIT_certificate.jpg')
+  await expect(page.locator('.print-nav')).toContainText('11 / 11')
+  await page.keyboard.press('Escape')
+  await page.locator('.surface-link').click()
+  await expect(page.locator('h1')).toBeInViewport()
+  expect(errors).toEqual([])
+})
+
+test('audio waits for consent, loops decoded waves, responds to controls and stops', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (
+        this.loop &&
+        this.buffer &&
+        this.buffer.duration > 20 &&
+        this.buffer.getChannelData(0).some((sample) => Math.abs(sample) > 0.001)
+      ) {
+        document.body.dataset.ocean = this.context.state
+        this.context.onstatechange = () => {
+          document.body.dataset.ocean = this.context.state
+        }
+      }
+      start.apply(this, args)
+    }
+    const tone = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (...args) {
+      document.body.dataset.effects = String(Number(document.body.dataset.effects || 0) + 1)
+      tone.apply(this, args)
+    }
+  })
+  const requests: string[] = []
+  page.on('request', (r) => {
+    if (r.url().endsWith('/audio/ocean.mp3')) requests.push(r.url())
+  })
+  const errors = await load(page)
+  expect(requests).toHaveLength(0)
+  const sound = page.locator('.sound')
+  await sound.click()
+  await expect(page.locator('body')).toHaveAttribute('data-ocean', 'running')
+  expect(requests).toHaveLength(1)
+  await expect(sound).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('.cycle').click()
+  await expect(page.locator('body')).toHaveAttribute('data-effects', '2')
+  await sound.click()
+  await expect(page.locator('body')).toHaveAttribute('data-ocean', 'closed')
+  await page.locator('.cycle').click()
+  await expect(page.locator('body')).toHaveAttribute('data-effects', '2')
   expect(errors).toEqual([])
 })

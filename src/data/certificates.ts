@@ -46,17 +46,50 @@ export const certificates = [
         badge: 'Runner-Up',
         image: {
           src: 'certificates/ProCom_TheHeist.png',
-          alt: 'The Heist Procom Runner-Up Certificate',
+          alt: 'The Heist participation certificate at PROCOM ’25',
         },
-        title: 'The Heist — Procom',
-        issuer: 'FAST NUCES Karachi · 2025',
+        title: 'The Heist — PROCOM ’25',
+        issuer: 'FAST NUCES Karachi · February 18–19, 2025',
         description:
-          "Placed 2nd (Runner-Up) in one of Pakistan's premier tech competitions, solving complex algorithmic challenges and demonstrating strong analytical thinking and competitive programming skills under time pressure. Competed against top universities nationwide and achieved podium finish.",
-        tags: ['Runner-Up', 'Problem Solving', 'Algorithms', 'Competitive Programming'],
+          'Runner-up in The Heist, a timed competition that tested problem solving, pattern recognition and code breaking.',
+        tags: [
+          'Runner-Up',
+          'Problem Solving',
+          'Code Breaking',
+          'Pattern Recognition',
+          'Competitive Programming',
+        ],
         links: [
+          {
+            href: 'images/Runner-up - The Hiest.jpg',
+            label: 'View Award',
+            title: '',
+            aria: '',
+          },
           {
             href: 'certificates/ProCom_TheHeist.png',
             label: 'View Certificate',
+            title: '',
+            aria: '',
+          },
+        ],
+      },
+      {
+        badge: 'Runner-Up',
+        image: {
+          src: 'images/QueryQuest-award.jpeg',
+          alt: 'Query Quest runner-up award at SuperComp ’26',
+        },
+        title: 'Query Quest — SuperComp ’26',
+        issuer: 'Bahria University Karachi Campus · November 30, 2026',
+        description:
+          'I earned second place in the SQL competition by writing MySQL queries against unseen test data.',
+        tags: ['Runner-Up', 'SQL', 'MySQL', 'Problem Solving'],
+        links: [
+          { href: 'images/QueryQuest-award.jpeg', label: 'View Award', title: '', aria: '' },
+          {
+            href: 'https://supercomp.bucis.org/tracks/query-quest',
+            label: 'Track details',
             title: '',
             aria: '',
           },
@@ -195,14 +228,19 @@ export const certificates = [
         ],
       },
       {
-        badge: 'In Progress',
-        image: null,
+        badge: 'Completed',
+        image: {
+          src: 'certificates/SMIT_certificate.jpg',
+          alt: 'SMIT certificate of completion in Artificial Intelligence and Data Science',
+        },
         title: 'AI & Data Science Diploma',
-        issuer: 'Saylani Mass IT Training (SMIT) · July 2025 – Present',
+        issuer: 'Saylani Mass IT Training (SMIT) · July 2025 – July 2026',
         description:
-          'Currently pursuing comprehensive diploma covering end-to-end machine learning pipelines, deep learning architectures (CNNs, RNNs, Transformers), MLOps practices, real-world data engineering, and production AI deployment. Building expertise in TensorFlow, PyTorch, and cloud-based ML systems.',
-        tags: ['In Progress', 'Python', 'TensorFlow', 'Deep Learning', 'MLOps', 'Data Engineering'],
-        links: [],
+          'I completed the 12-month Artificial Intelligence and Data Science diploma with Batch 9 at SMIT. My coursework covered machine learning pipelines, deep learning, data engineering and deployment.',
+        tags: ['Completed', 'Python', 'TensorFlow', 'Deep Learning', 'MLOps', 'Data Engineering'],
+        links: [
+          { href: 'certificates/SMIT_certificate.jpg', label: 'View Certificate', title: '', aria: '' },
+        ],
       },
     ],
   },

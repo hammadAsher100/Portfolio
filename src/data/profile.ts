@@ -228,10 +228,10 @@ export const profile = {
       tags: [],
     },
     {
-      badge: 'Ongoing',
+      badge: 'Completed',
       name: 'Saylani Mass IT Training (SMIT)',
       degree: 'Diploma in AI & Data Science',
-      date: 'July 2025 – Present',
+      date: 'July 2025 – July 2026',
       gpa: [],
       percent: '',
       courses: [],
@@ -254,12 +254,26 @@ export const profile = {
     },
     {
       badge: 'Runner-Up',
-      title: 'The Heist — Procom 2025',
-      organizer: 'FAST NUCES · Nation-Level Competition · 2025',
+      title: 'The Heist — PROCOM ’25',
+      organizer: 'FAST NUCES Karachi · February 18–19, 2025',
       description:
-        "Placed 2nd in a nation-level competitive problem-solving event hosted by one of Pakistan's top engineering universities.",
+        'I finished second in The Heist, solving logic puzzles and breaking codes under time pressure.',
       link: {
         href: 'images/Runner-up - The Hiest.jpg',
+        label: 'View Award',
+        title: '',
+        aria: '',
+      },
+    },
+    {
+      badge: 'Runner-Up',
+      title: 'Query Quest — SuperComp ’26',
+      organizer: 'Bahria University Karachi Campus · November 30, 2026',
+      description:
+        'I placed second in Query Quest. Each challenge called for a MySQL query that returned the right rows and columns on both sample and hidden datasets.',
+      track: 'https://supercomp.bucis.org/tracks/query-quest',
+      link: {
+        href: 'images/QueryQuest-award.jpeg',
         label: 'View Award',
         title: '',
         aria: '',
@@ -354,16 +368,6 @@ export const profile = {
     },
   ],
   stack: [
-    'Python',
-    'Machine Learning',
-    'LangChain',
-    'Vector DBs',
-    'React',
-    'FastAPI',
-    'Docker',
-    'GitHub Actions',
-    'AWS',
-    'MLflow',
     'Python',
     'Machine Learning',
     'LangChain',
@@ -544,9 +548,9 @@ export const profile = {
     ],
     lines: [
       'Designed & Built by Muhammad Hammad Asher',
-      '6 Projects · 15+ Technologies · 2 Competition Wins',
-      '📚 Currently: Diploma in AI & Data Science at SMIT',
-      '© All rights reserved. | Last updated:',
+      '6 Projects · 15+ Technologies · 2 Competition Wins · 2 Runner-Up Finishes',
+      'AI & Data Science Diploma · SMIT · Completed July 2026',
+      '© All rights reserved.',
     ],
   },
 } as const

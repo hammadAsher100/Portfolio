@@ -552,6 +552,7 @@
   font-size: clamp(28px, min(3.45vw, 5.2vh), 70px);
 }
 .award-links {
+  flex-wrap: wrap;
   gap: 14px;
   margin-top: 24px;
 }
@@ -627,7 +628,7 @@
 }
 @media (max-width: 650px) {
   .award-banner {
-    gap: 16px;
+    gap: 9px;
   }
   .award-steps {
     gap: 6px;

@@ -15,13 +15,20 @@ const experiences = [
     type: 'Startup incubation',
     title: 'Bahria Launchpad',
     text: 'I pitched our idea at Techathon 2.0. Bahria University selected our four-person team for its 17th Launchpad and offered us six months of workspace in Karachi.',
+    award: profile.awards[3],
+  },
+  {
+    date: '2026',
+    type: 'SQL',
+    title: 'Query Quest',
+    text: 'I finished runner-up in Query Quest at SuperComp ’26. I used MySQL to turn each problem into a query and checked the results against sample data before submitting.',
     award: profile.awards[2],
   },
   {
     date: '2025',
-    type: 'Algorithms',
+    type: 'Problem solving',
     title: 'The Heist',
-    text: 'I took second place in The Heist at Procom, a national problem-solving competition hosted by FAST NUCES Karachi.',
+    text: 'I worked through logic puzzles and code-breaking challenges to finish runner-up in The Heist at PROCOM ’25.',
     award: profile.awards[1],
   },
 ]
@@ -60,7 +67,9 @@ function Spirograph({ active }: { active: number }) {
           })}
         </g>
       </svg>
-      <span className="mono">0{active + 1} / 03</span>
+      <span className="mono">
+        0{active + 1} / 0{experiences.length}
+      </span>
     </div>
   )
 }

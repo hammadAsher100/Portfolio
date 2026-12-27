@@ -33,7 +33,7 @@ footer:before {
   font-size: clamp(38px, 7.2vw, 136px);
 }
 .cinematic .zone {
-  min-height: 161svh;
+  min-height: 120.75svh;
 }
 .zone h3 {
   font-size: clamp(30px, min(4.45vw, 6.2vh), 78px);
@@ -464,36 +464,6 @@ footer:before {
   justify-content: space-between;
   min-width: 55%;
   padding: 20px 32px;
-}
-footer > .row > a {
-  font-size: clamp(36px, 7vw, 142px);
-  letter-spacing: -0.08em;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-footer > .row > a span {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-size: 0.55em;
-  border-radius: 50%;
-  width: 1.6em;
-  height: 1.6em;
-  letter-spacing: 0;
-  transition: translate 0.5s var(--ease);
-}
-.cinematic footer > .row > a:hover span {
-  translate: 0 -10px;
-}
-footer > .row {
-  gap: 32px;
-}
-footer {
-  background: #010a16b8;
-  padding-bottom: 12vh;
 }
 @media (max-width: 900px) {
   .contact-route.direct a {

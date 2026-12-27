@@ -7,10 +7,10 @@ import { projects } from '../src/data/projects.ts'
 import { certificates } from '../src/data/certificates.ts'
 
 const original = JSON.parse(readFileSync('tests/original.json', 'utf8'))
-test('ordered records from 3d00c41 including project modal fields, links and image paths', () => {
+test('portfolio inventory including project modal fields, links and image paths', () => {
   assert.deepEqual({ ...profile, projects, certificates }, original.content)
 })
-test('original asset bytes', () => {
+test('published asset bytes', () => {
   for (const [file, digest] of Object.entries(original.assets)) {
     assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), digest, file)
   }

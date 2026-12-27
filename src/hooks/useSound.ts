@@ -1,0 +1,225 @@
+import { useEffect, useRef, useState } from 'react'
+import { assets, motion } from '../config'
+import { journey } from '../lib/journey'
+import { profile } from '../data/profile'
+
+function startOcean(url: string) {
+  const context = new AudioContext()
+  const resumed = context.resume()
+  const controller = new AbortController()
+  const { signal } = controller
+  const water = context.createBiquadFilter()
+  water.type = 'lowpass'
+  const volume = context.createGain()
+  volume.gain.value = 0
+  water.connect(volume).connect(context.destination)
+
+  // One second of noise shared by the splash, interface clicks and scroll swells.
+  const noise = context.createBuffer(1, context.sampleRate, context.sampleRate)
+  const samples = noise.getChannelData(0)
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
+
+  function wash(from: number, to: number, length: number, level: number, attack = 0.006) {
+    const start = context.currentTime
+    const source = context.createBufferSource()
+    source.buffer = noise
+    const band = context.createBiquadFilter()
+    band.type = 'bandpass'
+    band.frequency.setValueAtTime(from, start)
+    band.frequency.exponentialRampToValueAtTime(to, start + length)
+    const gain = context.createGain()
+    gain.gain.setValueAtTime(0, start)
+    gain.gain.linearRampToValueAtTime(level, start + attack)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + length)
+    source.connect(band).connect(gain).connect(context.destination)
+    source.start(start)
+    source.stop(start + length)
+  }
+  function drop(hz: number, level: number, delay = 0) {
+    const start = context.currentTime + delay
+    const bubble = context.createOscillator()
+    const gain = context.createGain()
+    bubble.frequency.setValueAtTime(hz, start)
+    bubble.frequency.exponentialRampToValueAtTime(hz * 2.7, start + 0.092)
+    gain.gain.setValueAtTime(0, start)
+    gain.gain.linearRampToValueAtTime(level, start + 0.007)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14)
+    bubble.connect(gain).connect(context.destination)
+    bubble.start(start)
+    bubble.stop(start + 0.15)
+  }
+
+  let below = journey.fall >= motion.impact
+  let chapter = Math.floor(journey.route)
+  let lastY = scrollY
+  let lastWash = -1
+  function tide() {
+    const { fall, depth, rise, route } = journey
+    const now = context.currentTime
+    if (!below && fall >= motion.impact) {
+      below = true
+      wash(1700, 110, 0.95, 0.42, 0.032)
+      wash(4800, 680, 0.62, 0.13, 0.075)
+      for (let i = 0; i < 7; i++) drop(130 + Math.random() * 280, 0.035, 0.13 + i * 0.084)
+    } else if (below && fall < motion.impact - 0.018) {
+      below = false
+      wash(210, 2800, 0.8, 0.18, 0.19)
+    }
+    const submerged = below ? (0.58 + 0.42 * depth) * (1 - rise) : 0
+    water.frequency.setTargetAtTime(16500 * Math.pow(0.029, submerged), now, 0.14)
+    if (Math.floor(route) !== chapter) {
+      chapter = Math.floor(route)
+      drop(240, 0.034)
+    }
+    if (Math.abs(scrollY - lastY) > 55 && now - lastWash > 0.5) {
+      wash(320, scrollY > lastY ? 980 : 180, 0.42, 0.06, 0.095)
+      lastWash = now
+      lastY = scrollY
+    }
+  }
+  let lastTick = -1
+  function tick() {
+    if (context.currentTime - lastTick < 0.085) return
+    lastTick = context.currentTime
+    wash(3500, 1050, 0.048, 0.057)
+  }
+  const findControl = (target: EventTarget | null) =>
+    target instanceof Element
+      ? target.closest('a,button,input,textarea,select,summary,[role="option"]')
+      : null
+  const events = { capture: true, signal }
+  document.addEventListener(
+    'pointerover',
+    (e) => {
+      const target = findControl(e.target)
+      if (e.pointerType === 'mouse' && target && target !== findControl(e.relatedTarget)) tick()
+    },
+    events,
+  )
+  document.addEventListener(
+    'focusin',
+    (e) => {
+      if (findControl(e.target)?.matches(':focus-visible')) tick()
+    },
+    events,
+  )
+  document.addEventListener(
+    'click',
+    (e) => {
+      const element = findControl(e.target)
+      if (!element || element.matches('.sound,:disabled')) return
+      if (element.matches('a')) wash(650, 2400, 0.24, 0.115, 0.033)
+      else if (element.matches('[aria-haspopup],.close')) wash(1600, 260, 0.28, 0.15)
+      else drop(element.matches('.stack-key,.print') ? 380 : 290, 0.052)
+    },
+    events,
+  )
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key.startsWith('Arrow') || e.key === 'Escape' || e.key === 'Home' || e.key === 'End') tick()
+    },
+    events,
+  )
+  document.addEventListener('input', tick, events)
+  document.addEventListener('invalid', tick, events)
+  document.addEventListener(
+    'scroll',
+    (e) => {
+      if (e.target instanceof Element && e.target.matches('.rail-track,.print-view,.work-index')) tick()
+    },
+    events,
+  )
+  document.addEventListener('submit', () => wash(180, 2300, 0.4, 0.14, 0.09), events)
+  const feedback = new MutationObserver((changes) => {
+    for (const change of changes) {
+      const target = change.target instanceof Element ? change.target : change.target.parentElement
+      if (!target) continue
+      if (target.matches('dialog'))
+        wash(
+          target.hasAttribute('open') ? 280 : 1400,
+          target.hasAttribute('open') ? 1400 : 280,
+          0.32,
+          0.09,
+          0.06,
+        )
+      else if (target.textContent === profile.form.success || target.textContent === 'Copied')
+        drop(480, 0.06)
+      else if (target.textContent && target.textContent !== profile.form.sending)
+        wash(600, 100, 0.32, 0.16)
+    }
+  })
+  document
+    .querySelectorAll('dialog')
+    .forEach((el) => feedback.observe(el, { attributeFilter: ['open'] }))
+  document
+    .querySelectorAll('#contact [role="status"],#contact [aria-live]')
+    .forEach((el) => feedback.observe(el, { childList: true, characterData: true, subtree: true }))
+  window.addEventListener('scroll', tide, { signal, passive: true })
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) void context.suspend()
+      else void context.resume()
+    },
+    { signal },
+  )
+  tide()
+  drop(360, 0.05)
+  const ready = Promise.all([
+    resumed,
+    fetch(url, { signal }).then(async (response) => {
+      if (!response.ok) throw new Error('Ocean audio unavailable')
+      return context.decodeAudioData(await response.arrayBuffer())
+    }),
+  ]).then(([, buffer]) => {
+    if (signal.aborted) return
+    const waves = context.createBufferSource()
+    waves.buffer = buffer
+    waves.loop = true
+    waves.connect(water)
+    waves.start()
+    // This field recording peaks at 0.22 with an RMS of 0.0097. Leave headroom for the splash.
+    volume.gain.setTargetAtTime(1.9, context.currentTime, 0.36)
+  })
+  return {
+    ready,
+    stop() {
+      controller.abort()
+      feedback.disconnect()
+      void context.close()
+    },
+  }
+}
+
+export function useSound() {
+  const session = useRef<ReturnType<typeof startOcean> | null>(null)
+  const [playing, setPlaying] = useState(false)
+  const [error, setError] = useState(false)
+  useEffect(() => () => session.current?.stop(), [])
+  function toggleSound() {
+    if (!assets.sound) return
+    if (session.current) {
+      session.current.stop()
+      session.current = null
+      setPlaying(false)
+      return
+    }
+    setError(false)
+    try {
+      const current = startOcean(assets.sound)
+      session.current = current
+      setPlaying(true)
+      void current.ready.catch(() => {
+        if (session.current !== current) return
+        current.stop()
+        session.current = null
+        setPlaying(false)
+        setError(true)
+      })
+    } catch {
+      setError(true)
+    }
+  }
+  return { playing, toggleSound, error }
+}

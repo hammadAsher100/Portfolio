@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Gallery, type GalleryControls } from './components/Gallery'
 import { Certificates } from './components/Certificates'
 import { Profile, Education, Skills, Footer } from './components/Profile'
+import { Stack } from './components/Stack'
 import { Contact } from './components/Contact'
 import { Cinema } from './components/Cinema'
 import { Descent } from './components/Chapters'
@@ -27,6 +28,7 @@ function App() {
         <Education openProject={(project) => gallery.current?.open(project)} />
         <Certificates />
         <Skills openProject={(project) => gallery.current?.open(project)} />
+        <Stack />
         <Contact />
       </main>
       <Footer />
@@ -44,3 +46,4 @@ import './interactions.css'
 import './gallery.css'
 import './depth.css'
 import './story.css'
+import './shore.css'

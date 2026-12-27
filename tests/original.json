@@ -262,10 +262,10 @@
         "tags": []
       },
       {
-        "badge": "Ongoing",
+        "badge": "Completed",
         "name": "Saylani Mass IT Training (SMIT)",
         "degree": "Diploma in AI & Data Science",
-        "date": "July 2025 – Present",
+        "date": "July 2025 – July 2026",
         "gpa": [],
         "percent": "",
         "courses": [],
@@ -291,11 +291,24 @@
       },
       {
         "badge": "Runner-Up",
-        "title": "The Heist — Procom 2025",
-        "organizer": "FAST NUCES · Nation-Level Competition · 2025",
-        "description": "Placed 2nd in a nation-level competitive problem-solving event hosted by one of Pakistan's top engineering universities.",
+        "title": "The Heist — PROCOM ’25",
+        "organizer": "FAST NUCES Karachi · February 18–19, 2025",
+        "description": "I finished second in The Heist, solving logic puzzles and breaking codes under time pressure.",
         "link": {
           "href": "images/Runner-up - The Hiest.jpg",
+          "label": "View Award",
+          "title": "",
+          "aria": ""
+        }
+      },
+      {
+        "badge": "Runner-Up",
+        "title": "Query Quest — SuperComp ’26",
+        "organizer": "Bahria University Karachi Campus · November 30, 2026",
+        "description": "I placed second in Query Quest. Each challenge called for a MySQL query that returned the right rows and columns on both sample and hidden datasets.",
+        "track": "https://supercomp.bucis.org/tracks/query-quest",
+        "link": {
+          "href": "images/QueryQuest-award.jpeg",
           "label": "View Award",
           "title": "",
           "aria": ""
@@ -407,16 +420,6 @@
       }
     ],
     "stack": [
-      "Python",
-      "Machine Learning",
-      "LangChain",
-      "Vector DBs",
-      "React",
-      "FastAPI",
-      "Docker",
-      "GitHub Actions",
-      "AWS",
-      "MLflow",
       "Python",
       "Machine Learning",
       "LangChain",
@@ -597,9 +600,9 @@
       ],
       "lines": [
         "Designed & Built by Muhammad Hammad Asher",
-        "6 Projects · 15+ Technologies · 2 Competition Wins",
-        "📚 Currently: Diploma in AI & Data Science at SMIT",
-        "© All rights reserved. | Last updated:"
+        "6 Projects · 15+ Technologies · 2 Competition Wins · 2 Runner-Up Finishes",
+        "AI & Data Science Diploma · SMIT · Completed July 2026",
+        "© All rights reserved."
       ]
     },
     "projects": [
@@ -922,21 +925,58 @@
             "badge": "Runner-Up",
             "image": {
               "src": "certificates/ProCom_TheHeist.png",
-              "alt": "The Heist Procom Runner-Up Certificate"
+              "alt": "The Heist participation certificate at PROCOM ’25"
             },
-            "title": "The Heist — Procom",
-            "issuer": "FAST NUCES Karachi · 2025",
-            "description": "Placed 2nd (Runner-Up) in one of Pakistan's premier tech competitions, solving complex algorithmic challenges and demonstrating strong analytical thinking and competitive programming skills under time pressure. Competed against top universities nationwide and achieved podium finish.",
+            "title": "The Heist — PROCOM ’25",
+            "issuer": "FAST NUCES Karachi · February 18–19, 2025",
+            "description": "Runner-up in The Heist, a timed competition that tested problem solving, pattern recognition and code breaking.",
             "tags": [
               "Runner-Up",
               "Problem Solving",
-              "Algorithms",
+              "Code Breaking",
+              "Pattern Recognition",
               "Competitive Programming"
             ],
             "links": [
               {
+                "href": "images/Runner-up - The Hiest.jpg",
+                "label": "View Award",
+                "title": "",
+                "aria": ""
+              },
+              {
                 "href": "certificates/ProCom_TheHeist.png",
                 "label": "View Certificate",
+                "title": "",
+                "aria": ""
+              }
+            ]
+          },
+          {
+            "badge": "Runner-Up",
+            "image": {
+              "src": "images/QueryQuest-award.jpeg",
+              "alt": "Query Quest runner-up award at SuperComp ’26"
+            },
+            "title": "Query Quest — SuperComp ’26",
+            "issuer": "Bahria University Karachi Campus · November 30, 2026",
+            "description": "I earned second place in the SQL competition by writing MySQL queries against unseen test data.",
+            "tags": [
+              "Runner-Up",
+              "SQL",
+              "MySQL",
+              "Problem Solving"
+            ],
+            "links": [
+              {
+                "href": "images/QueryQuest-award.jpeg",
+                "label": "View Award",
+                "title": "",
+                "aria": ""
+              },
+              {
+                "href": "https://supercomp.bucis.org/tracks/query-quest",
+                "label": "Track details",
                 "title": "",
                 "aria": ""
               }
@@ -1093,20 +1133,30 @@
             ]
           },
           {
-            "badge": "In Progress",
-            "image": null,
+            "badge": "Completed",
+            "image": {
+              "src": "certificates/SMIT_certificate.jpg",
+              "alt": "SMIT certificate of completion in Artificial Intelligence and Data Science"
+            },
             "title": "AI & Data Science Diploma",
-            "issuer": "Saylani Mass IT Training (SMIT) · July 2025 – Present",
-            "description": "Currently pursuing comprehensive diploma covering end-to-end machine learning pipelines, deep learning architectures (CNNs, RNNs, Transformers), MLOps practices, real-world data engineering, and production AI deployment. Building expertise in TensorFlow, PyTorch, and cloud-based ML systems.",
+            "issuer": "Saylani Mass IT Training (SMIT) · July 2025 – July 2026",
+            "description": "I completed the 12-month Artificial Intelligence and Data Science diploma with Batch 9 at SMIT. My coursework covered machine learning pipelines, deep learning, data engineering and deployment.",
             "tags": [
-              "In Progress",
+              "Completed",
               "Python",
               "TensorFlow",
               "Deep Learning",
               "MLOps",
               "Data Engineering"
             ],
-            "links": []
+            "links": [
+              {
+                "href": "certificates/SMIT_certificate.jpg",
+                "label": "View Certificate",
+                "title": "",
+                "aria": ""
+              }
+            ]
           }
         ]
       }
@@ -1134,7 +1184,10 @@
     "certificates/Introduction to modern ai.png": "28d529af54e472c0b09fb06e140cae1c14746a80d8ca08f3d79accc2985ff604",
     "certificates/ProCom_TheHeist.png": "8a8ae61ace8802c39cc459b3d8f8575d89b996b375477ac01e385f949bde7806",
     "certificates/Tecathon_Team_Winning_certificate.png": "816229b35cd95080dd06691f18456d75c2f050dfdfd8348ae844a4f5e1412361",
-    "Hammad_Asher_Resume.pdf": "1e7f5a4181ebad70f9a798eb34bc889fac7b08b07d371d394f62dd4ffb758e4a"
+    "Hammad_Asher_Resume.pdf": "1e7f5a4181ebad70f9a798eb34bc889fac7b08b07d371d394f62dd4ffb758e4a",
+    "images/QueryQuest-award.jpeg": "56f88dfebc9aaeeda0bf71e4b14223d62a41b973fb9931fbf4eade23e37b32d6",
+    "certificates/SMIT_certificate.jpg": "ef7d78d484297a196b74b7e744d3596750f9cafafcf333048b7126d80777032c",
+    "audio/ocean.mp3": "68cd94cdf360945f187e59ce583e45f7cd24dbf70e1cefac30b02e23a36035ed"
   },
   "text": [
     "Skip to main content",
@@ -1244,10 +1297,10 @@
     "3.63 / 4.00",
     "Relevant Coursework:",
     "Data Structures & Algorithms · Operating Systems · DBMS · Software Design & Architecture · OOP · Design & Analysis of Algorithms",
-    "Ongoing",
+    "Completed",
     "Saylani Mass IT Training (SMIT)",
     "Diploma in AI & Data Science",
-    "July 2025 – Present",
+    "July 2025 – July 2026",
     "Artificial Intelligence",
     "Machine Learning",
     "Data Science",
@@ -1259,9 +1312,14 @@
     "Designed and presented a multi-agent AI pipeline (Tartarus Dialectic Engine) competing against university teams across Pakistan. Won 1st place in the Agentic AI category with a GPT-4o-powered adversarial anomaly detection system.",
     "View Award",
     "Runner-Up",
-    "The Heist — Procom 2025",
-    "FAST NUCES · Nation-Level Competition · 2025",
-    "Placed 2nd in a nation-level competitive problem-solving event hosted by one of Pakistan's top engineering universities.",
+    "The Heist — PROCOM ’25",
+    "FAST NUCES Karachi · February 18–19, 2025",
+    "I finished second in The Heist, solving logic puzzles and breaking codes under time pressure.",
+    "View Award",
+    "Runner-Up",
+    "Query Quest — SuperComp ’26",
+    "Bahria University Karachi Campus · November 30, 2026",
+    "I placed second in Query Quest. Each challenge called for a MySQL query that returned the right rows and columns on both sample and hidden datasets.",
     "View Award",
     "Selected",
     "Pre-Incubation at Bahria University Business Incubation Center",
@@ -1455,9 +1513,9 @@
     "Team Leadership",
     "View Certificate",
     "Runner-Up",
-    "The Heist — Procom",
-    "FAST NUCES Karachi · 2025",
-    "Placed 2nd (Runner-Up) in one of Pakistan's premier tech competitions, solving complex algorithmic challenges and demonstrating strong analytical thinking and competitive programming skills under time pressure. Competed against top universities nationwide and achieved podium finish.",
+    "The Heist — PROCOM ’25",
+    "FAST NUCES Karachi · February 18–19, 2025",
+    "Runner-up in The Heist, a timed competition that tested problem solving, pattern recognition and code breaking.",
     "Runner-Up",
     "Problem Solving",
     "Algorithms",
@@ -1513,11 +1571,11 @@
     "Multimodal AI",
     "AI Ethics",
     "View Certificate",
-    "In Progress",
+    "Completed",
     "AI & Data Science Diploma",
-    "Saylani Mass IT Training (SMIT) · July 2025 – Present",
-    "Currently pursuing comprehensive diploma covering end-to-end machine learning pipelines, deep learning architectures (CNNs, RNNs, Transformers), MLOps practices, real-world data engineering, and production AI deployment. Building expertise in TensorFlow, PyTorch, and cloud-based ML systems.",
-    "In Progress",
+    "Saylani Mass IT Training (SMIT) · July 2025 – July 2026",
+    "I completed the 12-month Artificial Intelligence and Data Science diploma with Batch 9 at SMIT. My coursework covered machine learning pipelines, deep learning, data engineering and deployment.",
+    "Completed",
     "Python",
     "TensorFlow",
     "Deep Learning",
@@ -1559,16 +1617,22 @@
     "/>",
     "Designed & Built by",
     "Muhammad Hammad Asher",
-    "6 Projects · 15+ Technologies · 2 Competition Wins",
-    "📚 Currently: Diploma in AI & Data Science at SMIT",
+    "6 Projects · 15+ Technologies · 2 Competition Wins · 2 Runner-Up Finishes",
+    "AI & Data Science Diploma · SMIT · Completed July 2026",
     "©",
-    "All rights reserved. | Last updated:",
+    "All rights reserved.",
     "Problem",
     "Solution",
     "Architecture",
     "Performance",
     "Features",
-    "Future Improvements"
+    "Future Improvements",
+    "Code Breaking",
+    "I earned second place in the SQL competition by writing MySQL queries against unseen test data.",
+    "SQL",
+    "MySQL",
+    "Track details",
+    "View SMIT certificate"
   ],
   "urls": [
     "#main-content",
@@ -1619,6 +1683,9 @@
     "tel:+923367599691",
     "mailto:hammadasher2@gmail.com",
     "https://linkedin.com/in/hammad-asher-b08826329",
-    "https://github.com/hammadAsher100"
+    "https://github.com/hammadAsher100",
+    "images/QueryQuest-award.jpeg",
+    "https://supercomp.bucis.org/tracks/query-quest",
+    "certificates/SMIT_certificate.jpg"
   ]
 }

@@ -32,11 +32,11 @@ function Medal({ index }: { index: number }) {
           </g>
         ))}
         <path d="M0 -51L2 -45 8 -43 2 -41 0 -35 -2 -41 -8 -43 -2 -45Z" />
-        {index === 2 ? (
+        {awards[index].badge === 'Selected' ? (
           <path d="M0 -22 6 -6 22 0 6 6 0 22 -6 6 -22 0 -6 -6Z" />
         ) : (
           <text textAnchor="middle" y="14" fontSize="42" fontWeight="600">
-            {index + 1}
+            {awards[index].badge === 'Runner-Up' ? 2 : 1}
           </text>
         )}
       </g>
@@ -145,6 +145,11 @@ export function Awards() {
               >
                 <Arrow />
               </a>
+              {'track' in award && (
+                <a href={award.track} target="_blank" rel="noreferrer" className="action">
+                  Track details <Arrow />
+                </a>
+              )}
             </div>
           </div>
         </article>
