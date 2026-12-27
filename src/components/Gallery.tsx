@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'reac
 import { flushSync } from 'react-dom'
 import { projects } from '../data/projects'
 import { profile } from '../data/profile'
-import { Arrow } from './Opening'
+import { Arrow, chapterLinks } from './Opening'
 import { Heading } from './Chapters'
 import { Tags } from './Profile'
 
@@ -359,7 +359,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
           value={command}
           onChange={(e) => setCommand(e.target.value)}
         />
-        {[...profile.nav, { label: profile.headings['tech-stack'].title, href: '#tech-stack' }]
+        {[...chapterLinks, { label: profile.headings['tech-stack'].title, href: '#tech-stack' }]
           .filter(
             (n) =>
               matches(n.label) ||

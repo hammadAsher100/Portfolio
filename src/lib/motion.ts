@@ -56,6 +56,28 @@ export function activate() {
       })
     })
 
+    gsap.utils
+      .toArray<HTMLElement>('.skill-group .tags, .experience-list, #contact form')
+      .forEach((group) => {
+        gsap.from(group.children, {
+          y: 20,
+          opacity: 0.4,
+          stagger: 0.045,
+          duration: 0.58,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: group, start: 'top 90%', once: true },
+        })
+      })
+    gsap.fromTo(
+      '.spirograph svg',
+      { rotation: -55, scale: 0.78 },
+      {
+        rotation: 55,
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: '#experience', start: 'top 90%', end: 'bottom 15%', scrub: 0.4 },
+      },
+    )
     const statement = document.querySelector('.statement p')!
     gsap.fromTo(
       statement.querySelectorAll('span'),

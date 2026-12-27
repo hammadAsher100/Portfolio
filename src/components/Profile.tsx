@@ -1,3 +1,6 @@
+import { Experience } from './Experience'
+import { useState } from 'react'
+import { projects } from '../data/projects'
 import { useReading } from '../hooks/useReading'
 import { profile as p } from '../data/profile'
 import { Heading } from './Chapters'
@@ -162,17 +165,28 @@ export function Education() {
           </article>
         ))}
       </div>
+      <Experience />
     </section>
   )
 }
 function Constellation({ current }: { current: string }) {
-  const active = Math.max(
-    0,
-    p.skills.findIndex((_, i) => current === 'skill-' + i),
-  )
+  const [preview, setPreview] = useState<number>()
+  const active =
+    preview ??
+    Math.max(
+      0,
+      p.skills.findIndex((_, i) => current === 'skill-' + i),
+    )
   return (
     <div className="constellation" role="navigation" aria-label="Explore skills">
       <div className="star-map">
+        <div
+          className="bearing"
+          style={{ rotate: (active * 360) / p.skills.length + 'deg' }}
+          aria-hidden
+        >
+          <i />
+        </div>
         <div className="crystal" aria-hidden="true">
           {Array.from({ length: 8 }, (_, i) => (
             <i
@@ -195,8 +209,13 @@ function Constellation({ current }: { current: string }) {
               key={title}
               href={'#skill-' + i}
               title={title}
+              onPointerEnter={() => setPreview(i)}
+              onPointerLeave={() => setPreview(undefined)}
+              onFocus={() => setPreview(i)}
+              onBlur={() => setPreview(undefined)}
+              onClick={() => setPreview(undefined)}
               aria-label={String(i + 1).padStart(2, '0') + ' ' + title}
-              aria-current={active === i ? 'location' : undefined}
+              aria-current={(current || 'skill-0') === 'skill-' + i ? 'location' : undefined}
               className="mono"
               style={{ left: 50 + Math.cos(angle) * 50 + '%', top: 50 + Math.sin(angle) * 50 + '%' }}
             >
@@ -205,13 +224,15 @@ function Constellation({ current }: { current: string }) {
           )
         })}
       </div>
-      <span className="mono" aria-hidden="true">
+      <span key={active} className="skill-caption" aria-hidden="true">
         {p.skills[active].title}
+        <small className="mono">{p.skills[active].items.length} skills</small>
       </span>
     </div>
   )
 }
-export function Skills() {
+const examples = [projects[4], projects[1], projects[2], projects[1], projects[5], projects[0]]
+export function Skills({ openProject }: { openProject: (project: (typeof projects)[number]) => void }) {
   const current = useReading('.skill-group')
   return (
     <>
@@ -221,7 +242,13 @@ export function Skills() {
           <Constellation current={current} />
           <div>
             {p.skills.map((group, i) => (
-              <article className="skill-group" id={'skill-' + i} tabIndex={-1} key={group.title}>
+              <article
+                data-current={(current || 'skill-0') === 'skill-' + i}
+                className="skill-group"
+                id={'skill-' + i}
+                tabIndex={-1}
+                key={group.title}
+              >
                 <span className="mono" aria-hidden="true">
                   / {String(i + 1).padStart(2, '0')}
                 </span>
@@ -240,6 +267,18 @@ export function Skills() {
                 ) : (
                   <Tags items={group.items} />
                 )}
+                <button
+                  className="skill-example"
+                  aria-haspopup="dialog"
+                  onClick={() => openProject(examples[i])}
+                >
+                  <img loading="lazy" src={examples[i].image.src} alt="" />
+                  <span>
+                    <small className="mono">In practice</small>
+                    {examples[i].title.split(' — ')[0]}
+                  </span>
+                  <Arrow />
+                </button>
               </article>
             ))}
           </div>

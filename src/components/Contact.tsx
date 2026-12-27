@@ -1,8 +1,73 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { profile } from '../data/profile'
 import { Heading } from './Chapters'
 import { Arrow } from './Opening'
 
+function ContactWave() {
+  return (
+    <svg className="contact-wave" aria-hidden viewBox="0 0 520 210" fill="none">
+      <defs>
+        <linearGradient id="wave-ink">
+          <stop stopColor="#67dcff" stopOpacity="0" />
+          <stop offset=".32" stopColor="#46b5f1" />
+          <stop offset=".7" stopColor="#87fff0" />
+          <stop offset="1" stopColor="#46b5f1" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {Array.from({ length: 20 }, (_, i) => (
+        <path
+          key={i}
+          stroke="url(#wave-ink)"
+          strokeWidth=".95"
+          style={{ animationDelay: -i * 0.14 + 's' }}
+          d={`M0 ${84 + i * 3} C125 ${-56 + i * 15} 150 ${304 - i * 7} 264 ${110 - i * 2} S420 ${44 + i * 13} 520 96`}
+        />
+      ))}
+      <g className="signal-plane" fill="var(--ice)">
+        <path d="M-15 -12 19 0 -15 12 -9 1 9 0 -9 -1Z" />
+      </g>
+    </svg>
+  )
+}
+function CopyEmail({ email }: { email: string }) {
+  const [result, setResult] = useState('')
+  useEffect(() => {
+    if (!result) return
+    const timer = setTimeout(() => setResult(''), 2500)
+    return () => clearTimeout(timer)
+  }, [result])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(email)
+      setResult('Copied')
+    } catch {
+      setResult('Select the address to copy')
+    }
+  }
+  return (
+    <button type="button" className="copy-email" onClick={copy}>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden
+      >
+        {result === 'Copied' ? (
+          <path d="M2 10l5 5 11-11" />
+        ) : (
+          <>
+            <rect x="7" y="6" width="10" height="12" rx="2" />
+            <path d="M4 14H3V2h10v1" />
+          </>
+        )}
+      </svg>
+      <span aria-live="polite">{result || 'Copy email'}</span>
+    </button>
+  )
+}
 export function Contact() {
   const { form, contact } = profile
   const [status, setStatus] = useState<string>('')
@@ -30,16 +95,22 @@ export function Contact() {
   }
   return (
     <section className="chapter" id="contact">
-      <Heading id="contact" />
+      <div className="contact-intro">
+        <Heading id="contact" />
+        <ContactWave />
+      </div>
       <div className="contact-route direct">
-        <span className="mono">{contact[0].title}</span>
+        <div className="row">
+          <span className="mono">{contact[0].title}</span>
+          <CopyEmail email={contact[0].link.label} />
+        </div>
         <a href={contact[0].link.href} className="magnetic">
           <span>{contact[0].link.label}</span>
           <Arrow />
         </a>
       </div>
       <div className="split">
-        <div>
+        <div className="routes">
           {contact.slice(1).map(({ link, title }, i) => (
             <div className="contact-route" key={title}>
               <span className="mono">{title}</span>
@@ -50,19 +121,27 @@ export function Contact() {
             </div>
           ))}
         </div>
-        <form onSubmit={submit} action={form.action} method="POST">
-          {form.fields.map(({ label, type, ...attrs }) => (
+        <form aria-label="Send a message" onSubmit={submit} action={form.action} method="POST">
+          {form.fields.map(({ label, type, ...attrs }, i) => (
             <label key={attrs.id}>
+              <span className="mono" aria-hidden>
+                0{i + 1} /{' '}
+              </span>
               {label}
               {type === 'textarea' ? (
-                <textarea required rows={4} {...attrs} />
+                <textarea required rows={3} {...attrs} />
               ) : (
-                <input required type={type} {...attrs} />
+                <input
+                  required
+                  autoComplete={i === 0 ? 'name' : type === 'email' ? 'email' : undefined}
+                  type={type}
+                  {...attrs}
+                />
               )}
             </label>
           ))}
           <button className="send" disabled={status === form.sending}>
-            {form.submit}
+            {status === form.sending ? form.sending : form.submit}
             <Arrow />
           </button>
           <p role="status">{status}</p>

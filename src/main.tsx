@@ -26,7 +26,7 @@ function App() {
         <Gallery ref={gallery} />
         <Education />
         <Certificates />
-        <Skills />
+        <Skills openProject={(project) => gallery.current?.open(project)} />
         <Contact />
       </main>
       <Footer />
@@ -42,3 +42,4 @@ import './orbit.css'
 import './chapters.css'
 import './interactions.css'
 import './gallery.css'
+import './depth.css'

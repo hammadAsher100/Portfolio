@@ -19,6 +19,11 @@ export function Arrow({ down = false }: { down?: boolean }) {
     </svg>
   )
 }
+export const chapterLinks = [
+  ...p.nav.slice(0, 3),
+  { label: 'Experience', href: '#experience' },
+  ...p.nav.slice(3),
+]
 function RollingLabel({ text }: { text: string }) {
   return (
     <span className="rolling">
@@ -164,7 +169,7 @@ export function Navigation() {
         </button>
         <Orbit />
         <div className="menu-kicker mono">Portfolio index</div>
-        {p.nav.map((n, i) => (
+        {chapterLinks.map((n, i) => (
           <a
             href={n.href}
             key={n.href}

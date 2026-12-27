@@ -220,3 +220,45 @@ test('featured preview, gallery layouts and keyboard navigation follow the chose
   await expect(section.locator('.artwork')).toHaveCount(projects.length)
   expect(errors).toEqual([])
 })
+
+test('experience, skill examples, certificate zoom and email copying on mobile', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.documentElement.dataset.copied = text
+        },
+      },
+    })
+  })
+  const errors = await load(page)
+  await page.locator('.menu').click()
+  await page.locator('.menu-panel a[href="#experience"]').click()
+  await expect(page.locator('#experience-heading')).toBeInViewport()
+  const launchpad = page.getByRole('button', { name: /Bahria Launchpad/ })
+  await launchpad.click()
+  await expect(launchpad).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#story-1 a')).toHaveAttribute('href', profile.awards[2].link.href)
+  await page.locator('#skill-1 .skill-example').click()
+  await expect(page.locator('.project-modal')).toHaveAccessibleName(projects[1].title)
+  await page.keyboard.press('Escape')
+  const rail = page.locator('.rail').first()
+  await rail.locator('.rail-index button').nth(2).click()
+  await expect(rail.locator('.rail-position')).toContainText('03 / 06')
+  await rail.locator('[data-front=true] .print').click()
+  const viewer = page.locator('.lightbox')
+  await expect(viewer.locator('.print-nav')).toContainText('03 / 09')
+  await viewer.getByRole('button', { name: 'Zoom in' }).click()
+  await expect(viewer.getByRole('button', { name: 'Zoom out' })).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(viewer.locator('.print-nav')).toContainText('02 / 09')
+  await expect(viewer.getByRole('button', { name: 'Zoom in' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Copy email' }).click()
+  await expect(page.locator('.copy-email')).toHaveText('Copied')
+  await expect(page.locator('html')).toHaveAttribute('data-copied', profile.contact[0].link.label)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  expect(errors).toEqual([])
+})

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { certificates } from '../data/certificates'
 import { profile } from '../data/profile'
 import { Heading } from './Chapters'
@@ -6,6 +6,9 @@ import { Tags } from './Profile'
 import { Arrow } from './Opening'
 
 type Picture = { src: string; alt: string }
+const prints = certificates.flatMap((group) =>
+  group.items.flatMap((item) => (item.image ? [item.image] : [])),
+)
 function Rail({
   group,
   enlarge,
@@ -18,20 +21,51 @@ function Rail({
   const drag = useRef({ start: 0, left: 0, active: false, moved: false })
   function stride() {
     const cards = track.current.children
-    return cards[1]?.getBoundingClientRect().left - cards[0].getBoundingClientRect().left || 1
+    return (cards[1] as HTMLElement).offsetLeft - (cards[0] as HTMLElement).offsetLeft || 1
   }
   function position() {
     const el = track.current
     const progress = el.scrollLeft / stride()
     setVisible(Math.max(0, Math.min(group.items.length - 1, Math.round(progress))))
-    el.style.setProperty('--spin', -Math.sin(progress * Math.PI * 2) * 31 + 'deg')
+    Array.from(el.children).forEach((card, i) => {
+      const offset = Math.max(-1, Math.min(1, i - progress))
+      const style = (card as HTMLElement).style
+      style.setProperty('--turn', -offset * 30 + 'deg')
+      style.setProperty('--size', String(1 - Math.abs(offset) * 0.18))
+    })
   }
-  function step(dir: number) {
+  useLayoutEffect(() => {
+    const resize = new ResizeObserver(position)
+    resize.observe(track.current)
+    return () => resize.disconnect()
+  }, [])
+  function seek(index: number) {
     const element = track.current
-    element.scrollBy({
-      left: dir * stride(),
+    element.scrollTo({
+      left: ((index + group.items.length) % group.items.length) * stride(),
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
+  }
+  function edge(previous: boolean) {
+    const index = previous ? group.items.length - 1 : 0
+    const item = group.items[index]
+    return (
+      <button
+        type="button"
+        tabIndex={-1}
+        className={previous ? 'edge-preview previous' : 'edge-preview next'}
+        aria-label={'Jump to ' + item.title}
+        onClick={(e) => {
+          if (!e.defaultPrevented) seek(index)
+        }}
+      >
+        {item.image ? (
+          <img draggable={false} loading="lazy" src={item.image.src} alt="" />
+        ) : (
+          <span>{item.badge}</span>
+        )}
+      </button>
+    )
   }
   return (
     <div className="rail">
@@ -41,10 +75,10 @@ function Rail({
           <span className="mono rail-position">
             {String(visible + 1).padStart(2, '0')} / {String(group.items.length).padStart(2, '0')}
           </span>
-          <button className="circle" onClick={() => step(-1)} aria-label="Previous certificate">
+          <button className="circle" onClick={() => seek(visible - 1)} aria-label="Previous certificate">
             ←
           </button>
-          <button className="circle" onClick={() => step(1)} aria-label="Next certificate">
+          <button className="circle" onClick={() => seek(visible + 1)} aria-label="Next certificate">
             →
           </button>
         </div>
@@ -55,6 +89,12 @@ function Rail({
         tabIndex={0}
         ref={track}
         onScroll={position}
+        onKeyDown={(event) => {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+          event.preventDefault()
+          track.current.focus({ preventScroll: true })
+          seek(visible + (event.key === 'ArrowRight' ? 1 : -1))
+        }}
         aria-label={group.title}
         role="region"
         onPointerDown={(e) => {
@@ -89,7 +129,9 @@ function Rail({
         }}
       >
         {group.items.map((c, index) => (
-          <article key={c.title} data-front={index === visible}>
+          <article key={c.title} data-front={index === visible} aria-label={c.title}>
+            {index === 0 && edge(true)}
+            {index === group.items.length - 1 && edge(false)}
             {c.image ? (
               <button
                 className="print"
@@ -103,18 +145,32 @@ function Rail({
             ) : (
               <div className="in-progress">{c.badge}</div>
             )}
-            {c.badge && <span className="mono tag">{c.badge}</span>}
-            <h4>{c.title}</h4>
-            <p>{c.issuer}</p>
-            <p>{c.description}</p>
-            <Tags items={c.tags} />
-            {c.links.map((a) => (
-              <a className="action" key={a.href} href={a.href} rel="noreferrer" target="_blank">
-                {a.label}
-                <Arrow />
-              </a>
-            ))}
+            <div className="print-caption">
+              {c.badge && <span className="mono tag">{c.badge}</span>}
+              <h4>{c.title}</h4>
+              <p>{c.issuer}</p>
+              <p>{c.description}</p>
+              <Tags items={c.tags} />
+              {c.links.map((a) => (
+                <a className="action" key={a.href} href={a.href} rel="noreferrer" target="_blank">
+                  {a.label}
+                  <Arrow />
+                </a>
+              ))}
+            </div>
           </article>
+        ))}
+      </div>
+      <div className="rail-index" role="group" aria-label={'Jump to a certificate in ' + group.title}>
+        {group.items.map((item, i) => (
+          <button
+            key={item.title}
+            aria-label={item.title}
+            aria-current={i === visible ? 'true' : undefined}
+            onClick={() => seek(i)}
+          >
+            <span />
+          </button>
         ))}
       </div>
     </div>
@@ -122,7 +178,14 @@ function Rail({
 }
 export function Certificates() {
   const modal = useRef<HTMLDialogElement>(null!)
-  const [picture, setPicture] = useState<Picture>()
+  const [index, setIndex] = useState(0)
+  const [zoom, setZoom] = useState(false)
+  const picture = prints[index]
+  function show(next: number) {
+    modal.current.querySelector('.print-view')?.scrollTo(0, 0)
+    setZoom(false)
+    setIndex((next + prints.length) % prints.length)
+  }
   return (
     <section className="chapter" id="certificates">
       <Heading id="certificates" />
@@ -131,7 +194,7 @@ export function Certificates() {
           group={group}
           key={group.title}
           enlarge={(picture) => {
-            setPicture(picture)
+            show(prints.findIndex((p) => p.src === picture.src))
             modal.current.showModal()
           }}
         />
@@ -145,15 +208,45 @@ export function Certificates() {
           </div>
         ))}
       </div>
-      <dialog ref={modal} className="lightbox" data-lenis-prevent aria-label={picture?.alt}>
-        <button
-          className="circle close"
-          aria-label="Close certificate"
-          onClick={() => modal.current.close()}
-        >
-          ×
-        </button>
-        {picture && <img {...picture} />}
+      <dialog
+        ref={modal}
+        className="lightbox"
+        data-lenis-prevent
+        aria-label={picture.alt}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            event.preventDefault()
+            show(index + (event.key === 'ArrowRight' ? 1 : -1))
+          }
+        }}
+      >
+        <div className="print-nav">
+          <span className="mono" aria-live="polite">
+            0{index + 1} / 0{prints.length} <span>{picture.alt}</span>
+          </span>
+          <button className="circle" aria-label="Previous image" onClick={() => show(index - 1)}>
+            ←
+          </button>
+          <button className="circle" aria-label="Next image" onClick={() => show(index + 1)}>
+            →
+          </button>
+          <button
+            className="circle close"
+            aria-label="Close certificate"
+            onClick={() => modal.current.close()}
+          >
+            ×
+          </button>
+        </div>
+        <div className="print-view">
+          <button
+            aria-label={zoom ? 'Zoom out' : 'Zoom in'}
+            aria-pressed={zoom}
+            onClick={() => setZoom(!zoom)}
+          >
+            <img {...picture} key={index} loading="lazy" />
+          </button>
+        </div>
       </dialog>
     </section>
   )

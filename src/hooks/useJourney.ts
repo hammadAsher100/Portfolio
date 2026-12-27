@@ -7,6 +7,7 @@ export function useJourney(animated: boolean) {
     root.style.setProperty('--flight', choreography.airborneScreens * 100 + 'svh')
     const award = document.querySelector<HTMLElement>('#achievements')!
     const end = document.querySelector<HTMLElement>('#about')!
+    const experience = document.getElementById('experience')!
     const hero = document.querySelector<HTMLElement>('#hero')!
     const note = document.querySelector<HTMLElement>('.flight-note')!
     const sections = Array.from(document.querySelectorAll<HTMLElement>('main section'))
@@ -34,15 +35,18 @@ export function useJourney(animated: boolean) {
       journey.rise = clamp((y - diveEnd) / Math.max(1, max - diveEnd))
       journey.progress = clamp(y / max)
       const current = locations[index]?.id ?? (award.offsetTop <= focus ? award.id : hero.id)
-      if (previous !== current) {
+      const inExperience = current === 'education' && experience.getBoundingClientRect().top <= h * 0.5
+      const menuTarget = inExperience ? experience.id : current
+      if (previous !== menuTarget) {
         if (count)
           count.textContent =
             index < 0 ? '' : String(index + 1).padStart(2, '0') + ' / 0' + locations.length
         document.querySelectorAll('nav a, .menu-panel a, .chapter-jumps a').forEach((a) => {
-          if (a.getAttribute('href') === '#' + current) a.setAttribute('aria-current', 'location')
+          const target = a.closest('.menu-panel') ? menuTarget : current
+          if (a.getAttribute('href') === '#' + target) a.setAttribute('aria-current', 'location')
           else a.removeAttribute('aria-current')
         })
-        previous = current
+        previous = menuTarget
       }
       if (reading)
         reading.value = String(Math.round((journey.depth - journey.rise) * 100)).padStart(3, '0') + ' M'
