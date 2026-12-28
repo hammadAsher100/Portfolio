@@ -49,6 +49,15 @@
 .stage.live canvas {
   transition: opacity 0.25s;
 }
+.reading .stage.idle {
+  background:
+    linear-gradient(#02122470, #021224a0),
+    url('./cavern.webp') center/cover;
+  mask-image: none;
+}
+.reading .stage.idle:after {
+  display: none;
+}
 
 @media screen {
   .at-cover main .chapter:not(.prepared) {

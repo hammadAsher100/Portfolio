@@ -14,7 +14,6 @@ import { Preloader } from './Preloader'
 import { journey } from '../lib/journey'
 import { useJourney } from '../hooks/useJourney'
 import cover from '../cover.webp'
-import ocean from '../ocean.webp'
 import figure from '../freefall.webp'
 import { assets, compact, motion } from '../config'
 const Progress = lazy(() => import('../scenes/Progress'))
@@ -41,6 +40,7 @@ export function Cinema() {
   const firstFrame = useCallback(() => setDrawn(true), [])
   const [capable, setCapable] = useState(false)
   const [started, start] = useState(scrollY > 0 || !!location.hash)
+  const [jumped, setJumped] = useState(false)
 
   const [ready, setReady] = useState(false)
   const [done, setDone] = useState(false)
@@ -81,7 +81,32 @@ export function Cinema() {
     let timer = setTimeout(prepare, 3200)
     return () => clearTimeout(timer)
   }, [active, started, warm])
-  const probeNow = active && (warm || started)
+  // Direct chapter links bypass the fall. Give the destination and its controls the first
+  // frames, and wait for a break in input before compiling the WebGL scene.
+  useEffect(() => {
+    if (!jumped || !active) return
+    const controller = new AbortController()
+    let timer = 0
+    const resume = () => {
+      if (document.hidden || document.querySelector('dialog[open]'))
+        timer = window.setTimeout(resume, 1350)
+      else setJumped(false)
+    }
+    function schedule() {
+      clearTimeout(timer)
+      timer = window.setTimeout(resume, scrollY < innerHeight * 2 ? 0 : 1350)
+    }
+    for (const type of ['pointerdown', 'keydown', 'scroll']) {
+      window.addEventListener(type, schedule, { passive: true, signal: controller.signal })
+    }
+    // Anchor scrolling happens after the click listener.
+    timer = window.setTimeout(resume, 1350)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [jumped, active])
+  const probeNow = active && (warm || (started && !jumped))
   useEffect(() => {
     if (!probeNow || drawn) return
     const limit = setTimeout(fail, 14000)
@@ -137,11 +162,15 @@ export function Cinema() {
     window.addEventListener(
       'click',
       (e) => {
-        if (e.target instanceof Element && e.target.closest('a[href^="#"]')) begin()
+        const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href^="#"]')
+        if (!link) return
+        if (!warm && !['#hero', '#descent', '#achievements', '#main-content'].includes(link.hash))
+          setJumped(true)
+        begin()
       },
       { capture: true, signal: controller.signal },
     )
-    // Resolve one off-screen chapter per frame while the visitor reads the cover.
+    // Resolve one chapter per frame while the visitor chooses a destination.
     // Keep the synchronous fallback for immediate jumps and browser find.
     const next = () => {
       const chapter = document.querySelector('main .chapter:not(.prepared)')
@@ -150,15 +179,14 @@ export function Cinema() {
       frame = requestAnimationFrame(next)
     }
     let frame = 0
-    const prepare = setTimeout(() => {
-      const image = new Image()
-      image.fetchPriority = 'low'
-      if (compact) {
-        image.src = ocean
-        void image.decode().catch(() => {})
-      }
-      frame = requestAnimationFrame(next)
-    }, 380)
+    const menu = document.getElementById('navigation')!
+    const prepare = new MutationObserver(() => {
+      if (menu.hasAttribute('open') && !frame)
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(next)
+        })
+    })
+    prepare.observe(menu, { attributeFilter: ['open'] })
     for (const event of ['wheel', 'touchmove', 'scroll']) {
       window.addEventListener(
         event,
@@ -171,19 +199,19 @@ export function Cinema() {
     return () => {
       root.classList.remove('at-cover')
       controller.abort()
-      clearTimeout(prepare)
+      prepare.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [active, started])
+  }, [active, started, warm])
   useEffect(() => {
     if (!active || done || (!compact && !probeNow)) return
     const timeout = setTimeout(ready ? () => setDone(true) : fail, ready ? motion.wipe + 250 : 14000)
     return () => clearTimeout(timeout)
   }, [active, ready, done, fail, probeNow])
-  useEffect(() => {
-    if (active && !ready) return
+  // Resolve an incoming fragment once. A later GPU warmup must not undo the visitor's scroll.
+  useLayoutEffect(() => {
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
-  }, [active, ready])
+  }, [])
   useEffect(() => {
     if (!ready || !active || !started) return
     let cancelled = false

@@ -1,4 +1,4 @@
-import { startTransition, useLayoutEffect, useState, useRef } from 'react'
+import { startTransition, useLayoutEffect, useState, useRef, useMemo } from 'react'
 import { flushSync } from 'react-dom'
 import { Gallery, type GalleryControls } from './components/Gallery'
 import { Certificates } from './components/Certificates'
@@ -17,45 +17,58 @@ import './style.css'
 document.documentElement.style.setProperty('--ease', motion.ease)
 function App() {
   const gallery = useRef<GalleryControls>(null)
-  // Let the browser paint the cover before React prepares the long galleries on phones.
-  const [complete, showAll] = useState(
-    () =>
-      !compact ||
-      Boolean(location.hash || scrollY) ||
-      document.documentElement.classList.contains('paused') ||
-      !('WebGL2RenderingContext' in window),
+  // Stable elements let React add one chapter at a time without rendering the previous ones again.
+  const elements = useMemo(() => {
+    const openProject: GalleryControls['open'] = (project) => gallery.current?.open(project)
+    return {
+      cinema: <Cinema />,
+      nav: <Navigation />,
+      hero: <Opening openProject={openProject} />,
+      descent: <Descent />,
+      chapters: [
+        <Profile key="about" />,
+        <Gallery ref={gallery} key="projects" />,
+        <Education key="education" openProject={openProject} />,
+        <Certificates key="certificates" />,
+        <Skills key="skills" openProject={openProject} />,
+        <Stack key="stack" />,
+        <Contact key="contact" />,
+      ],
+    }
+  }, [])
+  const total = elements.chapters.length
+  const [count, show] = useState(() =>
+    !compact ||
+    location.hash ||
+    scrollY ||
+    document.documentElement.classList.contains('paused') ||
+    !('WebGL2RenderingContext' in window)
+      ? total
+      : 0,
   )
+  const complete = count === total
   useLayoutEffect(() => {
     if (complete) return
     const controller = new AbortController()
-    const reveal = () => flushSync(() => showAll(true))
+    const reveal = () => flushSync(() => show(total))
     for (const type of ['wheel', 'touchmove', 'scroll', 'keydown', 'click']) {
       window.addEventListener(type, reveal, { capture: true, passive: true, signal: controller.signal })
     }
-    const frame = requestAnimationFrame(() => startTransition(() => showAll(true)))
-    return () => {
-      controller.abort()
-      cancelAnimationFrame(frame)
-    }
-  }, [complete])
+    return () => controller.abort()
+  }, [complete, total])
+  useLayoutEffect(() => {
+    if (complete) return
+    const frame = requestAnimationFrame(() => startTransition(() => show((c) => Math.min(total, c + 1))))
+    return () => cancelAnimationFrame(frame)
+  }, [count, complete, total])
   return (
     <>
-      <Cinema />
-      <Navigation />
+      {elements.cinema}
+      {elements.nav}
       <main>
-        <Opening openProject={(project) => gallery.current?.open(project)} />
-        <Descent />
-        {complete && (
-          <>
-            <Profile />
-            <Gallery ref={gallery} />
-            <Education openProject={(project) => gallery.current?.open(project)} />
-            <Certificates />
-            <Skills openProject={(project) => gallery.current?.open(project)} />
-            <Stack />
-            <Contact />
-          </>
-        )}
+        {elements.hero}
+        {elements.descent}
+        {elements.chapters.slice(0, count)}
       </main>
       {complete && <Footer />}
     </>
