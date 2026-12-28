@@ -1,14 +1,5 @@
 import { test, expect } from '@playwright/test'
 import { profile } from '../src/data/profile'
-import { huffman } from '../src/lib/huffman'
-
-test('Huffman payloads count repeated symbols, whitespace, and Unicode', () => {
-  expect(huffman('ABRACADABRA').bits).toBe(23)
-  expect(huffman('')).toEqual({ nodes: [], edges: [], codes: [], bits: 0 })
-  expect(huffman('🌊🌊🌊').bits).toBe(3)
-  expect(huffman(' a').codes).toContain('␣ 0')
-})
-
 test('map, lighting, terminal, GitHub and proof controls work without animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 320, height: 680 })
@@ -60,6 +51,24 @@ test('each lab responds to local input and explains its architecture', async ({ 
     await modal.getByRole('button', { name: 'Next project' }).click()
   }
   await modal.getByRole('button', { name: 'Try interactive demo' }).click()
+
+  await lab.getByRole('button', { name: 'Hide heatmap' }).click()
+  await expect(lab.getByRole('button', { name: 'Show heatmap' })).toBeVisible()
+  await lab.getByText('Heart ANN').click()
+  await expect(lab).toContainText('64 → 32 → 1')
+  await lab.getByText('Report OCR').click()
+  await expect(lab).toContainText('extracted text')
+  await next()
+  await expect(lab).toContainText('82.48%')
+  await lab.getByText('Recall', { exact: true }).click()
+  await lab.getByText('Very mild').click()
+  await expect(lab).toContainText('74.4%')
+  await next()
+  await lab.getByText('Tumor', { exact: true }).click()
+  await expect(lab).toContainText('U-Net++')
+  await lab.getByText('Normal', { exact: true }).click()
+  await expect(lab).toContainText('Skip segmentation')
+  await next()
   await lab.locator('input').press('ArrowLeft')
   await expect(lab.locator('input')).toHaveValue('73')
   await next()
@@ -76,8 +85,5 @@ test('each lab responds to local input and explains its architecture', async ({ 
   await lab.getByRole('button', { name: 'Seat A1' }).click()
   await expect(lab).toContainText('Selected · A1')
   await next()
-  await lab.locator('input').fill('banana')
-  await expect(lab).toContainText('9 bits')
-  await next()
-  await expect(lab).toContainText('Sensor debate')
+  await expect(lab).toContainText('Explore MediMind')
 })

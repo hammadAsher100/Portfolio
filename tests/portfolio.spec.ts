@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { choreography } from '../src/config/poses'
-import { projects } from '../src/data/projects'
+import { projects, projectById } from '../src/data/projects'
 import { profile } from '../src/data/profile'
 
 const original: { text: string[]; urls: string[] } = JSON.parse(
@@ -191,7 +191,7 @@ test('featured preview, gallery layouts and keyboard navigation follow the chose
   const errors = await load(page)
   const dialog = page.locator('.project-modal')
   await page.getByRole('button', { name: 'Show next featured project' }).click()
-  await page.getByRole('button', { name: /Selected work.*Bank Marketing/ }).click()
+  await page.getByRole('button', { name: /Selected work.*Alzheimer/ }).click()
   await expect(dialog).toHaveAccessibleName(projects[1].title)
   await page.keyboard.press('ArrowLeft')
   await expect(dialog).toHaveAccessibleName(projects[0].title)
@@ -280,7 +280,7 @@ test('profile code, related coursework and original award evidence on a narrow p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   await page.locator('.bio-switch button').first().click()
   await expect(page.locator('#intro')).toBeVisible()
-  for (const [i, project] of [projects[5], projects[1]].entries()) {
+  for (const [i, project] of [projectById('medimind'), projectById('bank')].entries()) {
     await page.locator('.study-project').nth(i).click()
     await expect(page.locator('.project-modal')).toHaveAccessibleName(project.title)
     await page.keyboard.press('Escape')
@@ -411,3 +411,25 @@ for (const failure of ['blocked', 'stalled']) {
     await expect(page.locator('#projects')).toBeInViewport()
   })
 }
+
+test('medical gallery opens each architecture and links to its source and live app', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 680 })
+  await load(page)
+  const section = page.locator('#projects')
+  await section.locator('.filters').getByText('Medical AI').click()
+  const cards = section.locator('article.project')
+  await expect(cards).toHaveCount(3)
+  for (const [i, project] of projects.filter((p) => p.category === 'medical').entries()) {
+    const card = cards.nth(i)
+    for (const link of project.links) {
+      await expect(card.getByRole('link', { name: link.aria })).toHaveAttribute('href', link.href)
+    }
+    await card.getByRole('button', { name: 'Architecture' }).click()
+    await expect(page.locator('.project-modal')).toHaveAccessibleName(project.title)
+    await expect(page.locator('#project-flow')).toBeInViewport()
+    await page.keyboard.press('Escape')
+  }
+})

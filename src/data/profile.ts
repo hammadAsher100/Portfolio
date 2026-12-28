@@ -92,7 +92,7 @@ export const profile = {
       title: 'Featured Projects',
       number: '05.',
       subtitle:
-        'Searchable, filterable case studies across AI, MLOps, data engineering, web apps, and desktop software.',
+        'Explore eight projects across medical imaging, agentic AI, MLOps, data engineering and web development. Each case study includes an interactive demo.',
     },
     'tech-stack': {
       title: 'Tech Stack',
@@ -147,7 +147,7 @@ export const profile = {
       },
     ],
     print: 'Print Resume',
-    proof: ['6+ shipped projects', '2 competition wins', '3.63 CGPA'],
+    proof: ['8+ shipped projects', '2 competition wins', '3.63 CGPA'],
     social: [
       {
         href: 'mailto:hammadasher2@gmail.com',
@@ -191,7 +191,7 @@ export const profile = {
       'Software Engineering student at Bahria University Karachi (2024–2028) building hands-on projects in full-stack development, MLOps pipelines, and machine learning engineering. My work spans end-to-end MLOps workflows, real-time ETL dashboards, and role-based web applications.',
       'Seeking an internship in software engineering or AI/ML engineering.',
     ],
-    stats: ['6+ Projects Built', '2 Competition Wins', '15+ Technologies', 'MLOps & AI'],
+    stats: ['8+ Projects Built', '2 Competition Wins', '15+ Technologies', 'MLOps & AI'],
     learning: 'Currently Learning',
     tags: ['MLOps', 'FastAPI', 'React', 'Docker', 'LLM Fine-tuning'],
     beyond: 'Beyond the Code',
@@ -395,8 +395,8 @@ export const profile = {
       label: 'Data Science',
     },
     {
-      value: 'desktop',
-      label: 'Desktop',
+      value: 'medical',
+      label: 'Medical AI',
     },
   ],
   search: 'Search projects, tech, or outcomes',

@@ -169,7 +169,7 @@ function Calendar({ show }: { show: boolean }) {
             target="_blank"
             rel="noreferrer"
           >
-            {p.title.split(' ')[0]} ↗
+            {p.id === 'alzheimer' ? 'MRI' : p.title.split(' ')[0]} ↗
           </a>
         ))}
       </div>

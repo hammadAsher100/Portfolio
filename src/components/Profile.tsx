@@ -3,7 +3,7 @@ import { StudyArt } from './StudyArt'
 import { Experience } from './Experience'
 import { Activity } from './Activity'
 import { useState, useRef } from 'react'
-import { projects } from '../data/projects'
+import { projects, projectById, skillExamples as examples } from '../data/projects'
 import { useReading } from '../hooks/useReading'
 import { profile as p } from '../data/profile'
 import { Heading } from './Chapters'
@@ -38,7 +38,7 @@ function Socials({ footer = false }) {
 }
 function Statement() {
   const line =
-    'I build software that helps people spot problems in data. My projects range from agents that debate sensor readings to dashboards that track weather and financial markets.'
+    'I build software that helps people spot problems in data. In MediMind, I show what influenced an image classifier. In Tartarus, I use AI agents to challenge each other’s explanations for unusual sensor readings.'
   return (
     <div className="statement">
       <p>
@@ -288,7 +288,7 @@ export function Education({
       <Heading id="education" />
       <div className="timeline">
         {p.education.map((entry, i) => {
-          const example = i === 0 ? projects[5] : projects[1]
+          const example = projectById(i === 0 ? 'medimind' : 'bank')
           return (
             <article key={entry.name} className="study">
               <div className="study-visual">
@@ -405,7 +405,6 @@ function Constellation({ current }: { current: string }) {
     </div>
   )
 }
-const examples = [projects[4], projects[1], projects[2], projects[1], projects[5], projects[0]]
 export function Skills({ openProject }: { openProject: (project: (typeof projects)[number]) => void }) {
   const current = useReading('.skill-group')
   return (

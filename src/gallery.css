@@ -105,8 +105,8 @@
 [data-category='data'] {
   --shade: #417bba;
 }
-[data-category='desktop'] {
-  --shade: #915da2;
+[data-category='medical'] {
+  --shade: #207d82;
 }
 [data-layout='gallery'] .artwork:before {
   content: '';
@@ -176,9 +176,6 @@
 }
 [data-layout='gallery'] > article .copy .action svg {
   width: 15px;
-}
-[data-layout='gallery'] > article .copy .row + .row button:nth-child(2) {
-  display: none;
 }
 [data-layout='gallery'] > article .copy button.action {
   color: var(--accent);
@@ -357,5 +354,10 @@
   }
   #projects .work-index {
     justify-content: space-between;
+    gap: 0;
+  }
+  #projects .work-index a {
+    flex: 1;
+    min-width: 28px;
   }
 }

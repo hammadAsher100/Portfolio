@@ -1,5 +1,131 @@
 export const projects = [
   {
+    id: 'medimind',
+    category: 'medical',
+    title: 'MediMind AI',
+    subtitle: 'Healthcare platform · CNN, ANN & explainable AI',
+    badge: 'Flagship project',
+    description:
+      'I built a Django workspace that brings chest X-rays, structured risk assessments and medical reports together. A separate FastAPI service runs inference and produces visual explanations.',
+    tech: [
+      'Python',
+      'Django',
+      'FastAPI',
+      'TensorFlow',
+      'Keras',
+      'CNN',
+      'ANN',
+      'MobileNetV2',
+      'Grad-CAM',
+      'SHAP',
+      'PostgreSQL',
+      'Docker',
+      'AWS EC2',
+    ],
+    details: [
+      'An image, a table of measurements and a PDF each need a different processing path. I wanted one place to compare their results over time.',
+      'I separated the patient workspace from the model service. The project includes a MobileNetV2 CNN for X-rays and a dense ANN implementation for heart disease research.',
+      'Django workspace -> FastAPI service -> Task-specific models -> Explainability -> Patient timeline.',
+      'The X-ray pipeline can withhold a result on an unsuitable or uncertain input. The project is for education and research, with no claim of clinical validation.',
+      'Report extraction, Grad-CAM heatmaps, SHAP feature contributions, account history and service monitoring. The live environment may take a few minutes to start.',
+      'Evaluate the models on independent datasets and compare confidence thresholds across input types.',
+    ],
+    image: {
+      src: 'images/medimind.jpg',
+      alt: 'MediMind AI sign-in page with options for risk prediction, report analysis and a health assistant',
+    },
+    links: [
+      {
+        href: 'https://github.com/hammadAsher100/Medimind---Ai-powered-Healthcare-platform',
+        label: '',
+        title: 'GitHub',
+        aria: 'View MediMind AI on GitHub',
+      },
+      {
+        href: 'https://medimind-ai.online/',
+        label: '',
+        title: 'Live App',
+        aria: 'Open MediMind AI live app',
+      },
+    ],
+    actions: ['Read More', 'Architecture'],
+  },
+  {
+    id: 'alzheimer',
+    category: 'medical',
+    title: 'Alzheimer’s MRI Classifier',
+    subtitle: 'Radiology Lightbox · Model comparison UI',
+    badge: 'Interface highlight',
+    description:
+      'I designed a dark radiology workspace for exploring brain MRI slices. Visitors can try a sample, inspect four class scores and compare two models side by side.',
+    tech: ['Python', 'Streamlit', 'PyTorch', 'ConvNeXt V2', 'ResNet-18', 'MRI', 'Computer Vision'],
+    details: [
+      'A single accuracy figure hides where the two classifiers disagree across the four dataset labels.',
+      'I designed Radiology Lightbox around one scan at a time, with separate model views and a comparison screen that keeps the evaluation data close to the image.',
+      'MRI slice -> Input checks -> Model A or B -> Four class scores -> Radiology Lightbox.',
+      'On the project’s 913-image v3 test benchmark, Model A reached 80.61% accuracy and Model B reached 82.48%. These are educational benchmark results on a reused test set.',
+      'Curated demo scans, class scores, visual explanations, per-class metrics and a side-by-side comparison of ConvNeXt V2-Femto and a ResNet-18 hybrid.',
+      'Evaluate both models on an independent set with more examples of the least represented stage.',
+    ],
+    image: {
+      src: 'images/alzheimer.jpg',
+      alt: 'Radiology Lightbox showing MRI sample selection and the model comparison interface',
+    },
+    links: [
+      {
+        href: 'https://github.com/hammadAsher100/Alzheimer-prediction-model',
+        label: '',
+        title: 'GitHub',
+        aria: 'View Alzheimer’s MRI Classifier on GitHub',
+      },
+      {
+        href: 'https://alzheimer-prediction-model.streamlit.app/',
+        label: '',
+        title: 'Live App',
+        aria: 'Open Alzheimer’s MRI Classifier live app',
+      },
+    ],
+    actions: ['Read More', 'Architecture'],
+  },
+  {
+    id: 'kidney',
+    category: 'medical',
+    title: 'Kidney CT Analyzer',
+    subtitle: 'Kidney stone prediction & specialist segmentation',
+    badge: 'Computer vision',
+    description:
+      'I built a Streamlit app that classifies kidney CT slices and chooses a segmentation model for stones, cysts or tumors. The viewer pairs the original slice with a mask and a color overlay.',
+    tech: ['Python', 'PyTorch', 'Streamlit', 'ResNet-18', 'U-Net', 'U-Net++', 'YOLO11s-seg', 'Grad-CAM'],
+    details: [
+      'Predicting a class and showing which pixels belong to a predicted region are separate computer vision tasks.',
+      'A four-class ResNet-18 routes each slice to a specialist. The stone route uses a ResNet-18 U-Net, the cyst route uses YOLO11s-seg and the tumor route uses U-Net++.',
+      'CT slice -> Input verification -> ResNet-18 -> Specialist routing -> Mask and overlay.',
+      'A normal prediction skips segmentation. Other predictions use one specialist per slice and restore the mask to the source dimensions. This is an educational image-analysis project.',
+      'Bundled sample slices, class scores, input checks, zoom, downloadable masks and a separate Grad-CAM view of classifier attention.',
+      'Compare segmentation errors across specialists and test the input checks on a broader range of CT sources.',
+    ],
+    image: {
+      src: 'images/kidney.jpg',
+      alt: 'Kidney CT Analyzer interface for CT slice classification and segmentation',
+    },
+    links: [
+      {
+        href: 'https://github.com/hammadAsher100/Kidney_stone_prediction',
+        label: '',
+        title: 'GitHub',
+        aria: 'View Kidney CT Analyzer on GitHub',
+      },
+      {
+        href: 'https://kidneystoneprediction.streamlit.app/',
+        label: '',
+        title: 'Live App',
+        aria: 'Open Kidney CT Analyzer live app',
+      },
+    ],
+    actions: ['Read More', 'Architecture'],
+  },
+  {
+    id: 'tartarus',
     category: 'ai',
     details: [
       'Sensor anomaly review often fails when a single model has blind spots.',
@@ -30,6 +156,7 @@ export const projects = [
     actions: ['Read More', 'Architecture'],
   },
   {
+    id: 'bank',
     category: 'mlops',
     details: [
       'Bank campaign teams need reliable subscription predictions and model governance.',
@@ -77,6 +204,7 @@ export const projects = [
     actions: ['Read More', 'Architecture'],
   },
   {
+    id: 'medicore',
     category: 'web',
     details: [
       'Hospital operations need role-specific workflows with appointment and inventory control.',
@@ -113,6 +241,7 @@ export const projects = [
     actions: ['Read More', 'Architecture'],
   },
   {
+    id: 'weather',
     category: 'data',
     details: [
       'Weather and financial signals are fragmented across APIs and hard to compare quickly.',
@@ -149,6 +278,7 @@ export const projects = [
     actions: ['Read More', 'Architecture'],
   },
   {
+    id: 'cinema',
     category: 'web',
     details: [
       'Cinema visitors need a quick way to inspect showtimes and seat context.',
@@ -184,34 +314,17 @@ export const projects = [
     tech: ['HTML', 'CSS', 'JavaScript', 'Fetch API', 'JSON'],
     actions: ['Read More', 'Architecture'],
   },
-  {
-    category: 'desktop',
-    details: [
-      'Users need a simple desktop utility for compressing files and folders.',
-      'Implemented Huffman coding with a Windows Forms interface for compression and decompression.',
-      'WinForms UI -> file selector -> Huffman encoder/decoder -> .huf archive output.',
-      'Demonstrates applied data structures in a practical desktop workflow.',
-      'File compression, folder handling, decompression, data structure implementation.',
-      'Add drag-and-drop, compression analytics, and batch progress reporting.',
-    ],
-    badge: '',
-    image: {
-      src: 'images/zipit.png',
-      alt: 'ZipIT-Smart file compression system preview',
-    },
-    links: [
-      {
-        href: 'https://github.com/Samiullahbaig661/ZipIt-Smart',
-        label: '',
-        title: 'GitHub',
-        aria: 'View ZipIT-Smart on GitHub',
-      },
-    ],
-    title: 'ZipIT-Smart',
-    subtitle: 'File Compression & Decompression System',
-    description:
-      'Windows Forms application built in C# (.NET 10) that compresses and decompresses files, images, and folders using Huffman coding for efficient storage. Features a simple UI for selecting files/folders and automatically handles compressed .huf archives.',
-    tech: ['C#', '.NET 10', 'Huffman Coding', 'Data Structures', 'Windows Forms'],
-    actions: ['Read More', 'Architecture'],
-  },
 ] as const
+
+export function projectById(id: (typeof projects)[number]['id']) {
+  return projects.find((project) => project.id === id)!
+}
+
+export const skillExamples = [
+  projectById('cinema'),
+  projectById('alzheimer'),
+  projectById('medicore'),
+  projectById('bank'),
+  projectById('medimind'),
+  projectById('tartarus'),
+]

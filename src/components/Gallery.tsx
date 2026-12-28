@@ -13,6 +13,9 @@ import { Terminal } from './Terminal'
 import { ProjectLab } from './ProjectLab'
 
 type Project = (typeof projects)[number]
+function categoryLabel(project: Project) {
+  return project.category === 'medical' ? 'Medical AI' : project.category
+}
 function changeView(change: () => void) {
   if (document.startViewTransition && !document.documentElement.classList.contains('paused')) {
     document.startViewTransition(() => flushSync(change))
@@ -74,8 +77,8 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
   const id = (p: Project) => 'work-' + (projects.indexOf(p) + 1)
   const filtered = projects.filter(
     (p) =>
-      (filter === 'all' || p.category === filter) &&
-      [p.title, p.description, p.subtitle, p.category, ...p.tech, ...p.details]
+      (filter === 'all' || p.category === filter || (filter === 'ai' && p.category === 'medical')) &&
+      [p.title, p.description, p.subtitle, categoryLabel(p), ...p.tech, ...p.details]
         .join(' ')
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -148,7 +151,9 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
       dialog.current.scrollTop = 0
       if (heading)
         requestAnimationFrame(() =>
-          document.getElementById('detail-' + heading)?.scrollIntoView({ block: 'center' }),
+          document
+            .getElementById(heading === 'Architecture' ? 'project-flow' : 'detail-' + heading)
+            ?.scrollIntoView({ block: 'center' }),
         )
     })
   }
@@ -247,7 +252,8 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
               <span>
                 {String(i + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}
               </span>{' '}
-              {p.category}
+              {categoryLabel(p)}
+              {grid && p.id === 'medimind' && ' · Flagship'}
             </div>
             <button
               className="artwork"
@@ -329,7 +335,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
                 {...dimensions[selected.image.src]}
               />
               <div>
-                <span className="mono">{selected.category}</span>
+                <span className="mono">{categoryLabel(selected)}</span>
                 <Panel project={selected} />
                 <button
                   className="action"

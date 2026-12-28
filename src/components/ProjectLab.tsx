@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { projects } from '../data/projects'
-import { huffman } from '../lib/huffman'
 
 function Choice({
   labels,
@@ -189,41 +188,258 @@ function CinemaSeats() {
     </>
   )
 }
-function Zip() {
-  const [value, set] = useState('ABRACADABRA')
-  const { edges, nodes, bits, codes } = huffman(value)
+function MediMind() {
+  const [task, choose] = useState(0)
+  const [overlay, toggle] = useState(true)
   return (
     <>
-      <label>
-        Text to encode · up to 12 characters
-        <input maxLength={12} value={value} onChange={(e) => set(e.target.value)} />
-      </label>
-      {value && (
-        <>
-          <svg className="code-tree" aria-hidden viewBox="0 0 400 165">
-            {edges.map(([a, b], i) => (
-              <path d={'M' + a + ' L' + b} key={i} stroke="#73e6eb" />
-            ))}
-            {nodes.map(({ x, y, label }, i) => (
-              <g key={i} transform={'translate(' + x + ' ' + y + ')'}>
-                <circle r={label ? 11 : 4} fill={label ? '#164665' : '#73e6eb'} />
-                <text y="4" textAnchor="middle" fill="white">
-                  {label}
-                </text>
+      <Choice labels={['X-ray CNN', 'Heart ANN', 'Report OCR']} selected={task} choose={choose} />
+      <svg
+        key={task}
+        className="model-view"
+        viewBox="0 0 360 154"
+        fill="none"
+        stroke="currentColor"
+        aria-hidden
+      >
+        {task === 0 ? (
+          <g>
+            <defs>
+              <radialGradient id="lung-light">
+                <stop stopColor="white" />
+                <stop offset=".38" stopColor="#70fbfd" />
+                <stop offset="1" stopColor="#0acaff" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            {[-1, 1].map((sign) => (
+              <g key={sign} transform={'translate(180 0) scale(' + sign + ' 1)'}>
+                <path d="M11 80C10 22 36 6 52 25S95 123 72 135Q51 145 17 119Z" fill="#1d728455" />
+                <path d="M0 4V54L32 86M16 70L46 61M23 78L25 100" strokeWidth="3" />
+                {Array.from({ length: 7 }, (_, i) => (
+                  <path key={i} d={'M4 ' + (30 + i * 13) + 'q52 -19 81 12'} opacity=".43" />
+                ))}
               </g>
             ))}
-          </svg>
-          <div role="status">
-            <b>{bits} bits</b> · encoded payload<p>{codes.join('　')}</p>
-          </div>
-        </>
+            {overlay && <circle cx="224" cy="98" r="38" fill="url(#lung-light)" stroke="none" />}
+          </g>
+        ) : task === 1 ? (
+          <g>
+            {[5, 7, 4, 1].map((count, i) => (
+              <g key={i}>
+                {Array.from({ length: count }, (_, j) => {
+                  const y = 77 + (j - (count - 1) / 2) * 20,
+                    x = 52 + i * 86
+                  const next = [7, 4, 1, 0][i]
+                  return (
+                    <g key={j}>
+                      {Array.from({ length: next }, (_, k) => (
+                        <line
+                          key={k}
+                          x1={x}
+                          y1={y}
+                          x2={x + 86}
+                          y2={77 + (k - (next - 1) / 2) * 20}
+                          opacity=".3"
+                        />
+                      ))}
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r={i === 3 ? 10 : 5}
+                        fill={i === 3 ? 'currentColor' : '#075670'}
+                      />
+                    </g>
+                  )
+                })}
+              </g>
+            ))}
+          </g>
+        ) : (
+          <g>
+            <rect x="84" y="10" width="102" height="134" rx="8" fill="#104258" />
+            {Array.from({ length: 6 }, (_, i) => (
+              <path
+                key={i}
+                d={'M101 ' + (30 + i * 18) + 'h' + (i % 3 === 0 ? 32 : 66)}
+                strokeWidth="4"
+              />
+            ))}
+            <path d="M187 74h43l-8 -8m8 8l-8 8" />
+            <path d="M241 46h52M241 72h39M241 98h54" strokeWidth="6" />
+          </g>
+        )}
+      </svg>
+      <div role="status">
+        <b>
+          {['MobileNetV2 · Grad-CAM', 'Dense network · 64 → 32 → 1', 'Document → extracted text'][task]}
+        </b>
+        <p>
+          {
+            [
+              overlay
+                ? 'The light shows which region influenced a sample classification.'
+                : 'Turn on the heatmap to see where the model focused.',
+              'The project’s research ANN passes encoded features through two hidden layers and a sigmoid output.',
+              'The report workflow extracts text from a PDF or image before comparing it with earlier reports.',
+            ][task]
+          }
+        </p>
+      </div>
+      {task === 0 && (
+        <button onClick={() => toggle(!overlay)}>{overlay ? 'Hide heatmap' : 'Show heatmap'}</button>
       )}
     </>
   )
 }
+function Kidney() {
+  const [route, choose] = useState(0)
+  const [opacity, set] = useState(76)
+  return (
+    <>
+      <Choice labels={['Stone', 'Cyst', 'Tumor', 'Normal']} selected={route} choose={choose} />
+      <svg className="model-view" viewBox="0 0 360 154" fill="none" stroke="currentColor" aria-hidden>
+        <ellipse cx="180" cy="77" rx="133" ry="70" fill="#07121d" stroke="#80a1b3" />
+        <ellipse cx="180" cy="77" rx="124" ry="62" stroke="#4a657b" strokeWidth="4" />
+        {[-1, 1].map((sign) => (
+          <g key={sign} transform={'translate(180 0) scale(' + sign + ' 1)'}>
+            <path d="M19 49Q40 3 88 45Q131 88 92 92Q63 93 19 49Z" fill="#395268" stroke="#5b778c" />
+            <path
+              d="M39 91C16 95 35 124 63 117C98 110 84 60 60 79Q51 88 39 91Z"
+              fill="#a3bccb"
+              stroke="#f8feff"
+            />
+            <path d="M40 97Q64 97 65 85Q72 104 43 109" fill="#506876" stroke="#48697e" />
+          </g>
+        ))}
+        <circle cx="180" cy="104" r="16" fill="#bdd1dd" stroke="#48697e" />
+        {route < 3 && (
+          <g key={route} opacity={opacity / 100} fill="#00eefd" stroke="white">
+            {route === 0 ? (
+              <circle cx="237" cy="100" r="5" />
+            ) : route === 1 ? (
+              <circle cx="115" cy="92" r="12" />
+            ) : (
+              <path d="M222 96q7 -18 18 -5t-2 21t-16 -16" />
+            )}
+          </g>
+        )}
+      </svg>
+      <div role="status">
+        <b>
+          {
+            [
+              'Stone → ResNet-18 U-Net',
+              'Cyst → YOLO11s-seg',
+              'Tumor → U-Net++',
+              'Normal → Skip segmentation',
+            ][route]
+          }
+        </b>
+        <p>
+          {route === 3
+            ? 'No specialist model runs on this path.'
+            : 'The selected specialist returns a mask at the original image size.'}
+        </p>
+      </div>
+      {route !== 3 && (
+        <Dial label="Overlay opacity" value={opacity} min={0} max={100} set={set} unit="%" />
+      )}
+    </>
+  )
+}
+function Lightbox() {
+  const [metric, choose] = useState(0)
+  const [stage, pick] = useState(0)
+  const scores = [
+    [[80.61, 82.48]],
+    [
+      [86.7, 89.1],
+      [71.9, 74.4],
+      [79.7, 78.1],
+      [100, 100],
+    ],
+    [
+      [85.8, 87.8],
+      [75.4, 77.5],
+      [73.6, 74.3],
+      [100, 100],
+    ],
+  ]
+  const values = scores[metric][metric === 0 ? 0 : stage]
+  return (
+    <>
+      <Choice labels={['Accuracy', 'Recall', 'F1 score']} selected={metric} choose={choose} />
+      {metric !== 0 && (
+        <Choice
+          labels={['Non-demented', 'Very mild', 'Mild', 'Moderate']}
+          selected={stage}
+          choose={pick}
+        />
+      )}
+      <div className="comparison" role="status">
+        {['A · ConvNeXt V2-Femto', 'B · Hybrid ResNet-18'].map((label, i) => (
+          <div key={label}>
+            <div>
+              {label} <b>{values[i]}%</b>
+            </div>
+            <div className="score">
+              <i style={{ width: values[i] + '%' }} />
+            </div>
+          </div>
+        ))}
+        <p>
+          {metric === 0
+            ? 'Accuracy across all 913 test images.'
+            : stage === 3
+              ? 'Only eight test images carried this label.'
+              : metric === 1
+                ? 'Recall measures the share of images with the selected label that the model found.'
+                : 'F1 combines precision and recall for the selected label.'}
+        </p>
+      </div>
+      <p>v3 · Results on the project’s reused test set.</p>
+    </>
+  )
+}
+const labs = {
+  medimind: [
+    MediMind,
+    'Explore MediMind',
+    null,
+    [
+      'Choose an assessment, an X-ray or a document in the authenticated workspace.',
+      'Send the request to the dedicated inference service.',
+      'Route each input to its own model or document processor.',
+      'Show Grad-CAM for the X-ray model or feature contributions for supported tabular models.',
+      'Review saved results in chronological order.',
+    ],
+  ],
+  alzheimer: [
+    Lightbox,
+    'Compare MRI models',
+    null,
+    [
+      'Choose a bundled sample or a single image in the app.',
+      'Check the model version, input size and label order before inference.',
+      'Run ConvNeXt V2-Femto or the hybrid that combines it with ResNet-18.',
+      'Compute a probability for each of the four dataset labels.',
+      'Inspect the scan, model responses and evaluation tables side by side.',
+    ],
+  ],
+  kidney: [
+    Kidney,
+    'Route a CT slice',
+    null,
+    [
+      'Start with an example CT slice.',
+      'Check the file format, dimensions and appearance.',
+      'Classify the image into one of four categories.',
+      'Use the matching segmentation network or skip segmentation for a normal prediction.',
+      'Return an indexed mask and show it over the original slice.',
+    ],
+  ],
 
-const labs = [
-  [
+  tartarus: [
     Sensor,
     'Sensor debate',
     ['Sensor input', 'Binary parser', 'AI agents', 'Debate', 'Anomaly verdict', 'Evidence'],
@@ -236,7 +452,7 @@ const labs = [
       'Record the reasons in a report.',
     ],
   ],
-  [
+  bank: [
     Pipeline,
     'Deployment gate',
     null,
@@ -249,7 +465,7 @@ const labs = [
       'Explore the prediction in a web app.',
     ],
   ],
-  [
+  medicore: [
     Clinic,
     'Hospital desk',
     null,
@@ -260,7 +476,7 @@ const labs = [
       'Serve the Flask application.',
     ],
   ],
-  [
+  weather: [
     Markets,
     'Seven days of data',
     null,
@@ -271,7 +487,7 @@ const labs = [
       'Serve interactive charts.',
     ],
   ],
-  [
+  cinema: [
     CinemaSeats,
     'Select a screening',
     null,
@@ -282,21 +498,10 @@ const labs = [
       'Highlight seats in the browser.',
     ],
   ],
-  [
-    Zip,
-    'Huffman tree',
-    null,
-    [
-      'Start a compression or extraction task.',
-      'Choose a file or folder.',
-      'Assign shorter codes to frequent symbols.',
-      'Store the compressed bitstream and decoding information.',
-    ],
-  ],
-] as const
+} as const
 
 export function ProjectLab({ project }: { project: (typeof projects)[number] }) {
-  const [demo, label, override, notes] = labs[projects.indexOf(project)]
+  const [demo, label, override, notes] = labs[project.id]
   const [step, pick] = useState(0)
   const nodes = override ?? project.details[2].replace(/\.$/, '').split(' -> ')
   const Demo = demo
@@ -304,12 +509,20 @@ export function ProjectLab({ project }: { project: (typeof projects)[number] }) 
     <div className="lab" id="lab">
       <div className="experiment">
         <span className="mono">
-          Interactive demo · {Demo === Zip ? 'Local input' : 'Simulated data'}
+          Interactive demo ·{' '}
+          {project.id === 'alzheimer'
+            ? 'Published benchmark'
+            : project.category === 'medical'
+              ? 'Illustration'
+              : 'Simulated data'}
         </span>
         <h3>{label}</h3>
         <Demo />
+        {project.category === 'medical' && (
+          <p className="education-only">Educational display only. No medical assessment.</p>
+        )}
       </div>
-      <div className="pipeline">
+      <div className="pipeline" id="project-flow">
         <span className="mono">Architecture · Select a step</span>
         {nodes.map((name, i) => (
           <button key={name} aria-pressed={i === step} onClick={() => pick(i)}>

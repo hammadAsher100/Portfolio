@@ -92,7 +92,7 @@
       "projects": {
         "title": "Featured Projects",
         "number": "05.",
-        "subtitle": "Searchable, filterable case studies across AI, MLOps, data engineering, web apps, and desktop software."
+        "subtitle": "Explore eight projects across medical imaging, agentic AI, MLOps, data engineering and web development. Each case study includes an interactive demo."
       },
       "tech-stack": {
         "title": "Tech Stack",
@@ -148,7 +148,7 @@
       ],
       "print": "Print Resume",
       "proof": [
-        "6+ shipped projects",
+        "8+ shipped projects",
         "2 competition wins",
         "3.63 CGPA"
       ],
@@ -200,7 +200,7 @@
         "Seeking an internship in software engineering or AI/ML engineering."
       ],
       "stats": [
-        "6+ Projects Built",
+        "8+ Projects Built",
         "2 Competition Wins",
         "15+ Technologies",
         "MLOps & AI"
@@ -447,8 +447,8 @@
         "label": "Data Science"
       },
       {
-        "value": "desktop",
-        "label": "Desktop"
+        "value": "medical",
+        "label": "Medical AI"
       }
     ],
     "search": "Search projects, tech, or outcomes",
@@ -586,6 +586,155 @@
     },
     "projects": [
       {
+        "id": "medimind",
+        "category": "medical",
+        "title": "MediMind AI",
+        "subtitle": "Healthcare platform · CNN, ANN & explainable AI",
+        "badge": "Flagship project",
+        "description": "I built a Django workspace that brings chest X-rays, structured risk assessments and medical reports together. A separate FastAPI service runs inference and produces visual explanations.",
+        "tech": [
+          "Python",
+          "Django",
+          "FastAPI",
+          "TensorFlow",
+          "Keras",
+          "CNN",
+          "ANN",
+          "MobileNetV2",
+          "Grad-CAM",
+          "SHAP",
+          "PostgreSQL",
+          "Docker",
+          "AWS EC2"
+        ],
+        "details": [
+          "An image, a table of measurements and a PDF each need a different processing path. I wanted one place to compare their results over time.",
+          "I separated the patient workspace from the model service. The project includes a MobileNetV2 CNN for X-rays and a dense ANN implementation for heart disease research.",
+          "Django workspace -> FastAPI service -> Task-specific models -> Explainability -> Patient timeline.",
+          "The X-ray pipeline can withhold a result on an unsuitable or uncertain input. The project is for education and research, with no claim of clinical validation.",
+          "Report extraction, Grad-CAM heatmaps, SHAP feature contributions, account history and service monitoring. The live environment may take a few minutes to start.",
+          "Evaluate the models on independent datasets and compare confidence thresholds across input types."
+        ],
+        "image": {
+          "src": "images/medimind.jpg",
+          "alt": "MediMind AI sign-in page with options for risk prediction, report analysis and a health assistant"
+        },
+        "links": [
+          {
+            "href": "https://github.com/hammadAsher100/Medimind---Ai-powered-Healthcare-platform",
+            "label": "",
+            "title": "GitHub",
+            "aria": "View MediMind AI on GitHub"
+          },
+          {
+            "href": "https://medimind-ai.online/",
+            "label": "",
+            "title": "Live App",
+            "aria": "Open MediMind AI live app"
+          }
+        ],
+        "actions": [
+          "Read More",
+          "Architecture"
+        ]
+      },
+      {
+        "id": "alzheimer",
+        "category": "medical",
+        "title": "Alzheimer’s MRI Classifier",
+        "subtitle": "Radiology Lightbox · Model comparison UI",
+        "badge": "Interface highlight",
+        "description": "I designed a dark radiology workspace for exploring brain MRI slices. Visitors can try a sample, inspect four class scores and compare two models side by side.",
+        "tech": [
+          "Python",
+          "Streamlit",
+          "PyTorch",
+          "ConvNeXt V2",
+          "ResNet-18",
+          "MRI",
+          "Computer Vision"
+        ],
+        "details": [
+          "A single accuracy figure hides where the two classifiers disagree across the four dataset labels.",
+          "I designed Radiology Lightbox around one scan at a time, with separate model views and a comparison screen that keeps the evaluation data close to the image.",
+          "MRI slice -> Input checks -> Model A or B -> Four class scores -> Radiology Lightbox.",
+          "On the project’s 913-image v3 test benchmark, Model A reached 80.61% accuracy and Model B reached 82.48%. These are educational benchmark results on a reused test set.",
+          "Curated demo scans, class scores, visual explanations, per-class metrics and a side-by-side comparison of ConvNeXt V2-Femto and a ResNet-18 hybrid.",
+          "Evaluate both models on an independent set with more examples of the least represented stage."
+        ],
+        "image": {
+          "src": "images/alzheimer.jpg",
+          "alt": "Radiology Lightbox showing MRI sample selection and the model comparison interface"
+        },
+        "links": [
+          {
+            "href": "https://github.com/hammadAsher100/Alzheimer-prediction-model",
+            "label": "",
+            "title": "GitHub",
+            "aria": "View Alzheimer’s MRI Classifier on GitHub"
+          },
+          {
+            "href": "https://alzheimer-prediction-model.streamlit.app/",
+            "label": "",
+            "title": "Live App",
+            "aria": "Open Alzheimer’s MRI Classifier live app"
+          }
+        ],
+        "actions": [
+          "Read More",
+          "Architecture"
+        ]
+      },
+      {
+        "id": "kidney",
+        "category": "medical",
+        "title": "Kidney CT Analyzer",
+        "subtitle": "Kidney stone prediction & specialist segmentation",
+        "badge": "Computer vision",
+        "description": "I built a Streamlit app that classifies kidney CT slices and chooses a segmentation model for stones, cysts or tumors. The viewer pairs the original slice with a mask and a color overlay.",
+        "tech": [
+          "Python",
+          "PyTorch",
+          "Streamlit",
+          "ResNet-18",
+          "U-Net",
+          "U-Net++",
+          "YOLO11s-seg",
+          "Grad-CAM"
+        ],
+        "details": [
+          "Predicting a class and showing which pixels belong to a predicted region are separate computer vision tasks.",
+          "A four-class ResNet-18 routes each slice to a specialist. The stone route uses a ResNet-18 U-Net, the cyst route uses YOLO11s-seg and the tumor route uses U-Net++.",
+          "CT slice -> Input verification -> ResNet-18 -> Specialist routing -> Mask and overlay.",
+          "A normal prediction skips segmentation. Other predictions use one specialist per slice and restore the mask to the source dimensions. This is an educational image-analysis project.",
+          "Bundled sample slices, class scores, input checks, zoom, downloadable masks and a separate Grad-CAM view of classifier attention.",
+          "Compare segmentation errors across specialists and test the input checks on a broader range of CT sources."
+        ],
+        "image": {
+          "src": "images/kidney.jpg",
+          "alt": "Kidney CT Analyzer interface for CT slice classification and segmentation"
+        },
+        "links": [
+          {
+            "href": "https://github.com/hammadAsher100/Kidney_stone_prediction",
+            "label": "",
+            "title": "GitHub",
+            "aria": "View Kidney CT Analyzer on GitHub"
+          },
+          {
+            "href": "https://kidneystoneprediction.streamlit.app/",
+            "label": "",
+            "title": "Live App",
+            "aria": "Open Kidney CT Analyzer live app"
+          }
+        ],
+        "actions": [
+          "Read More",
+          "Architecture"
+        ]
+      },
+      {
+        "id": "tartarus",
         "category": "ai",
         "details": [
           "Sensor anomaly review often fails when a single model has blind spots.",
@@ -624,6 +773,7 @@
         ]
       },
       {
+        "id": "bank",
         "category": "mlops",
         "details": [
           "Bank campaign teams need reliable subscription predictions and model governance.",
@@ -673,6 +823,7 @@
         ]
       },
       {
+        "id": "medicore",
         "category": "web",
         "details": [
           "Hospital operations need role-specific workflows with appointment and inventory control.",
@@ -720,6 +871,7 @@
         ]
       },
       {
+        "id": "weather",
         "category": "data",
         "details": [
           "Weather and financial signals are fragmented across APIs and hard to compare quickly.",
@@ -766,6 +918,7 @@
         ]
       },
       {
+        "id": "cinema",
         "category": "web",
         "details": [
           "Cinema visitors need a quick way to inspect showtimes and seat context.",
@@ -803,44 +956,6 @@
           "JavaScript",
           "Fetch API",
           "JSON"
-        ],
-        "actions": [
-          "Read More",
-          "Architecture"
-        ]
-      },
-      {
-        "category": "desktop",
-        "details": [
-          "Users need a simple desktop utility for compressing files and folders.",
-          "Implemented Huffman coding with a Windows Forms interface for compression and decompression.",
-          "WinForms UI -> file selector -> Huffman encoder/decoder -> .huf archive output.",
-          "Demonstrates applied data structures in a practical desktop workflow.",
-          "File compression, folder handling, decompression, data structure implementation.",
-          "Add drag-and-drop, compression analytics, and batch progress reporting."
-        ],
-        "badge": "",
-        "image": {
-          "src": "images/zipit.png",
-          "alt": "ZipIT-Smart file compression system preview"
-        },
-        "links": [
-          {
-            "href": "https://github.com/Samiullahbaig661/ZipIt-Smart",
-            "label": "",
-            "title": "GitHub",
-            "aria": "View ZipIT-Smart on GitHub"
-          }
-        ],
-        "title": "ZipIT-Smart",
-        "subtitle": "File Compression & Decompression System",
-        "description": "Windows Forms application built in C# (.NET 10) that compresses and decompresses files, images, and folders using Huffman coding for efficient storage. Features a simple UI for selecting files/folders and automatically handles compressed .huf archives.",
-        "tech": [
-          "C#",
-          ".NET 10",
-          "Huffman Coding",
-          "Data Structures",
-          "Windows Forms"
         ],
         "actions": [
           "Read More",
@@ -1151,7 +1266,6 @@
     "images/Tatrus.png": "717e3b85f787b22f63d405a73ab90cbe90575b3f0fd75b1f5696c2c94f0c2ca9",
     "images/Techathon 2.0 - Winner.jpg": "09986de279cd87394c977d073710d23cdb07aceab4a2640978867733d631cb63",
     "images/Weather-Finance.png": "3a13048fdc2a7c065db008d1a72c7035b6bf0bf08784a11fa6380d3cd415b42b",
-    "images/zipit.png": "f196b80ab7cda327f31f32e5ca33a4d20ca2c41c774989324984ee96aacbcc49",
     "certificates/Buds_AgenticAi.png": "253090d2a63232adcbb9af9bfc6bb127f800d7dd38ffe4a0807d7e172a20d87e",
     "certificates/BUDS_Idea_pitching.png": "0ea0ebdf5282fa00fa123fc9328a6b98a32a901963260a3b9cb5f720cf1838c1",
     "certificates/DataCamp_FastApi.png": "8180e8919c2a9ac590d40e09069ee4286f126b409604bb44112512d38dfa49b7",
@@ -1166,7 +1280,10 @@
     "Hammad_Asher_Resume.pdf": "1e7f5a4181ebad70f9a798eb34bc889fac7b08b07d371d394f62dd4ffb758e4a",
     "images/QueryQuest-award.jpeg": "56f88dfebc9aaeeda0bf71e4b14223d62a41b973fb9931fbf4eade23e37b32d6",
     "certificates/SMIT_certificate.jpg": "ef7d78d484297a196b74b7e744d3596750f9cafafcf333048b7126d80777032c",
-    "audio/ocean.mp3": "68cd94cdf360945f187e59ce583e45f7cd24dbf70e1cefac30b02e23a36035ed"
+    "audio/ocean.mp3": "68cd94cdf360945f187e59ce583e45f7cd24dbf70e1cefac30b02e23a36035ed",
+    "images/medimind.jpg": "3fef213cb0699e25031d6497c026c3c52f7b8858f7b916be65ce170b117ccc69",
+    "images/alzheimer.jpg": "958d99968d3df628d6c88f2791e577e9065367e682c40c1a7863cba4b04a3218",
+    "images/kidney.jpg": "979cffcc67a8a3dd7ffda870809781468578fbdcf43bde38d0e5a08a3271d066"
   },
   "text": [
     "Skip to main content",
@@ -1193,7 +1310,7 @@
     "View Projects",
     "Download Resume",
     "Print Resume",
-    "6+",
+    "8+",
     "shipped projects",
     "2",
     "competition wins",
@@ -1240,7 +1357,7 @@
     "Bahria University Karachi",
     "(2024–2028) building hands-on projects in full-stack development, MLOps pipelines, and machine learning engineering. My work spans end-to-end MLOps workflows, real-time ETL dashboards, and role-based web applications.",
     "Seeking an internship in software engineering or AI/ML engineering.",
-    "6+",
+    "8+",
     "Projects Built",
     "2",
     "Competition Wins",
@@ -1368,14 +1485,75 @@
     "Analytical Thinking",
     "05.",
     "Featured Projects",
-    "Searchable, filterable case studies across AI, MLOps, data engineering, web apps, and desktop software.",
+    "Explore eight projects across medical imaging, agentic AI, MLOps, data engineering and web development. Each case study includes an interactive demo.",
     "All",
     "AI",
     "MLOps",
     "Web",
     "Data Science",
-    "Desktop",
+    "Medical AI",
     "1st Place — Techathon 2.0",
+    "MediMind AI",
+    "Healthcare platform · CNN, ANN & explainable AI",
+    "I built a Django workspace that brings chest X-rays, structured risk assessments and medical reports together. A separate FastAPI service runs inference and produces visual explanations.",
+    "Python",
+    "Django",
+    "FastAPI",
+    "TensorFlow",
+    "Keras",
+    "CNN",
+    "ANN",
+    "MobileNetV2",
+    "Grad-CAM",
+    "SHAP",
+    "PostgreSQL",
+    "Docker",
+    "AWS EC2",
+    "An image, a table of measurements and a PDF each need a different processing path. I wanted one place to compare their results over time.",
+    "I separated the patient workspace from the model service. The project includes a MobileNetV2 CNN for X-rays and a dense ANN implementation for heart disease research.",
+    "Django workspace -> FastAPI service -> Task-specific models -> Explainability -> Patient timeline.",
+    "The X-ray pipeline can withhold a result on an unsuitable or uncertain input. The project is for education and research, with no claim of clinical validation.",
+    "Report extraction, Grad-CAM heatmaps, SHAP feature contributions, account history and service monitoring. The live environment may take a few minutes to start.",
+    "Evaluate the models on independent datasets and compare confidence thresholds across input types.",
+    "Read More",
+    "Architecture",
+    "Alzheimer’s MRI Classifier",
+    "Radiology Lightbox · Model comparison UI",
+    "I designed a dark radiology workspace for exploring brain MRI slices. Visitors can try a sample, inspect four class scores and compare two models side by side.",
+    "Python",
+    "Streamlit",
+    "PyTorch",
+    "ConvNeXt V2",
+    "ResNet-18",
+    "MRI",
+    "Computer Vision",
+    "A single accuracy figure hides where the two classifiers disagree across the four dataset labels.",
+    "I designed Radiology Lightbox around one scan at a time, with separate model views and a comparison screen that keeps the evaluation data close to the image.",
+    "MRI slice -> Input checks -> Model A or B -> Four class scores -> Radiology Lightbox.",
+    "On the project’s 913-image v3 test benchmark, Model A reached 80.61% accuracy and Model B reached 82.48%. These are educational benchmark results on a reused test set.",
+    "Curated demo scans, class scores, visual explanations, per-class metrics and a side-by-side comparison of ConvNeXt V2-Femto and a ResNet-18 hybrid.",
+    "Evaluate both models on an independent set with more examples of the least represented stage.",
+    "Read More",
+    "Architecture",
+    "Kidney CT Analyzer",
+    "Kidney stone prediction & specialist segmentation",
+    "I built a Streamlit app that classifies kidney CT slices and chooses a segmentation model for stones, cysts or tumors. The viewer pairs the original slice with a mask and a color overlay.",
+    "Python",
+    "PyTorch",
+    "Streamlit",
+    "ResNet-18",
+    "U-Net",
+    "U-Net++",
+    "YOLO11s-seg",
+    "Grad-CAM",
+    "Predicting a class and showing which pixels belong to a predicted region are separate computer vision tasks.",
+    "A four-class ResNet-18 routes each slice to a specialist. The stone route uses a ResNet-18 U-Net, the cyst route uses YOLO11s-seg and the tumor route uses U-Net++.",
+    "CT slice -> Input verification -> ResNet-18 -> Specialist routing -> Mask and overlay.",
+    "A normal prediction skips segmentation. Other predictions use one specialist per slice and restore the mask to the source dimensions. This is an educational image-analysis project.",
+    "Bundled sample slices, class scores, input checks, zoom, downloadable masks and a separate Grad-CAM view of classifier attention.",
+    "Compare segmentation errors across specialists and test the input checks on a broader range of CT sources.",
+    "Read More",
+    "Architecture",
     "Tartarus Dialectic Engine",
     "Agentic AI Anomaly Detection System",
     "A 4-stage multi-agent AI pipeline where each sensor node runs as an independent GPT-4o Cognitive Entity participating in Autonomous Adversarial Dialectic rounds. Includes prompt injection defence and .pyc binary parser using Python's marshal module.",
@@ -1435,16 +1613,6 @@
     "JavaScript",
     "Fetch API",
     "JSON",
-    "Read More",
-    "Architecture",
-    "ZipIT-Smart",
-    "File Compression & Decompression System",
-    "Windows Forms application built in C# (.NET 10) that compresses and decompresses files, images, and folders using Huffman coding for efficient storage. Features a simple UI for selecting files/folders and automatically handles compressed .huf archives.",
-    "C#",
-    ".NET 10",
-    "Huffman Coding",
-    "Data Structures",
-    "Windows Forms",
     "Read More",
     "Architecture",
     "06.",
@@ -1642,7 +1810,6 @@
     "https://weatherfinancedashboard.streamlit.app/",
     "https://github.com/hammadAsher100/Movie-Theater-Website",
     "https://hammadasher100.github.io/Movie-Theater-Website/",
-    "https://github.com/Samiullahbaig661/ZipIt-Smart",
     "certificates/IdeaPitching_offerLetter.png",
     "certificates/Tecathon_Team_Winning_certificate.png",
     "certificates/ProCom_TheHeist.png",
@@ -1660,6 +1827,12 @@
     "https://github.com/hammadAsher100",
     "images/QueryQuest-award.jpeg",
     "https://supercomp.bucis.org/tracks/query-quest",
-    "certificates/SMIT_certificate.jpg"
+    "certificates/SMIT_certificate.jpg",
+    "https://github.com/hammadAsher100/Medimind---Ai-powered-Healthcare-platform",
+    "https://medimind-ai.online/",
+    "https://github.com/hammadAsher100/Alzheimer-prediction-model",
+    "https://alzheimer-prediction-model.streamlit.app/",
+    "https://github.com/hammadAsher100/Kidney_stone_prediction",
+    "https://kidneystoneprediction.streamlit.app/"
   ]
 }
