@@ -14,6 +14,7 @@ import { Preloader } from './Preloader'
 import { journey } from '../lib/journey'
 import { useJourney } from '../hooks/useJourney'
 import cover from '../cover.webp'
+import ocean from '../ocean.webp'
 import figure from '../freefall.webp'
 import { assets, compact, motion } from '../config'
 const Progress = lazy(() => import('../scenes/Progress'))
@@ -73,7 +74,11 @@ export function Cinema() {
       return
     }
     if (compact || started || warm) return
-    const timer = setTimeout(() => warmUp(true), 3200)
+    const prepare = () => {
+      if (!document.querySelector('dialog[open]')) warmUp(true)
+      else timer = setTimeout(prepare, 500)
+    }
+    let timer = setTimeout(prepare, 3200)
     return () => clearTimeout(timer)
   }, [active, started, warm])
   const probeNow = active && (warm || started)
@@ -136,12 +141,36 @@ export function Cinema() {
       },
       { capture: true, signal: controller.signal },
     )
-    const events = ['wheel', 'touchmove', 'scroll', 'keydown']
-    events.forEach((event) => window.addEventListener(event, begin, { passive: true }))
+    // Resolve one off-screen chapter per frame while the visitor reads the cover.
+    // Keep the synchronous fallback for immediate jumps and browser find.
+    const next = () => {
+      const chapter = document.querySelector('main .chapter:not(.prepared)')
+      if (!chapter) return
+      chapter.classList.add('prepared')
+      frame = requestAnimationFrame(next)
+    }
+    let frame = 0
+    const prepare = setTimeout(() => {
+      const image = new Image()
+      image.fetchPriority = 'low'
+      image.src = ocean
+      void image.decode().catch(() => {})
+      frame = requestAnimationFrame(next)
+    }, 380)
+    for (const event of ['wheel', 'touchmove', 'scroll']) {
+      window.addEventListener(
+        event,
+        () => {
+          if (!document.querySelector('dialog[open]')) begin()
+        },
+        { passive: true, signal: controller.signal },
+      )
+    }
     return () => {
       root.classList.remove('at-cover')
       controller.abort()
-      events.forEach((event) => window.removeEventListener(event, begin))
+      clearTimeout(prepare)
+      cancelAnimationFrame(frame)
     }
   }, [active, started])
   useEffect(() => {
@@ -157,12 +186,17 @@ export function Cinema() {
     if (!ready || !active || !started) return
     let cancelled = false
     let dispose: (() => void) | undefined
-    void import('../lib/motion')
-      .then(({ activate }) => {
-        if (!cancelled) dispose = activate()
-      })
-      .catch(() => console.warn('Using native scrolling'))
+    const timer = setTimeout(
+      () =>
+        void import('../lib/motion')
+          .then(({ activate }) => {
+            if (!cancelled) dispose = activate()
+          })
+          .catch(() => console.warn('Using native scrolling')),
+      220,
+    )
     return () => {
+      clearTimeout(timer)
       cancelled = true
       dispose?.()
     }

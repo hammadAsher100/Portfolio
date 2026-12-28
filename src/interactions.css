@@ -86,16 +86,12 @@ a:is(:hover, :focus-visible) .rolling > span + span {
   opacity: 1;
 }
 .cinematic .menu-panel[open] a {
-  animation: index-in 0.62s var(--ease) backwards;
+  animation: index-in 0.38s var(--ease) backwards;
 }
 @keyframes index-in {
   from {
     opacity: 0;
-    transform: translateY(35%);
-    clip-path: inset(0 0 85%);
-  }
-  to {
-    clip-path: inset(-25%);
+    transform: translateY(16%);
   }
 }
 @media (max-height: 650px) {

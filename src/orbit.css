@@ -8,6 +8,16 @@
 .menu-panel .orbit {
   z-index: -1;
 }
+.cinematic .menu-panel[open] .orbit {
+  animation: orbital-entry .45s ease-out .12s backwards;
+}
+@keyframes orbital-entry {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(3%);
+  }
+}
 .orbit {
   position: absolute;
   left: calc(50% + max(20.5vw, 41vh));
@@ -45,7 +55,7 @@
   place-items: center;
   touch-action: none;
   cursor: grab;
-  filter: drop-shadow(1px 5px 9px #0008);
+
   transition: scale 0.6s var(--ease);
 }
 .satellite:is(:hover, :focus-visible) {
@@ -54,29 +64,12 @@
 .satellite:active {
   cursor: grabbing;
 }
-.satellite svg {
+.satellite img {
   width: 100%;
-  overflow: visible;
+  height: auto;
 }
-.cinematic .satellite svg {
+.cinematic .satellite img {
   animation: weightless 8s ease-in-out infinite alternate;
-}
-.beacon {
-  filter: drop-shadow(0 0 5px cyan);
-}
-.cinematic .beacon {
-  animation: signal 2.5s ease infinite;
-}
-@keyframes signal {
-  0%,
-  100%,
-  85% {
-    opacity: 1;
-  }
-  50%,
-  92% {
-    opacity: 0.1;
-  }
 }
 @keyframes weightless {
   from {
@@ -175,16 +168,9 @@ h1 {
     monospace;
   letter-spacing: 0;
 }
-.cinematic .menu-panel[open] {
-  animation: open-map 0.6s var(--ease);
-}
-@keyframes open-map {
-  from {
-    clip-path: inset(0 0 100%);
-  }
-  to {
-    clip-path: inset(0);
-  }
+.menu-panel::backdrop {
+  background: #020912;
+  backdrop-filter: none;
 }
 @media (max-width: 1000px) and (min-width: 651px) {
   .orbit {

@@ -51,7 +51,7 @@
 }
 
 @media screen {
-  .at-cover main .chapter {
+  .at-cover main .chapter:not(.prepared) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 120svh;
   }

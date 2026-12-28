@@ -2,6 +2,15 @@ form input[hidden] {
   display: none !important;
 }
 @media (max-width: 900px) {
+  .layers .trace {
+    filter: none;
+  }
+  .layers use[fill='url(#matrix)'] {
+    display: none;
+  }
+  .stack-center .hovering {
+    animation: none;
+  }
   footer.shore .shoreline {
     margin-inline: calc(-1 * var(--gutter));
   }

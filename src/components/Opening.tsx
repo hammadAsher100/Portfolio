@@ -173,7 +173,7 @@ export function Navigation() {
           <a
             href={n.href}
             key={n.href}
-            style={{ animationDelay: i * 38 + 80 + 'ms' }}
+            style={{ animationDelay: i * 18 + 'ms' }}
             onClick={() => menu.current?.close()}
           >
             <span className="marker" aria-hidden />
