@@ -3794,5 +3794,5 @@ void main() {
 void main(){
  vUv=uv;
  gl_Position=vec4(position.xy*2.,.999,1.);
-}\r
+}
 `;export{om as T,am as W,sm as f};
