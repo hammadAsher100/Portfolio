@@ -14,7 +14,7 @@ async function load(page: Page) {
   })
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('./')
-  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.locator('#hero h1')).toBeVisible()
   await expect(page.locator('.loader')).toHaveCount(0)
   return errors
 }
@@ -191,7 +191,7 @@ test('featured preview, gallery layouts and keyboard navigation follow the chose
   const errors = await load(page)
   const dialog = page.locator('.project-modal')
   await page.getByRole('button', { name: 'Show next featured project' }).click()
-  await page.getByRole('button', { name: 'Open ' + projects[1].title, exact: true }).click()
+  await page.getByRole('button', { name: /Selected work.*Bank Marketing/ }).click()
   await expect(dialog).toHaveAccessibleName(projects[1].title)
   await page.keyboard.press('ArrowLeft')
   await expect(dialog).toHaveAccessibleName(projects[0].title)
@@ -381,3 +381,33 @@ test('audio waits for consent, loops decoded waves, responds to controls and sto
   await expect(page.locator('body')).toHaveAttribute('data-effects', '2')
   expect(errors).toEqual([])
 })
+
+test('pause removes cinematic motion, survives reload and can be reversed', async ({ page }) => {
+  await load(page)
+  await page.getByRole('button', { name: 'Pause animation' }).click()
+  await expect(page.locator('html')).toHaveClass(/paused/)
+  await expect(page.locator('.stage')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Resume animation' })).toBeVisible()
+  await expect(page.locator('.stage')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Resume animation' }).click()
+  await expect(page.locator('.stage')).toHaveCount(1)
+})
+
+for (const failure of ['blocked', 'stalled']) {
+  test('static content after a ' + failure + ' model', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 810 })
+    await page.route('**/Hammad_model.glb', (route) =>
+      failure === 'blocked' ? route.abort() : undefined,
+    )
+    await load(page)
+    const request = page.waitForRequest('**/Hammad_model.glb')
+    await page.mouse.wheel(0, 200)
+    await request
+    await expect(page.locator('.stage')).toHaveCount(0, { timeout: 16000 })
+    await expect(page.locator('.loader')).toHaveCount(0)
+    await expect(page.locator('#hero .still')).toBeVisible()
+    await page.locator('.hero-links a[href="#projects"]').click()
+    await expect(page.locator('#projects')).toBeInViewport()
+  })
+}

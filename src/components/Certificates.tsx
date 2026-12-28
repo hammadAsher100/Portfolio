@@ -1,3 +1,4 @@
+import { preview } from '../lib/preview'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { certificates } from '../data/certificates'
 import { profile } from '../data/profile'
@@ -34,14 +35,26 @@ function Rail({
   }
   useLayoutEffect(() => {
     const resize = new ResizeObserver(position)
-    resize.observe(track.current)
-    return () => resize.disconnect()
+    const element = track.current
+    const visible = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        visible.disconnect()
+        resize.observe(element)
+      },
+      { rootMargin: '500px' },
+    )
+    visible.observe(element)
+    return () => {
+      visible.disconnect()
+      resize.disconnect()
+    }
   }, [])
   function seek(index: number) {
     const element = track.current
     element.scrollTo({
       left: ((index + group.items.length) % group.items.length) * stride(),
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      behavior: document.documentElement.classList.contains('paused') ? 'instant' : 'smooth',
     })
   }
   function edge(previous: boolean) {
@@ -57,7 +70,13 @@ function Rail({
           if (!e.defaultPrevented) seek(index)
         }}
       >
-        <img draggable={false} loading="lazy" src={item.image.src} alt="" />
+        <img
+          draggable={false}
+          loading="lazy"
+          src={item.image.src}
+          {...preview(item.image.src, 'thumb')}
+          alt=""
+        />
       </button>
     )
   }
@@ -133,7 +152,7 @@ function Rail({
                 if (!e.defaultPrevented) enlarge(c.image)
               }}
             >
-              <img draggable={false} loading="lazy" {...c.image} />
+              <img draggable={false} loading="lazy" {...c.image} {...preview(c.image.src)} />
               <span aria-hidden="true">＋</span>
             </button>
 
@@ -237,7 +256,7 @@ export function Certificates() {
             aria-pressed={zoom}
             onClick={() => setZoom(!zoom)}
           >
-            <img {...picture} key={index} loading="lazy" />
+            <img {...picture} {...preview(picture.src, 'full')} key={index} loading="lazy" />
           </button>
         </div>
       </dialog>

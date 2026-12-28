@@ -176,7 +176,12 @@ export function activate() {
       },
     )
   })
-  const observer = new ResizeObserver(() => ScrollTrigger.refresh())
+  // Collapsing stories change body height every frame. Refresh once after the transition.
+  let refresh = 0
+  const observer = new ResizeObserver(() => {
+    clearTimeout(refresh)
+    refresh = window.setTimeout(() => ScrollTrigger.refresh(), 120)
+  })
   observer.observe(document.body)
   const cursor = document.createElement('div')
   cursor.className = 'cursor'
@@ -219,6 +224,7 @@ export function activate() {
     cursor.remove()
     gsap.killTweensOf(cta)
     cta.style.transform = ''
+    clearTimeout(refresh)
     observer.disconnect()
     scope.revert()
     document.querySelectorAll<HTMLElement>('.metrics strong').forEach((el) => {

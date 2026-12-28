@@ -150,12 +150,6 @@ export const profile = {
     proof: ['6+ shipped projects', '2 competition wins', '3.63 CGPA'],
     social: [
       {
-        href: 'tel:+923367599691',
-        label: '',
-        title: 'Call Me',
-        aria: 'Phone',
-      },
-      {
         href: 'mailto:hammadasher2@gmail.com',
         label: '',
         title: 'Email Me',
@@ -453,15 +447,6 @@ export const profile = {
       },
     },
     {
-      title: 'Phone',
-      link: {
-        href: 'tel:+923367599691',
-        label: '+92-336-7599691',
-        title: '',
-        aria: '',
-      },
-    },
-    {
       title: 'LinkedIn',
       link: {
         href: 'https://linkedin.com/in/hammad-asher-b08826329',
@@ -521,12 +506,6 @@ export const profile = {
   footer: {
     logo: '<MHA />',
     social: [
-      {
-        href: 'tel:+923367599691',
-        label: '',
-        title: '',
-        aria: 'Call phone number',
-      },
       {
         href: 'mailto:hammadasher2@gmail.com',
         label: '',

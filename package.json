@@ -13,6 +13,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests && prettier --check src tests",
     "test": "node --test tests/content.test.mjs tests/model.test.mjs",
+    "previews": "node scripts/previews.mjs",
+    "compat": "playwright test -c playwright.compat.ts",
     "smoke": "playwright test"
   },
   "dependencies": {

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hammadasher100.github.io/Portfolio/sitemap.xml
+Sitemap: https://portfolio.hammadasher.workers.dev/sitemap.xml

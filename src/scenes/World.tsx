@@ -137,7 +137,7 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
   const gl = useThree((s) => s.gl)
   const [actors] = useState(() => new Scene())
   const target = useFBO({ type: UnsignedByteType })
-  const samples = Math.min(gl.capabilities.maxSamples, 2)
+  const samples = innerWidth <= 900 ? 0 : Math.min(gl.capabilities.maxSamples, 2)
   useLayoutEffect(() => {
     if (target.samples !== samples) {
       target.dispose()
@@ -170,12 +170,7 @@ function Stage({ ready, fail, quality }: Pick<Props, 'ready' | 'fail'> & { quali
     gl.domElement.addEventListener('webglcontextlost', fail)
     manager.itemStart('fonts')
     const fonts = document.fonts.ready.finally(() => manager.itemEnd('fonts'))
-    const model = assets.model
-      ? loadAvatar(assets.model).catch((error) => {
-          console.warn('GLB unavailable, using procedural avatar', error)
-          return null
-        })
-      : null
+    const model = assets.model ? loadAvatar(assets.model) : null
     const poster = new TextureLoader().loadAsync(skySrc)
     Promise.all([
       poster,
@@ -248,13 +243,29 @@ export default function World({ ready, fail }: Props) {
     setDrawn(true)
     ready()
   }, [ready])
-  const [tier, setTier] = useState(innerWidth < 850 ? 1 : 2)
+  const [maxTier] = useState(() => (innerWidth <= 900 || navigator.hardwareConcurrency <= 4 ? 1 : 2))
+  const [tier, setTier] = useState(maxTier)
+  const [suspended, suspend] = useState(document.hidden)
+  useEffect(() => {
+    const sync = () => suspend(document.hidden || !!document.querySelector('dialog[open]'))
+    const observer = new MutationObserver(sync)
+    document
+      .querySelectorAll('dialog')
+      .forEach((el) => observer.observe(el, { attributeFilter: ['open'] }))
+    document.addEventListener('visibilitychange', sync)
+    sync()
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
   const promoted = useRef(false)
-  const dpr = tier === 2 ? 2 : tier === 1 ? 1.15 : innerWidth < 850 ? 0.88 : 0.9
+  const dpr = tier === 2 ? 1.4 : tier === 1 ? 1 : innerWidth <= 900 ? 0.74 : 0.85
   return (
     <div data-tier={tier} className={drawn ? 'stage live' : 'stage idle'} aria-hidden>
       <Canvas
         camera={{ fov: fieldOfView, position: [0, 0, cameraDistance] }}
+        frameloop={drawn && suspended ? 'never' : 'always'}
         dpr={Math.min(dpr, devicePixelRatio)}
         flat
         gl={{ alpha: false, antialias: false, powerPreference: 'high-performance' }}
@@ -269,7 +280,7 @@ export default function World({ ready, fail }: Props) {
           }}
           onIncline={() => {
             // Allow one recovery after warmup, then avoid rebuilding the composer on every fluctuation.
-            if (tier < 2 && !promoted.current) {
+            if (tier < maxTier && !promoted.current) {
               promoted.current = true
               setTier(tier + 1)
             }

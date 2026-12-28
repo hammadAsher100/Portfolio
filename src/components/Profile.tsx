@@ -1,3 +1,4 @@
+import { preview } from '../lib/preview'
 import { StudyArt } from './StudyArt'
 import { Experience } from './Experience'
 import { useState } from 'react'
@@ -86,7 +87,7 @@ function Biography() {
     <div className="split biography">
       <div className="portrait-column">
         <figure className="portrait-frame">
-          <img className="portrait" loading="lazy" {...h.portrait} />
+          <img className="portrait" loading="lazy" {...h.portrait} {...preview(h.portrait.src)} />
           <div className="shutters" aria-hidden>
             {Array.from({ length: 10 }, (_, i) => (
               <i key={i} />
@@ -175,7 +176,7 @@ export function Profile() {
           const [amount, ...words] = fact.split(' ')
           return (
             <div key={fact}>
-              <strong aria-label={amount}>
+              <strong role="img" aria-label={amount}>
                 <span aria-hidden>{amount}</span>
               </strong>{' '}
               <span className="mono">{words.join(' ')}</span>
@@ -381,7 +382,12 @@ export function Skills({ openProject }: { openProject: (project: (typeof project
                   aria-haspopup="dialog"
                   onClick={() => openProject(examples[i])}
                 >
-                  <img loading="lazy" src={examples[i].image.src} alt="" />
+                  <img
+                    loading="lazy"
+                    src={examples[i].image.src}
+                    {...preview(examples[i].image.src, 'thumb')}
+                    alt=""
+                  />
                   <span>
                     <small className="mono">In practice</small>
                     {examples[i].title.split(' — ')[0]}

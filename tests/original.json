@@ -154,12 +154,6 @@
       ],
       "social": [
         {
-          "href": "tel:+923367599691",
-          "label": "",
-          "title": "Call Me",
-          "aria": "Phone"
-        },
-        {
           "href": "mailto:hammadasher2@gmail.com",
           "label": "",
           "title": "Email Me",
@@ -505,15 +499,6 @@
         }
       },
       {
-        "title": "Phone",
-        "link": {
-          "href": "tel:+923367599691",
-          "label": "+92-336-7599691",
-          "title": "",
-          "aria": ""
-        }
-      },
-      {
         "title": "LinkedIn",
         "link": {
           "href": "https://linkedin.com/in/hammad-asher-b08826329",
@@ -573,12 +558,6 @@
     "footer": {
       "logo": "<MHA />",
       "social": [
-        {
-          "href": "tel:+923367599691",
-          "label": "",
-          "title": "",
-          "aria": "Call phone number"
-        },
         {
           "href": "mailto:hammadasher2@gmail.com",
           "label": "",
@@ -1601,8 +1580,6 @@
     "I'm currently looking for internship opportunities. Whether you have a question or just want to say hi, feel free to reach out!",
     "Email",
     "hammadasher2@gmail.com",
-    "Phone",
-    "+92-336-7599691",
     "LinkedIn",
     "Connect on LinkedIn",
     "GitHub",
@@ -1649,7 +1626,6 @@
     "#contact",
     "#projects",
     "Hammad_Asher_Resume.pdf",
-    "tel:+923367599691",
     "mailto:hammadasher2@gmail.com",
     "https://linkedin.com/in/hammad-asher-b08826329",
     "https://github.com/hammadAsher100",
@@ -1677,10 +1653,8 @@
     "certificates/DataCamp_FastApi.png",
     "certificates/Introduction to modern ai.png",
     "mailto:hammadasher2@gmail.com",
-    "tel:+923367599691",
     "https://linkedin.com/in/hammad-asher-b08826329",
     "https://github.com/hammadAsher100",
-    "tel:+923367599691",
     "mailto:hammadasher2@gmail.com",
     "https://linkedin.com/in/hammad-asher-b08826329",
     "https://github.com/hammadAsher100",

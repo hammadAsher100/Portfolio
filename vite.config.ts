@@ -3,12 +3,7 @@ import react from '@vitejs/plugin-react'
 import { existsSync, readFileSync, cpSync, writeFileSync, readdirSync, statSync } from 'node:fs'
 import { avatar } from './src/config/avatar'
 
-const original = 'https://hammadasher100.github.io/Portfolio/'
-const host = new URL(process.env.SITE_URL || original)
-if (host.protocol !== 'https:' || host.search || host.hash || host.username || host.password)
-  throw Error('SITE_URL must be a public HTTPS URL without credentials, query or fragment')
-const site = host.href.replace(/\/?$/, '/')
-const metadata = (path: string) => readFileSync(path, 'utf8').replaceAll(original, () => site)
+const metadata = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
 
 const folder = 'models'
 const candidates = existsSync(folder) ? readdirSync(folder).filter((name) => /\.glb$/i.test(name)) : []
@@ -25,6 +20,7 @@ if (!model) console.info('No ' + avatar.path + ' found. Using the procedural ava
 else console.info('Loading', model, statSync(model).size, 'bytes')
 export default defineConfig({
   base: './',
+  server: { watch: { ignored: ['**/.cache/**', '**/test-results/**'] } },
   define: {
     __HD__: JSON.stringify(hd),
     __MODEL__: JSON.stringify(model),
@@ -35,7 +31,15 @@ export default defineConfig({
     react(),
     {
       name: 'pages-shell',
-      transformIndexHtml: { order: 'pre', handler: () => metadata('src/data/shell.html') },
+      transformIndexHtml: {
+        order: 'pre',
+        handler: (_, ctx) => {
+          const shell = metadata('src/data/shell.html')
+          return ctx.server
+            ? shell.replace(/<meta\s+http-equiv="Content-Security-Policy"[^>]*>/i, '')
+            : shell
+        },
+      },
       configureServer(server) {
         server.watcher.on('all', (event, path) => {
           if (event !== 'change' && /\.(glb|mp3)$/i.test(path)) void server.restart()
@@ -45,6 +49,7 @@ export default defineConfig({
         for (const name of ['robots.txt', 'sitemap.xml']) writeFileSync('dist/' + name, metadata(name))
         for (const file of [
           'images',
+          'previews',
           'certificates',
           '404.html',
 

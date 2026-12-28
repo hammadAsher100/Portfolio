@@ -2,6 +2,10 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; form-action https://formspree.io"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link
       rel="preload"
@@ -26,10 +30,10 @@
       fetchpriority="high"
     />
     <link rel="preload" href="./site/freefall-OcSgdV7f.webp" as="image" media="(max-width: 900px)" />
-    <title>Muhammad Hammad Asher | AI Engineer & Software Engineer Portfolio</title>
+    <title>Muhammad Hammad Asher | Software Engineering Student</title>
     <meta
       name="description"
-      content="Premium portfolio of Muhammad Hammad Asher, an AI Engineer and Software Engineer building MLOps systems, agentic AI tools, full-stack applications, and data products."
+      content="Software Engineering student at Bahria University in Karachi building AI agents, machine learning pipelines and full-stack applications."
     />
     <meta
       name="keywords"
@@ -38,36 +42,33 @@
     <meta name="author" content="Muhammad Hammad Asher" />
 
     <!-- Open Graph -->
-    <meta property="og:title" content="Muhammad Hammad Asher | Software Engineer Portfolio" />
+    <meta property="og:title" content="Muhammad Hammad Asher | Software Engineering Student" />
     <meta
       property="og:description"
-      content="Software Engineering student passionate about AI, Data Science, and Full-Stack Development."
+      content="Software Engineering student at Bahria University in Karachi building AI agents, machine learning pipelines and full-stack applications."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://hammadasher100.github.io/Portfolio/og-preview.png" />
+    <meta property="og:image" content="https://portfolio.hammadasher.workers.dev/previews/social.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Muhammad Hammad Asher suspended above a moonlit ocean." />
-    <meta property="og:url" content="https://hammadasher100.github.io/Portfolio/" />
+    <meta property="og:url" content="https://portfolio.hammadasher.workers.dev/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Muhammad Hammad Asher | AI Engineer & Software Engineer" />
+    <meta name="twitter:title" content="Muhammad Hammad Asher | Software Engineering Student" />
     <meta
       name="twitter:description"
-      content="AI, MLOps, and full-stack engineering portfolio for internships, research, and software roles."
+      content="Software Engineering student at Bahria University in Karachi building AI agents, machine learning pipelines and full-stack applications."
     />
-    <meta name="twitter:image" content="https://hammadasher100.github.io/Portfolio/og-preview.png" />
+    <meta name="twitter:image" content="https://portfolio.hammadasher.workers.dev/previews/social.jpg" />
 
     <meta name="twitter:image:alt" content="Muhammad Hammad Asher suspended above a moonlit ocean." />
 
     <!-- Canonical URL -->
-    <link rel="canonical" href="https://hammadasher100.github.io/Portfolio/" />
+    <link rel="canonical" href="https://portfolio.hammadasher.workers.dev/" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="https://hammadasher100.github.io/Portfolio/favicon.png" />
-    <link
-      rel="apple-touch-icon"
-      href="https://hammadasher100.github.io/Portfolio/apple-touch-icon.png"
-    />
+    <link rel="icon" type="image/png"  href="./favicon.png" />
+    <link rel="apple-touch-icon"  href="./apple-touch-icon.png" />
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -75,11 +76,10 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Muhammad Hammad Asher",
-        "url": "https://hammadasher100.github.io/Portfolio/",
+        "url": "https://portfolio.hammadasher.workers.dev/",
         "email": "hammadasher2@gmail.com",
-        "telephone": "+923367599691",
         "jobTitle": "Software Engineering Student",
-        "alumniOf": {
+        "affiliation": {
           "@type": "CollegeOrUniversity",
           "name": "Bahria University, Karachi"
         },
@@ -88,6 +88,17 @@
     </script>
 
     <style>
+      @keyframes reveal-fallback {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .fallback {
+        animation: reveal-fallback 0.1s 0.85s backwards;
+      }
       html,
       body {
         margin: 0;
@@ -95,10 +106,30 @@
         color: white;
       }
     </style>
-    <script type="module" crossorigin src="./site/index-C3pYlJK8.js"></script>
-    <link rel="stylesheet" crossorigin href="./site/index-DNi-zWWT.css">
+    <script type="module" crossorigin src="./site/index-BQHb_fEB.js"></script>
+    <link rel="stylesheet" crossorigin href="./site/index-qTHeCfw1.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main
+        class="fallback"
+        style="
+          max-width: 46rem;
+          margin: auto;
+          padding: 18vh 7vw;
+          font: 1.15rem/1.6 system-ui;
+          overflow-wrap: anywhere;
+        "
+      >
+        <h1 style="position: static; font: 600 clamp(2rem, 7vw, 4rem)/1.1 system-ui">
+          Muhammad Hammad Asher
+        </h1>
+        <p>Software Engineering Student at Bahria University, Karachi</p>
+        <p>AI agents, machine learning pipelines and full-stack applications</p>
+        <p><a style="color: #73e6eb" href="Hammad_Asher_Resume.pdf">Download résumé</a></p>
+        <p><a style="color: #73e6eb" href="mailto:hammadasher2@gmail.com">hammadasher2@gmail.com</a></p>
+        <p><a style="color: #73e6eb" href="https://github.com/hammadAsher100">Projects on GitHub</a></p>
+      </main>
+    </div>
   </body>
 </html>

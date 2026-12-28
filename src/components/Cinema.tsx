@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { useMotion } from '../hooks/useMotion'
 import CapabilityWorker from '../lib/capability.worker?worker&inline'
 import { Preloader } from './Preloader'
 import { journey } from '../lib/journey'
@@ -17,7 +18,6 @@ import figure from '../freefall.webp'
 import { assets, compact, motion } from '../config'
 const Progress = lazy(() => import('../scenes/Progress'))
 const World = lazy(() => import('../scenes/World'))
-const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
 class Safety extends Component<{ children: ReactNode; fallback: () => void }> {
   state = { failed: false }
@@ -32,20 +32,21 @@ class Safety extends Component<{ children: ReactNode; fallback: () => void }> {
   }
 }
 export function Cinema() {
-  const [active, setActive] = useState(
-    () =>
-      !reduced.matches &&
-      !matchMedia('(forced-colors: active)').matches &&
-      'WebGL2RenderingContext' in window,
-  )
+  const enabled = useMotion()
+  const [failed, setFailed] = useState(false)
+  const active = enabled && !failed && 'WebGL2RenderingContext' in window
+  const [warm, warmUp] = useState(false)
+  const [drawn, setDrawn] = useState(false)
+  const firstFrame = useCallback(() => setDrawn(true), [])
   const [capable, setCapable] = useState(false)
   const [started, start] = useState(scrollY > 0 || !!location.hash)
+
   const [ready, setReady] = useState(false)
   const [done, setDone] = useState(false)
   const [progress, report] = useState(0)
   const finish = useCallback(() => setReady(true), [])
-  const fail = useCallback(() => setActive(false), [])
-  useJourney(active)
+  const fail = useCallback(() => setFailed(true), [])
+  useJourney(active, started)
   // Phones can paint the cover before downloading Three or initializing a GPU context.
   useEffect(() => {
     if (!active || !compact) return
@@ -64,7 +65,23 @@ export function Cinema() {
       loads.map((p) => p.then(() => report(Math.round((100 * ++complete) / loads.length)))),
     ).then(finish, fail)
   }, [active, finish, fail])
-  const probeNow = active && (!compact || started)
+  // Give the cover, links and fonts priority over GPU setup on desktop too.
+  useEffect(() => {
+    if (!active) {
+      setCapable(false)
+      setDrawn(false)
+      return
+    }
+    if (compact || started || warm) return
+    const timer = setTimeout(() => warmUp(true), 3200)
+    return () => clearTimeout(timer)
+  }, [active, started, warm])
+  const probeNow = active && (warm || started)
+  useEffect(() => {
+    if (!probeNow || drawn) return
+    const limit = setTimeout(fail, 14000)
+    return () => clearTimeout(limit)
+  }, [probeNow, drawn, fail])
   useEffect(() => {
     if (!probeNow) return
     const url = assets.model
@@ -112,7 +129,14 @@ export function Cinema() {
       }
     }
     if (!compact) window.addEventListener('pointermove', preview, { signal: controller.signal })
-    const events = ['wheel', 'touchstart', 'scroll', 'keydown', 'pointerdown']
+    window.addEventListener(
+      'click',
+      (e) => {
+        if (e.target instanceof Element && e.target.closest('a[href^="#"]')) begin()
+      },
+      { capture: true, signal: controller.signal },
+    )
+    const events = ['wheel', 'touchmove', 'scroll', 'keydown']
     events.forEach((event) => window.addEventListener(event, begin, { passive: true }))
     return () => {
       root.classList.remove('at-cover')
@@ -121,17 +145,10 @@ export function Cinema() {
     }
   }, [active, started])
   useEffect(() => {
-    const change = () => {
-      if (reduced.matches) fail()
-    }
-    reduced.addEventListener('change', change)
-    return () => reduced.removeEventListener('change', change)
-  }, [fail])
-  useEffect(() => {
-    if (!active || done) return
+    if (!active || done || (!compact && !probeNow)) return
     const timeout = setTimeout(ready ? () => setDone(true) : fail, ready ? motion.wipe + 250 : 14000)
     return () => clearTimeout(timeout)
-  }, [active, ready, done, fail])
+  }, [active, ready, done, fail, probeNow])
   useEffect(() => {
     if (active && !ready) return
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
@@ -155,11 +172,13 @@ export function Cinema() {
     <>
       <Safety fallback={fail}>
         <Suspense fallback={<div className="stage idle" />}>
-          {!compact && !done && <Progress report={report} finish={finish} fail={fail} />}
-          {capable ? <World ready={finish} fail={fail} /> : <div className="stage idle" />}
+          {probeNow && !compact && !done && <Progress report={report} finish={finish} fail={fail} />}
+          {capable ? <World ready={firstFrame} fail={fail} /> : <div className="stage idle" />}
         </Suspense>
       </Safety>
-      {!done && <Preloader ready={ready} progress={ready ? 100 : progress} done={() => setDone(true)} />}
+      {!done && (compact || probeNow) && (
+        <Preloader ready={ready} progress={ready ? 100 : progress} done={() => setDone(true)} />
+      )}
     </>
   )
 }

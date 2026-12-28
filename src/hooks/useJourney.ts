@@ -1,10 +1,13 @@
 import { choreography } from '../config/poses'
 import { useLayoutEffect } from 'react'
 import { clamp, journey } from '../lib/journey'
-export function useJourney(animated: boolean) {
+export function useJourney(animated: boolean, started: boolean) {
   useLayoutEffect(() => {
     const root = document.documentElement
     root.style.setProperty('--flight', choreography.airborneScreens * 100 + 'svh')
+    root.classList.toggle('cinematic', animated)
+    // Do not trigger layout inside skipped chapters until the visitor starts navigating.
+    if (animated && !started) return
     const award = document.querySelector<HTMLElement>('#achievements')!
     const end = document.querySelector<HTMLElement>('#about')!
     const experience = document.getElementById('experience')!
@@ -14,28 +17,44 @@ export function useJourney(animated: boolean) {
     const reading = document.querySelector<HTMLOutputElement>('.gauge output')
     const locations = sections.slice(2)
     const count = document.querySelector<HTMLElement>('.location-count')
+    const progress = document.querySelector<HTMLElement>('nav .progress')!
+    const gauge = document.querySelector<HTMLElement>('.gauge')!
     let previous = ''
+    // Resolve document geometry only when layout changes, never once per scroll sample.
+    let tops: number[] = []
+    let awardTop = 0,
+      aboutTop = 0,
+      experienceTop = 0,
+      max = 1
+    const layout = () => {
+      const y = scrollY
+      max = Math.max(1, root.scrollHeight - innerHeight)
+      awardTop = award.offsetTop
+      aboutTop = end.offsetTop
+      experienceTop = experience.getBoundingClientRect().top + y
+      tops = locations.map((section) => section.offsetTop)
+      measure()
+    }
     const measure = () => {
       const y = scrollY,
         h = innerHeight
-      const max = Math.max(1, root.scrollHeight - h)
-      const diveStart = award.offsetTop - h * 0.55
-      const diveEnd = end.offsetTop - h * 1.85
+      const diveStart = awardTop - h * 0.55
+      const diveEnd = aboutTop - h * 1.85
       const lead = h * choreography.introScreens
       journey.fall = clamp((y - lead) / Math.max(diveStart - lead, 1))
       journey.depth = clamp((y - diveStart) / Math.max(1, diveEnd - diveStart))
       journey.portal = clamp((y - diveEnd) / (h * 1.35))
       const focus = y + 0.5 * h
-      const index = locations.findLastIndex((section) => section.offsetTop <= focus)
+      const index = tops.findLastIndex((top) => top <= focus)
       if (index >= 0) {
-        const top = locations[index].offsetTop
-        const next = locations[index + 1]?.offsetTop ?? max + 0.5 * h
+        const top = tops[index]
+        const next = tops[index + 1] ?? max + 0.5 * h
         journey.route = index + clamp((focus - top) / Math.max(1, next - top))
       } else journey.route = 0
       journey.rise = clamp((y - diveEnd) / Math.max(1, max - diveEnd))
       journey.progress = clamp(y / max)
-      const current = locations[index]?.id ?? (award.offsetTop <= focus ? award.id : hero.id)
-      const inExperience = current === 'education' && experience.getBoundingClientRect().top <= h * 0.5
+      const current = locations[index]?.id ?? (awardTop <= focus ? award.id : hero.id)
+      const inExperience = current === 'education' && experienceTop <= focus
       const menuTarget = inExperience ? experience.id : current
       if (previous !== menuTarget) {
         if (count)
@@ -48,12 +67,12 @@ export function useJourney(animated: boolean) {
         })
         previous = menuTarget
       }
-      if (reading)
-        reading.value = String(Math.round((journey.depth - journey.rise) * 100)).padStart(3, '0') + ' M'
+      const meter = String(Math.round((journey.depth - journey.rise) * 100)).padStart(3, '0') + ' M'
+      if (reading && reading.value !== meter) reading.value = meter
       root.classList.toggle('scrolled', y > 50)
       root.classList.toggle('reading', index >= 0)
-      root.style.setProperty('--progress', String(journey.progress))
-      if (animated) root.style.setProperty('--dive-progress', String(journey.fall))
+      progress.style.setProperty('--progress', String(journey.progress))
+      if (animated) gauge.style.setProperty('--dive-progress', String(journey.fall))
       if (animated) {
         const phone = innerWidth <= 650 && h > 500
         const appear = clamp((journey.fall - (phone ? 0.19 : 0.17)) / 0.07)
@@ -66,19 +85,19 @@ export function useJourney(animated: boolean) {
         hero.style.translate = phone ? '0 ' + faded * h * 0.23 + 'px' : ''
       }
     }
-    root.classList.toggle('cinematic', animated)
-    const observer = new ResizeObserver(measure)
+    const observer = new ResizeObserver(layout)
     observer.observe(document.body)
+    sections.forEach((section) => observer.observe(section))
     window.addEventListener('scroll', measure, { passive: true })
-    window.addEventListener('resize', measure)
-    measure()
+    window.addEventListener('resize', layout)
+    layout()
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', measure)
-      window.removeEventListener('resize', measure)
+      window.removeEventListener('resize', layout)
       hero.classList.remove('faded')
       hero.style.opacity = ''
       hero.style.translate = ''
     }
-  }, [animated])
+  }, [animated, started])
 }

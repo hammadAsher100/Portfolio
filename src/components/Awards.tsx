@@ -1,3 +1,4 @@
+import { preview } from '../lib/preview'
 import { useRef, useState } from 'react'
 import { profile } from '../data/profile'
 import { Arrow } from './Opening'
@@ -77,7 +78,13 @@ export function Awards() {
             ×
           </button>
         </div>
-        <img key={index} loading="lazy" src={selected.link.href} alt={selected.title} />
+        <img
+          key={index}
+          loading="lazy"
+          src={selected.link.href}
+          {...preview(selected.link.href, 'full')}
+          alt={selected.title}
+        />
         <a className="action" href={selected.link.href} target="_blank" rel="noreferrer">
           Open original <Arrow />
         </a>
@@ -99,7 +106,7 @@ export function Awards() {
                       href={'#award-' + (j + 1)}
                       key={entry.title}
                       aria-current={i === j ? 'step' : undefined}
-                      aria-label={entry.title}
+                      aria-label={format(j + 1) + ' ' + entry.title}
                       title={entry.title}
                     >
                       <span className="mono">{format(j + 1)}</span>
@@ -121,7 +128,12 @@ export function Awards() {
                   dialog.current.showModal()
                 }}
               >
-                <img loading="lazy" src={award.link.href} alt="" />
+                <img
+                  loading="lazy"
+                  src={award.link.href}
+                  {...preview(award.link.href, 'thumb')}
+                  alt=""
+                />
                 {award.link.label}
                 <svg
                   width="18"

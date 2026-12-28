@@ -231,7 +231,6 @@
   }
   @keyframes caption-rise {
     from {
-      opacity: 0.4;
       translate: 0 10px;
     }
   }

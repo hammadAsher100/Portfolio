@@ -1,3 +1,5 @@
+import { useMotion } from '../hooks/useMotion'
+import { preview } from '../lib/preview'
 import { useReading } from '../hooks/useReading'
 import { dimensions } from '../data/dimensions'
 import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
@@ -10,7 +12,7 @@ import { Tags } from './Profile'
 
 type Project = (typeof projects)[number]
 function changeView(change: () => void) {
-  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (document.startViewTransition && !document.documentElement.classList.contains('paused')) {
     document.startViewTransition(() => flushSync(change))
   } else change()
 }
@@ -57,6 +59,7 @@ function Panel({ project, open }: { project: Project; open?: (heading?: string) 
 
 export type GalleryControls = { open: (p: Project) => void }
 export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
+  const moving = useMotion()
   const [filter, setFilter] = useState('all')
   const [grid, setGrid] = useState(true)
   const [query, search] = useState('')
@@ -98,7 +101,8 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
     return () => window.removeEventListener('keydown', shortcut)
   }, [])
   useEffect(() => {
-    if (!matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches) return
+    if (!moving || !matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches)
+      return
     let cancelled = false
     let release: (() => void) | undefined
     const observer = new IntersectionObserver(
@@ -123,7 +127,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
       release?.()
       observer.disconnect()
     }
-  }, [query, filter])
+  }, [query, filter, moving])
   useImperativeHandle(ref, () => ({ open }))
   function open(p: Project, heading?: string) {
     changeView(() => {
@@ -253,6 +257,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
                   }}
                   loading="lazy"
                   {...p.image}
+                  {...preview(p.image.src)}
                   {...dimensions[p.image.src]}
                 />
               </span>
@@ -307,6 +312,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
               <img
                 style={{ viewTransitionName: 'preview-' + projects.indexOf(selected) }}
                 {...selected.image}
+                {...preview(selected.image.src, 'full')}
                 {...dimensions[selected.image.src]}
               />
               <div>

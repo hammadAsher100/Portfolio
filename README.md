@@ -36,7 +36,7 @@ npm run preview
 
 Keep asset paths relative to the site root and preserve case, punctuation and spaces. Existing images, certificates and the PDF stay in their original paths. Formspree receives submissions at the original endpoint.
 
-[The reference inventory](tests/original.json) records the original document at commit `3d00c41`. The Node tests compare ordered fields, including all project details, and SHA-256 hashes of the 22 existing files. Chromium checks 432 text fragments after whitespace normalization, 49 link references and the project dialogs. For an intentional content change, review the corresponding reference changes separately before committing them. Never regenerate the inventory just to clear a failure.
+[The content inventory](tests/original.json) records the reviewed profile, project details, certificates, URLs and asset checksums. Update the relevant records and assertions together. Run `npm run previews` after changing images, then `npm run pages`. Commit the generated previews with the site. [Release checks](QUALITY.md) describe the test coverage and gaps.
 
 ## Inspect the fall
 
@@ -67,7 +67,7 @@ npm run pages
 
 For this optional rebuild, set `BLENDER` to the Blender executable or put it on PATH. The script also checks `D:/Ai/blender.exe`. It copies the original to a temporary directory, runs [fit.py](tools/blender/fit.py) in background mode, checks all 41 joint names and 17,579 triangles and encodes the existing 4096px color map as two JPEG sizes. Only the runtime files are replaced. To specify a source, use `npm run model -- path/to/source.glb`. The supplied scan ends at the knees with the arms joined into the pockets. [tailor.py](tools/blender/tailor.py) builds subdivided garments, hands and footwear for this scan. [garment.ts](src/lib/garment.ts) mirrors the geometry and blends skin weights at elbows and knees. The separate `npm run splash` rebuilds [the entry sheet](src/scenes/impact.glb) from [splash.py](tools/blender/splash.py) and applies Meshopt compression. The hands follow wrist bones and use separate pivots for finger motion. A replacement model with different topology needs its own export process.
 
-For different self-contained GLBs, set the source and both runtime paths in [avatar.ts](src/config/avatar.ts). Use an uncompressed or Meshopt GLB with ordinary image textures. A Draco or KTX2 export requires additional decoders. Other textures such as alpha masks need a custom conversion. The loader fits a 1.75 m height before framing. Check its console report and adjust scale, rotation in radians or clip names. Only the matching joint layout uses these poses. Review the rig-specific assertions in [model.test.mjs](tests/model.test.mjs) for an intentional replacement. Missing or unreadable files use a procedural suit.
+For different self-contained GLBs, set the source and both runtime paths in [avatar.ts](src/config/avatar.ts). Use an uncompressed or Meshopt GLB with ordinary image textures. A Draco or KTX2 export requires additional decoders. Other textures such as alpha masks need a custom conversion. The loader fits a 1.75 m height before framing. Check its console report and adjust scale, rotation in radians or clip names. Only the matching joint layout uses these poses. Review the rig-specific assertions in [model.test.mjs](tests/model.test.mjs) for an intentional replacement. A missing or unreadable deployed model releases the page to the static cover.
 
 The Sound button enables [Gentle Ocean Waves Loop by kkenny101](https://freesound.org/people/kkenny101/sounds/852826/) (CC0, high-quality MP3 preview at `audio/ocean.mp3`) and synthesized Web Audio effects. Audio stays off until a visitor enables it.
 
@@ -88,17 +88,9 @@ The Playwright suite serves the build under `/Portfolio/`. It exercises WebGL, r
 
 ## Cloudflare Workers Static Assets
 
-[wrangler.jsonc](wrangler.jsonc) serves only the Vite `dist/` folder, including the custom 404 page. [Cache rules](public/_headers) allow year-long caching for fingerprinted assets and revalidation for the stable GLB URLs. The optional `SITE_URL` build variable sets the canonical, social, structured data, robots and sitemap URLs. Leave it unset for the existing GitHub Pages site.
+[wrangler.jsonc](wrangler.jsonc) serves only the Vite `dist/` folder, including the custom 404 page. [Cache rules](public/_headers) allow year-long caching for fingerprinted assets and revalidation for the stable GLB URLs. Both hosts use the Cloudflare address as the canonical URL. Update the canonical, social links, structured data, sitemap and robots file together if the primary host changes.
 
-The Worker is named `portfolio` under the `hammadasher` subdomain. To rebuild for that address and verify locally in PowerShell, run
-
-```powershell
-$env:SITE_URL = 'https://portfolio.hammadasher.workers.dev/'
-npm run build
-npx wrangler@4 deploy --dry-run
-```
-
-To publish from that build, sign in to the correct Cloudflare account and run `npx wrangler@4 deploy`. Clear the variable with `Remove-Item Env:SITE_URL` before building the checked-in GitHub Pages version. Use a single canonical origin if both hosts are online.
+Run `npm run pages`, then `npm run smoke`. Push the reviewed source, generated index, site files and previews to main for GitHub Pages. Deploy the same dist directory with `npx wrangler@4 deploy`. The verification script compares built chunks to the tracked output.
 
 ## Performance and accessibility
 

@@ -15,7 +15,7 @@ import fragmentShader from '../shaders/refraction.glsl?raw'
 // One reusable hover surface keeps the gallery independent of the number of records.
 export function refraction() {
   const renderer = new WebGLRenderer({ alpha: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35))
   const canvas = renderer.domElement
   const scene = new Scene(),
     camera = new Camera()
@@ -65,6 +65,8 @@ export function refraction() {
     move(e)
     render(performance.now())
   }
+  document.addEventListener('visibilitychange', leave)
+  document.addEventListener('click', leave, true)
   const elements = document.querySelectorAll<HTMLElement>('.preview')
   elements.forEach((el) => {
     el.addEventListener('pointerenter', enter)
@@ -72,6 +74,8 @@ export function refraction() {
     el.addEventListener('pointerleave', leave)
   })
   return () => {
+    document.removeEventListener('visibilitychange', leave)
+    document.removeEventListener('click', leave, true)
     elements.forEach((el) => {
       el.removeEventListener('pointerenter', enter)
       el.removeEventListener('pointermove', move)

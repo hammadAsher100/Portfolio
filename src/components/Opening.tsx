@@ -1,3 +1,5 @@
+import { useMotion, toggleMotion } from '../hooks/useMotion'
+import { preview } from '../lib/preview'
 import { projects } from '../data/projects'
 import { Orbit } from './Orbit'
 import { useEffect, useRef, useState } from 'react'
@@ -23,7 +25,9 @@ export function Arrow({ down = false }: { down?: boolean }) {
 export const chapterLinks = [
   ...p.nav.slice(0, 3),
   { label: 'Experience', href: '#experience' },
-  ...p.nav.slice(3),
+  ...p.nav.slice(3, 7),
+  { label: 'Tech Stack', href: '#tech-stack' },
+  p.nav[7],
 ]
 function RollingLabel({ text }: { text: string }) {
   return (
@@ -96,6 +100,7 @@ function NavigationLinks() {
   )
 }
 export function Navigation() {
+  const moving = useMotion()
   const menu = useRef<HTMLDialogElement>(null)
   const { playing, toggleSound, error } = useSound()
   return (
@@ -112,6 +117,17 @@ export function Navigation() {
         </a>
         <NavigationLinks />
         <div className="tools">
+          <button
+            className="motion-switch circle"
+            type="button"
+            title={moving ? 'Pause animation' : 'Resume animation'}
+            aria-label={moving ? 'Pause animation' : 'Resume animation'}
+            onClick={toggleMotion}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+              <path d={moving ? 'M3 2h3v12H3zm7 0h3v12h-3z' : 'M4 2L14 8L4 14Z'} />
+            </svg>
+          </button>
           <button
             className="sound mono"
             onClick={toggleSound}
@@ -161,7 +177,7 @@ export function Navigation() {
             onClick={() => menu.current?.close()}
           >
             <span className="marker" aria-hidden />
-            <small aria-hidden>0{i + 1}</small>
+            <small aria-hidden>{String(i + 1).padStart(2, '0')}</small>
             <RollingLabel text={n.label} />
           </a>
         ))}
@@ -178,14 +194,15 @@ function FeaturedWork({ openProject }: ProjectOpener) {
   const project = projects[index]
   return (
     <div className="featured-work">
-      <button
-        className="featured-link"
-        aria-haspopup="dialog"
-        aria-label={'Open ' + project.title}
-        onClick={() => openProject(project)}
-      >
+      <button className="featured-link" aria-haspopup="dialog" onClick={() => openProject(project)}>
         <span className="feature-thumb">
-          <img key={project.image.src} src={project.image.src} alt="" decoding="async" loading="lazy" />
+          <img
+            key={project.image.src}
+            src={project.image.src}
+            {...preview(project.image.src, 'thumb')}
+            alt=""
+            loading="lazy"
+          />
         </span>
         <span className="feature-title">
           <span className="mono">
@@ -220,6 +237,7 @@ function FeaturedWork({ openProject }: ProjectOpener) {
   )
 }
 export function Opening({ openProject }: ProjectOpener) {
+  const moving = useMotion()
   const h = p.hero
   return (
     <section id="hero">
@@ -227,7 +245,7 @@ export function Opening({ openProject }: ProjectOpener) {
       <div className="identity">
         <p className="roles mono">
           <i />
-          {h.roles[0]} <b>/</b> {h.roles[2]}
+          {h.student} <b>/</b> AI &amp; ML
         </p>
         <h1 aria-label={h.name.join(' ')}>
           {h.name
@@ -247,7 +265,7 @@ export function Opening({ openProject }: ProjectOpener) {
         </div>
       </div>
       <div className="horizon mono">
-        <a href="#descent" aria-label="Scroll down into the portfolio">
+        <a href={moving ? '#descent' : '#achievements'} aria-label="Scroll down into the portfolio">
           <span className="circle">
             <svg className="dive-ring" viewBox="0 0 50 50" aria-hidden>
               <circle cx="25" cy="25" r="24" fill="none" stroke="currentColor" pathLength="1" />

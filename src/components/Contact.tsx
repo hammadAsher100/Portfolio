@@ -75,6 +75,8 @@ export function Contact() {
     e.preventDefault()
     const el = e.currentTarget
     const body = new FormData(el)
+    if (body.get('_gotcha')) return
+    body.delete('_gotcha')
     if ([...body.values()].some((v) => !String(v).trim())) {
       setStatus(form.required)
       return
@@ -111,10 +113,10 @@ export function Contact() {
       </div>
       <div className="split">
         <div className="routes">
-          {contact.slice(1).map(({ link, title }, i) => (
+          {contact.slice(1).map(({ link, title }) => (
             <div className="contact-route" key={title}>
               <span className="mono">{title}</span>
-              <a href={link.href} target={i > 0 ? '_blank' : undefined} rel="noreferrer">
+              <a href={link.href} target="_blank" rel="noreferrer">
                 {link.label}
                 <Arrow />
               </a>
@@ -122,6 +124,14 @@ export function Contact() {
           ))}
         </div>
         <form aria-label="Send a message" onSubmit={submit} action={form.action} method="POST">
+          <input
+            type="text"
+            name="_gotcha"
+            aria-label="Leave this field blank"
+            hidden
+            tabIndex={-1}
+            autoComplete="off"
+          />
           {form.fields.map(({ label, type, ...attrs }, i) => (
             <label key={attrs.id}>
               <span className="mono" aria-hidden>
@@ -140,6 +150,12 @@ export function Contact() {
               )}
             </label>
           ))}
+          <p className="privacy">
+            Formspree processes your message and email address.{' '}
+            <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noreferrer">
+              Privacy policy
+            </a>
+          </p>
           <button className="send" disabled={status === form.sending}>
             {status === form.sending ? form.sending : form.submit}
             <Arrow />
