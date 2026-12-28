@@ -9,6 +9,8 @@ import { profile } from '../data/profile'
 import { Arrow, chapterLinks } from './Opening'
 import { Heading } from './Chapters'
 import { Tags } from './Profile'
+import { Terminal } from './Terminal'
+import { ProjectLab } from './ProjectLab'
 
 type Project = (typeof projects)[number]
 function changeView(change: () => void) {
@@ -65,6 +67,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
   const [query, search] = useState('')
   const [selected, select] = useState<Project>()
   const dialog = useRef<HTMLDialogElement>(null!)
+  const [terminal, setTerminal] = useState(false)
   const [command, setCommand] = useState('')
   const palette = useRef<HTMLDialogElement>(null!)
   const current = useReading('#projects > article', String(grid) + filter + ' ' + query)
@@ -97,8 +100,17 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
         palette.current.showModal()
       }
     }
+
+    function launch() {
+      setTerminal(true)
+      palette.current.showModal()
+    }
+    window.addEventListener('open-terminal', launch)
     window.addEventListener('keydown', shortcut)
-    return () => window.removeEventListener('keydown', shortcut)
+    return () => {
+      window.removeEventListener('keydown', shortcut)
+      window.removeEventListener('open-terminal', launch)
+    }
   }, [])
   useEffect(() => {
     if (!moving || !matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches)
@@ -281,6 +293,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
         }}
         aria-label={selected?.title}
         onKeyDown={(event) => {
+          if ((event.target as Element).closest('input,textarea,select')) return
           if (sequence.length > 1 && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
             event.preventDefault()
             advance(event.key === 'ArrowRight' ? 1 : -1)
@@ -318,8 +331,19 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
               <div>
                 <span className="mono">{selected.category}</span>
                 <Panel project={selected} />
+                <button
+                  className="action"
+                  onClick={() => {
+                    const first = dialog.current.querySelector<HTMLElement>('.lab input, .lab button')
+                    first?.focus({ preventScroll: true })
+                    document.getElementById('lab')?.scrollIntoView({ block: 'start' })
+                  }}
+                >
+                  Try interactive demo <Arrow down />
+                </button>
               </div>
             </div>
+            <ProjectLab project={selected} key={'lab-' + selected.title} />
             <div className="case" key={'details-' + selected.title}>
               {profile.detailLabels.map((title, i) => (
                 <article key={title} id={'detail-' + title}>
@@ -348,7 +372,10 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
         className="palette"
         ref={palette}
         aria-label="Portfolio search"
-        onClose={() => setCommand('')}
+        onClose={() => {
+          setCommand('')
+          setTerminal(false)
+        }}
       >
         <button
           className="circle close"
@@ -357,38 +384,52 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
         >
           ×
         </button>
-        <input
-          autoFocus
-          type="search"
-          aria-label={profile.command}
-          placeholder={profile.command}
-          value={command}
-          onChange={(e) => setCommand(e.target.value)}
-        />
-        {[...chapterLinks, { label: profile.headings['tech-stack'].title, href: '#tech-stack' }]
-          .filter(
-            (n) =>
-              matches(n.label) ||
-              (n.href === '#skills' && profile.skills.some((s) => s.items.some(matches))),
-          )
-          .map((n) => (
-            <a href={n.href} key={n.href} onClick={() => palette.current.close()}>
-              {n.label}
-            </a>
-          ))}
-        {projects
-          .filter((p) => matches(p.title + ' ' + p.subtitle + ' ' + p.tech.join(' ')))
-          .map((p) => (
-            <button
-              key={p.title}
-              onClick={() => {
-                palette.current.close()
-                open(p)
-              }}
-            >
-              {p.title}
-            </button>
-          ))}
+        <div className="modebar">
+          <button aria-pressed={!terminal} onClick={() => setTerminal(false)}>
+            Search
+          </button>
+          <button aria-pressed={terminal} onClick={() => setTerminal(true)}>
+            Terminal
+          </button>
+        </div>
+        {terminal ? (
+          <Terminal close={() => palette.current.close()} />
+        ) : (
+          <>
+            <input
+              autoFocus
+              type="search"
+              aria-label={profile.command}
+              placeholder={profile.command}
+              value={command}
+              onChange={(e) => setCommand(e.target.value)}
+            />
+            {chapterLinks
+              .filter(
+                (n) =>
+                  matches(n.label) ||
+                  (n.href === '#skills' && profile.skills.some((s) => s.items.some(matches))),
+              )
+              .map((n) => (
+                <a href={n.href} key={n.href} onClick={() => palette.current.close()}>
+                  {n.label}
+                </a>
+              ))}
+            {projects
+              .filter((p) => matches(p.title + ' ' + p.subtitle + ' ' + p.tech.join(' ')))
+              .map((p) => (
+                <button
+                  key={p.title}
+                  onClick={() => {
+                    palette.current.close()
+                    open(p)
+                  }}
+                >
+                  {p.title}
+                </button>
+              ))}
+          </>
+        )}
       </dialog>
     </section>
   )

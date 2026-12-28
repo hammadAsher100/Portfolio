@@ -12,7 +12,19 @@ function startOcean(url: string) {
   water.type = 'lowpass'
   const volume = context.createGain()
   volume.gain.value = 0
-  water.connect(volume).connect(context.destination)
+  const meter = context.createAnalyser()
+  meter.fftSize = 1024
+  meter.smoothingTimeConstant = 0.64
+  const bands = new Uint8Array(meter.frequencyBinCount)
+  const bars = Array.from(document.querySelectorAll<HTMLElement>('.sound .bars i'))
+  const visualize = window.setInterval(() => {
+    if (document.hidden || document.documentElement.classList.contains('paused')) return
+    meter.getByteFrequencyData(bands)
+    bars.forEach((bar, i) => {
+      bar.style.transform = 'scaleY(' + (0.18 + (bands[2 ** i] * 1.2) / 255) + ')'
+    })
+  }, 80)
+  water.connect(volume).connect(meter).connect(context.destination)
 
   // One second of noise shared by the splash, interface clicks and scroll swells.
   const noise = context.createBuffer(1, context.sampleRate, context.sampleRate)
@@ -31,7 +43,7 @@ function startOcean(url: string) {
     gain.gain.setValueAtTime(0, start)
     gain.gain.linearRampToValueAtTime(level, start + attack)
     gain.gain.exponentialRampToValueAtTime(0.0001, start + length)
-    source.connect(band).connect(gain).connect(context.destination)
+    source.connect(band).connect(gain).connect(meter)
     source.start(start)
     source.stop(start + length)
   }
@@ -44,7 +56,7 @@ function startOcean(url: string) {
     gain.gain.setValueAtTime(0, start)
     gain.gain.linearRampToValueAtTime(level, start + 0.007)
     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14)
-    bubble.connect(gain).connect(context.destination)
+    bubble.connect(gain).connect(meter)
     bubble.start(start)
     bubble.stop(start + 0.15)
   }
@@ -185,6 +197,8 @@ function startOcean(url: string) {
   return {
     ready,
     stop() {
+      clearInterval(visualize)
+      bars.forEach((bar) => bar.style.removeProperty('transform'))
       controller.abort()
       feedback.disconnect()
       void context.close()

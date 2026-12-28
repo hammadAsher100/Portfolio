@@ -164,13 +164,9 @@ nav {
   height: 18px;
   animation-delay: -0.1s;
 }
-[aria-pressed='true'] i {
-  animation: wave 0.55s ease-in-out alternate infinite;
-}
-@keyframes wave {
-  to {
-    transform: scaleY(0.4);
-  }
+.sound[aria-pressed='true'] i {
+  height: 18px;
+  transition: transform 90ms linear;
 }
 .circle {
   border: 1px solid #d0eafe73;

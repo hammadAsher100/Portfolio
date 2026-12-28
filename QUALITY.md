@@ -22,4 +22,9 @@ The same Vite build serves GitHub Pages and Cloudflare Workers. Cloudflare is th
 | SEO-3 | Confirm the production card in LinkedIn Post Inspector after invalidating its cache. |
 | USE-1 and CRED-1 | Give five new visitors 30 seconds each to find role, selected projects, résumé and contact. Review any self-rated skills and dates with the owner when refreshing the résumé. |
 
-The site processes form submissions through Formspree. It stores the motion preference locally. Audio requires an explicit click and is not persisted.
+## Interactive features
+
+- The GitHub constellation uses daily contribution totals over 365 days. The embedded snapshot works offline. On the two production hosts, reaching the About section also checks the public calendar on the `activity` branch. The GitHub activity workflow updates this snapshot weekly with the job token. No visitor input is sent with the request. To update the bundled fallback, run `node scripts/activity.mjs` with the GitHub CLI authenticated, format `src/data/activity.json` with Prettier and rebuild.
+- Project demos process sample data or local text entirely in the browser. Keep their order in `ProjectLab.tsx` aligned with `projects.ts`. Run the interaction tests in `tests/voyage.spec.ts` when changing a project.
+- The menu and Ctrl+K offer the same local terminal. Commands are matched against a fixed list. Arrow keys recall commands while the terminal is open.
+- The site processes form submissions through Formspree. The envelope appears only after a successful response. Motion and lighting preferences are stored locally. Audio requires an explicit click and is not persisted.

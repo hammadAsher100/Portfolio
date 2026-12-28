@@ -9,7 +9,7 @@
   z-index: -1;
 }
 .cinematic .menu-panel[open] .orbit {
-  animation: orbital-entry .45s ease-out .12s backwards;
+  animation: orbital-entry 0.45s ease-out 0.12s backwards;
 }
 @keyframes orbital-entry {
   from {
@@ -144,11 +144,11 @@ h1 {
   font-size: clamp(26px, min(5.5vw, 6.8vh), 110px);
   line-height: 1.16;
   transition:
-    padding 0.5s var(--ease),
+    translate 0.45s var(--ease),
     color 0.3s;
 }
-.menu-panel a:is(:hover, :focus) {
-  padding-left: 2vw;
+.menu-panel .route-list a:is(:hover, :focus-visible) {
+  translate: 1vw;
 }
 .menu-panel a small {
   font:
@@ -161,8 +161,7 @@ h1 {
   right: 5vw;
   top: 4vh;
 }
-.menu-panel a:last-child {
-  margin-top: 2rem;
+.menu-tools a {
   font:
     16px Plex,
     monospace;

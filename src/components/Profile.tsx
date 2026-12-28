@@ -1,7 +1,8 @@
 import { preview } from '../lib/preview'
 import { StudyArt } from './StudyArt'
 import { Experience } from './Experience'
-import { useState } from 'react'
+import { Activity } from './Activity'
+import { useState, useRef } from 'react'
 import { projects } from '../data/projects'
 import { useReading } from '../hooks/useReading'
 import { profile as p } from '../data/profile'
@@ -81,6 +82,7 @@ function ProfileCode() {
   )
 }
 function Biography() {
+  const cv = useRef<HTMLDialogElement>(null!)
   const { hero: h } = p
   const [code, setCode] = useState(false)
   return (
@@ -92,6 +94,30 @@ function Biography() {
             {Array.from({ length: 10 }, (_, i) => (
               <i key={i} />
             ))}
+          </div>
+          <div className="scan" aria-hidden>
+            <svg
+              viewBox="0 0 100 120"
+              preserveAspectRatio="none"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth=".18"
+            >
+              {Array.from({ length: 14 }, (_, i) => (
+                <path
+                  key={i}
+                  d={
+                    'M0 ' +
+                    i * 10 +
+                    'q50 -19 100 0 M' +
+                    i * 9 +
+                    ' 0q-22 60 0 120 M0 ' +
+                    i * 16 +
+                    'l100 -120'
+                  }
+                />
+              ))}
+            </svg>
           </div>
           <figcaption className="mono">
             <svg
@@ -148,6 +174,43 @@ function Biography() {
                 <Arrow />
               </a>
             ))}
+            <button className="action" onClick={() => cv.current.showModal()}>
+              Preview résumé <Arrow />
+            </button>
+            <dialog ref={cv} className="cv" aria-label="Résumé preview" data-lenis-prevent>
+              <button
+                className="circle close"
+                aria-label="Close résumé"
+                onClick={() => cv.current.close()}
+              >
+                ×
+              </button>
+              <span className="mono">Résumé highlights</span>
+              <h3>{h.name.join(' ')}</h3>
+              <p>
+                {h.student} · {h.location}
+              </p>
+              {p.education.map((ed) => (
+                <div key={ed.degree}>
+                  <h4>{ed.degree}</h4>
+                  <p>
+                    {ed.name} · {ed.date}
+                  </p>
+                </div>
+              ))}
+              <h4>Selected work</h4>
+              {projects.slice(0, 3).map((project) => (
+                <p key={project.title}>{project.title}</p>
+              ))}
+              <div className="row">
+                <a className="action" href={p.resume.href} target="_blank" rel="noreferrer">
+                  Full PDF <Arrow />
+                </a>
+                <a className="action" href={p.resume.href} download>
+                  Download <Arrow down />
+                </a>
+              </div>
+            </dialog>
             <button
               className="action"
               onClick={() => window.open(p.resume.href, '_blank', 'noopener,noreferrer')}
@@ -184,6 +247,7 @@ export function Profile() {
           )
         })}
       </div>
+      <Activity />
       <div className="profile-notes split">
         <div>
           <h4>Background</h4>

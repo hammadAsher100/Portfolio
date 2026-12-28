@@ -153,8 +153,10 @@ export function Cinema() {
     const prepare = setTimeout(() => {
       const image = new Image()
       image.fetchPriority = 'low'
-      image.src = ocean
-      void image.decode().catch(() => {})
+      if (compact) {
+        image.src = ocean
+        void image.decode().catch(() => {})
+      }
       frame = requestAnimationFrame(next)
     }, 380)
     for (const event of ['wheel', 'touchmove', 'scroll']) {

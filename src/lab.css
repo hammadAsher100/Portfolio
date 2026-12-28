@@ -1,0 +1,154 @@
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 6vw;
+  margin: 0 0 8vh;
+  border-block: 1px solid var(--line);
+  padding: clamp(24px, 4vw, 64px) 0;
+  align-items: center;
+}
+.experiment,
+.night-sky {
+  background:
+    radial-gradient(ellipse at 60% 30%, #10456366, transparent 78%),
+    linear-gradient(#5ed5fc08 1px, transparent 1px) 50% 50%/28px 28px,
+    linear-gradient(90deg, #5ed5fc08 1px, transparent 1px) 50% 50%/28px 28px,
+    #02101c;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.experiment {
+  padding: clamp(17px, 3vw, 50px);
+  min-height: 390px;
+  align-content: center;
+}
+.experiment h3 {
+  font-size: clamp(26px, 3vw, 54px);
+  margin: 12px 0 1em;
+}
+.experiment b,
+.lab-plot,
+.lab .mono,
+.pipeline button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.experiment label {
+  margin: 0;
+}
+.experiment input[type='range'] {
+  accent-color: var(--accent);
+  border: 0;
+  cursor: pointer;
+}
+.lab-plot,
+.code-tree {
+  display: block;
+  width: 100%;
+  max-height: 210px;
+  margin-block: 10px 20px;
+}
+.code-tree {
+  font:
+    13px Plex,
+    monospace;
+}
+.options,
+.modebar,
+.gates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.experiment button,
+.modebar button,
+.sky-pick,
+.award-zoom {
+  min-height: 40px;
+  font-size: 14px;
+  border-radius: 24px;
+  padding: 6px 15px;
+  border: 1px solid var(--line);
+}
+.experiment button[aria-pressed='true'],
+.modebar button[aria-pressed='true'] {
+  color: #02101c;
+  background: var(--accent);
+}
+.experiment p {
+  margin: 12px 0;
+}
+.seats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: clamp(4px, 0.6vw, 12px);
+  border-top: 2px solid var(--accent);
+  border-radius: 35% 35% 0 0 / 9%;
+  padding-top: 24px;
+}
+.seats button {
+  padding: 0;
+  min-height: 32px;
+  border-radius: 10px 10px 4px 4px;
+  font:
+    13px Plex,
+    monospace;
+}
+.seats button:disabled {
+  color: #8ea4b5;
+  text-decoration: line-through;
+}
+.gates span {
+  border-block-end: 1px solid var(--line);
+  padding: 8px;
+}
+.pipeline > span {
+  display: block;
+  margin-bottom: 20px;
+}
+.pipeline button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-size: clamp(17px, 1.6vw, 26px);
+  letter-spacing: -0.03em;
+  color: #d3e1ed;
+}
+.pipeline button:hover {
+  color: white;
+}
+.pipeline small {
+  margin-right: 0.5em;
+}
+.pipeline p {
+  min-height: 3.2em;
+}
+.flow {
+  stroke-dasharray: 6 22;
+  color: var(--accent);
+  animation: flow-down 1.3s linear infinite;
+}
+@keyframes flow-down {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+@media (max-width: 780px) {
+  .lab {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .experiment {
+    min-height: 0;
+  }
+  .options button {
+    padding-inline: 10px;
+  }
+  .seats button {
+    font-size: 11px;
+  }
+}

@@ -1,9 +1,55 @@
 import { preview } from '../lib/preview'
 import { useRef, useState } from 'react'
 import { profile } from '../data/profile'
+import { OceanLife } from './OceanLife'
+import { certificates } from '../data/certificates'
 import { Arrow } from './Opening'
 
 const awards = profile.awards
+const pitch = certificates
+  .flatMap<(typeof certificates)[number]['items'][number]>((g) => g.items)
+  .find((c) => c.image.src.includes('BUDS_Idea_pitching'))!
+function Podium() {
+  return (
+    <div className="podium">
+      <div className="stand">
+        <svg viewBox="0 0 136 94" width="116" fill="none" stroke="currentColor" aria-hidden>
+          <path d="M2 86V54H46V86M46 54V32H90V86M90 54H134V86M1 86H135" fill="#0a4a61" />
+          <path d="M68 0L71 10L82 10L73 17L76 27L68 21L60 27L63 17L54 10L65 10Z" fill="currentColor" />
+          <g stroke="none" fill="#dcffff" textAnchor="middle" fontSize="18">
+            <text x="68" y="64">
+              1
+            </text>
+            <text x="24" y="77">
+              2
+            </text>
+            <text x="112" y="77">
+              2
+            </text>
+          </g>
+        </svg>
+        <div>
+          <span className="mono">2025 — 2026</span>
+          <h4>2 wins · 2 runner-up finishes</h4>
+        </div>
+      </div>
+      <div className="results">
+        <a href="#award-2">
+          <span>2025 · 2nd</span>The Heist
+        </a>
+        <a href="#award-1">
+          <span>2026 · 1st</span>Agentic AI
+        </a>
+        <a href={pitch.image.src} target="_blank" rel="noreferrer">
+          <span>2026 · 1st</span>Idea Pitching ↗
+        </a>
+        <a href="#award-3">
+          <span>2026 · 2nd</span>Query Quest
+        </a>
+      </div>
+    </div>
+  )
+}
 const format = (n: number) => String(n).padStart(2, '0')
 
 function Medal({ index }: { index: number }) {
@@ -48,10 +94,15 @@ function Medal({ index }: { index: number }) {
 export function Awards() {
   const dialog = useRef<HTMLDialogElement>(null!)
   const [index, setIndex] = useState(0)
+  const [zoom, magnify] = useState(false)
   const selected = awards[index]
-  const move = (by: number) => setIndex((old) => (old + by + awards.length) % awards.length)
+  const move = (by: number) => {
+    magnify(false)
+    setIndex((old) => (old + by + awards.length) % awards.length)
+  }
   return (
     <>
+      <Podium />
       <dialog
         className="award-viewer"
         ref={dialog}
@@ -78,20 +129,45 @@ export function Awards() {
             ×
           </button>
         </div>
-        <img
-          key={index}
-          loading="lazy"
-          src={selected.link.href}
-          {...preview(selected.link.href, 'full')}
-          alt={selected.title}
-        />
-        <a className="action" href={selected.link.href} target="_blank" rel="noreferrer">
-          Open original <Arrow />
-        </a>
+        <div className="award-photo" key={index}>
+          <button
+            className="award-scan"
+            aria-pressed={zoom}
+            aria-label="Magnify proof"
+            onClick={() => magnify(!zoom)}
+          >
+            <img
+              key={index}
+              loading="lazy"
+              src={selected.link.href}
+              {...preview(selected.link.href, 'full')}
+              alt={selected.title}
+            />
+          </button>
+        </div>
+        <div className="proof-actions">
+          <button className="award-zoom" onClick={() => magnify(!zoom)}>
+            {zoom ? 'Fit image' : 'Zoom in'}
+          </button>
+          <a className="action" href={selected.link.href} target="_blank" rel="noreferrer">
+            Open original <Arrow />
+          </a>
+        </div>
       </dialog>
       {awards.map((award, i) => (
         <article className="zone" key={award.title} id={'award-' + (i + 1)}>
-          <div className="award-copy">
+          <OceanLife index={i} />
+          <div
+            className="award-copy"
+            onPointerMove={(e) => {
+              if (e.pointerType !== 'mouse') return
+              const box = e.currentTarget.getBoundingClientRect()
+              e.currentTarget.style.setProperty(
+                '--spot',
+                e.clientX - box.x + 'px ' + (e.clientY - box.y) + 'px',
+              )
+            }}
+          >
             <div className="award-banner">
               <Medal index={i} />
               <div>
@@ -124,6 +200,7 @@ export function Awards() {
                 aria-label={award.link.label + ' — ' + award.title}
                 aria-haspopup="dialog"
                 onClick={() => {
+                  magnify(false)
                   setIndex(i)
                   dialog.current.showModal()
                 }}

@@ -1,0 +1,202 @@
+:root {
+  --sky: #305db33b;
+  --glint: #a0eaff;
+}
+:root[data-sky='Day'] {
+  --sky: #1cacdb59;
+  --glint: #b4fffa;
+}
+:root[data-sky='Dusk'] {
+  --sky: #e6867759;
+  --glint: #ffd5b8;
+}
+#hero:after,
+.menu-panel:before,
+.shoreline:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 52% 72% at 90% 26%, var(--sky), transparent);
+}
+#hero:after {
+  z-index: -1;
+}
+.menu-panel:before,
+.shoreline:after {
+  z-index: -2;
+}
+.shoreline:after {
+  background: radial-gradient(ellipse 40% 90% at 50% 63%, var(--sky), transparent);
+}
+.moon {
+  border-color: var(--glint);
+}
+.menu-panel[open] {
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-block: clamp(50px, 7svh, 92px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.menu-panel .modebar {
+  width: fit-content;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 44px;
+  background: #051422bf;
+  margin-bottom: 2svh;
+}
+.menu-panel .modebar button {
+  border: none;
+  min-height: 32px;
+}
+.menu-panel .route-list a {
+  min-height: 34px;
+  font-size: clamp(23px, min(5.5vw, 5.2svh), 84px);
+}
+.menu-panel .menu-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  margin-top: 2.6svh;
+  color: var(--ice);
+}
+.menu-tools button,
+.menu-tools a,
+.menu-tools .sky-pick {
+  margin: 0;
+  letter-spacing: 0;
+  font:
+    14px Plex,
+    monospace;
+  min-height: 36px;
+  gap: 8px;
+}
+.menu-tools button {
+  color: var(--accent);
+}
+.sky-pick {
+  padding: 0;
+  display: flex;
+  align-items: center;
+  border: none;
+  color: var(--muted);
+}
+.sky-pick select {
+  appearance: auto;
+  background: #041526;
+  color: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  min-height: 36px;
+  cursor: pointer;
+  padding: 4px;
+}
+.mapped .route-list {
+  position: relative;
+  padding-left: clamp(45px, 9vw, 125px);
+  width: min(670px, 100%);
+}
+.mapped .route-list svg {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: clamp(36px, 7vw, 90px);
+  height: 100%;
+  color: var(--accent);
+}
+.mapped .route-list a {
+  width: 100%;
+  font-size: clamp(19px, min(4.7vw, 4svh), 60px);
+  min-height: clamp(38px, 5.9svh, 86px);
+}
+.mapped .route-list a small:last-child {
+  margin-left: auto;
+}
+.mapped .marker {
+  display: none;
+}
+.mapped .route-list a[aria-current] {
+  color: var(--accent);
+}
+.palette {
+  padding: clamp(20px, 5vw, 54px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  max-height: 86dvh;
+  scroll-padding: 16px;
+}
+.palette .modebar button:not(.close) {
+  margin: 0;
+}
+.palette .modebar {
+  margin-right: 56px;
+}
+.palette input {
+  margin-top: 0;
+}
+.terminal {
+  font:
+    15px/1.75 Plex,
+    monospace;
+  color: var(--muted);
+}
+.terminal label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--accent);
+}
+.terminal input {
+  color: white;
+  flex: 1;
+  min-width: 0;
+}
+.palette .terminal button:not(.close) {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  min-height: 36px;
+  padding: 0 6px;
+}
+@media (max-width: 650px) {
+  .menu-panel .menu-tools {
+    column-gap: 14px;
+    max-width: 340px;
+  }
+  .menu-tools button,
+  .menu-tools a,
+  .menu-tools .sky-pick {
+    font-size: 12px;
+  }
+  .menu-panel .route-list a {
+    font-size: clamp(23px, min(7.3vw, 4.8svh), 36px);
+  }
+  .mapped .route-list svg {
+    width: clamp(36px, 8svh, 62px);
+    left: -8px;
+  }
+  .mapped .route-list a {
+    font-size: clamp(17px, 5.2vw, 24px);
+    gap: 6px;
+  }
+  .mapped .route-list small:first-of-type {
+    display: none;
+  }
+  .mapped .route-list a:is(:hover, :focus-visible) {
+    translate: none;
+  }
+  .mapped .route-list small:last-child {
+    font-size: 10px;
+  }
+  .menu-panel[open] {
+    padding-inline: 7vw;
+    padding-top: 72px;
+  }
+  .menu-panel .close {
+    top: 15px;
+  }
+  .menu-panel .orbit {
+    top: 23%;
+  }
+}

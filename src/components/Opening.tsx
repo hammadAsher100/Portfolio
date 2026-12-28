@@ -43,6 +43,53 @@ const clock = new Intl.DateTimeFormat('en-GB', {
   minute: '2-digit',
   hourCycle: 'h23',
 })
+
+function Sky() {
+  const [mode, choose] = useState(() => {
+    try {
+      return localStorage.getItem('sky') || 'Auto'
+    } catch {
+      return 'Auto'
+    }
+  })
+  useEffect(() => {
+    function paint() {
+      const hour = Number(clock.format(new Date()).slice(0, 2))
+      document.documentElement.dataset.sky =
+        mode === 'Auto'
+          ? hour < 6 || hour >= 19
+            ? 'Night'
+            : hour < 8 || hour >= 17
+              ? 'Dusk'
+              : 'Day'
+          : mode
+    }
+    paint()
+    const timer = setInterval(paint, 60000)
+    return () => clearInterval(timer)
+  }, [mode])
+  return (
+    <label className="sky-pick">
+      Karachi light{' '}
+      <select
+        aria-label="Karachi light"
+        value={mode}
+        onChange={(e) => {
+          choose(e.target.value)
+          try {
+            localStorage.setItem('sky', e.target.value)
+          } catch {
+            /* Session only. */
+          }
+        }}
+      >
+        {['Auto', 'Day', 'Dusk', 'Night'].map((s) => (
+          <option key={s}>{s}</option>
+        ))}
+      </select>
+    </label>
+  )
+}
 function LocalTime() {
   const [now, setNow] = useState(() => clock.format(new Date()))
   useEffect(() => {
@@ -101,6 +148,20 @@ function NavigationLinks() {
 }
 export function Navigation() {
   const moving = useMotion()
+  const [map, setMap] = useState(false)
+  const route = [
+    '#hero',
+    '#achievements',
+    '#about',
+    '#projects',
+    '#education',
+    '#experience',
+    '#certificates',
+    '#skills',
+    '#tech-stack',
+    '#contact',
+  ]
+  const destinations = map ? route.map((id) => chapterLinks.find((n) => n.href === id)!) : chapterLinks
   const menu = useRef<HTMLDialogElement>(null)
   const { playing, toggleSound, error } = useSound()
   return (
@@ -149,7 +210,10 @@ export function Navigation() {
             aria-label="Toggle menu"
             aria-haspopup="dialog"
             aria-controls="navigation"
-            onClick={() => menu.current?.showModal()}
+            onClick={() => {
+              menu.current?.showModal()
+              menu.current?.scrollTo(0, 0)
+            }}
           >
             <i />
             <i />
@@ -160,30 +224,85 @@ export function Navigation() {
       <dialog
         id="navigation"
         ref={menu}
-        className="menu-panel"
+        className={map ? 'menu-panel mapped' : 'menu-panel'}
         aria-label="Navigation"
         data-lenis-prevent
       >
         <button className="circle close" aria-label="Close menu" onClick={() => menu.current?.close()}>
           ×
         </button>
-        <Orbit />
-        <div className="menu-kicker mono">Portfolio index</div>
-        {chapterLinks.map((n, i) => (
-          <a
-            href={n.href}
-            key={n.href}
-            style={{ animationDelay: i * 18 + 'ms' }}
-            onClick={() => menu.current?.close()}
+        {!map && <Orbit />}
+        <div className="modebar">
+          <button aria-pressed={!map} onClick={() => setMap(false)}>
+            Index
+          </button>
+          <button aria-pressed={map} onClick={() => setMap(true)}>
+            Dive map
+          </button>
+        </div>
+        <div className="route-list">
+          {map && (
+            <svg viewBox="0 0 80 500" preserveAspectRatio="none" aria-hidden>
+              <path
+                d="M40 25 Q-8 77 40 125 T40 225 T40 325 T40 425 Q64 450 40 475"
+                stroke="currentColor"
+                strokeDasharray="3 5"
+                fill="none"
+                strokeWidth="1.5"
+              />
+              {[40, 16, 40, 64, 40, 16, 40, 64, 40, 52].map((cx, i) => (
+                <g key={i} transform={'translate(' + cx + ' ' + (25 + 50 * i) + ')'}>
+                  <circle r="9" fill="#05233b" stroke="currentColor" />
+                  <circle r="3" fill="currentColor" />
+                </g>
+              ))}
+            </svg>
+          )}
+          {destinations.map((n, i) => (
+            <a
+              href={n.href}
+              key={n.href}
+              style={{ animationDelay: i * 18 + 'ms' }}
+              onClick={() => menu.current?.close()}
+            >
+              <span className="marker" aria-hidden />
+              <small aria-hidden>{String(i + 1).padStart(2, '0')}</small>
+              <RollingLabel text={n.label} />
+              {map && (
+                <small>
+                  {
+                    [
+                      'Sky',
+                      '↓ 10 m',
+                      '100 m',
+                      '↑ 85 m',
+                      '70 m',
+                      '60 m',
+                      '45 m',
+                      '30 m',
+                      '15 m',
+                      'Surface',
+                    ][i]
+                  }
+                </small>
+              )}
+            </a>
+          ))}
+        </div>
+        <div className="menu-tools">
+          <button
+            onClick={() => {
+              menu.current?.close()
+              window.dispatchEvent(new Event('open-terminal'))
+            }}
           >
-            <span className="marker" aria-hidden />
-            <small aria-hidden>{String(i + 1).padStart(2, '0')}</small>
-            <RollingLabel text={n.label} />
+            ›_ Terminal
+          </button>
+          <Sky />
+          <a href={p.resume.href} download>
+            {p.resume.label} ↗
           </a>
-        ))}
-        <a href={p.resume.href} download>
-          {p.resume.label} ↗
-        </a>
+        </div>
       </dialog>
     </>
   )

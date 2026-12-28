@@ -1,0 +1,29 @@
+name: GitHub activity
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '34 2 * * 1'
+permissions:
+  contents: write
+jobs:
+  calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Update the public calendar snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/activity.mjs activity.json
+          repo="repos/$GITHUB_REPOSITORY"
+          if ! gh api "$repo/git/ref/heads/activity" --silent; then
+            gh api "$repo/git/refs" -f ref=refs/heads/activity -f sha="$GITHUB_SHA" --silent
+          fi
+          path="$repo/contents/src/data/activity.json"
+          previous=$(gh api "$path?ref=activity" --jq .sha)
+          if [ "$previous" != "$(git hash-object activity.json)" ]; then
+            gh api -X PUT "$path" -f branch=activity -f sha="$previous" -f message="Refresh GitHub calendar" -f content="$(base64 -w0 activity.json)" --silent
+          fi

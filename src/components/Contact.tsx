@@ -156,6 +156,16 @@ export function Contact() {
               Privacy policy
             </a>
           </p>
+          {status === form.success && (
+            <div aria-hidden className="sent">
+              <i />
+              <svg width="50" viewBox="0 0 52 36" fill="#093047" stroke="currentColor">
+                <rect x="1" y="2" width="50" height="32" rx="3" />
+                <path d="M2 33L26 14L50 33" />
+                <path className="flap" d="M1 3L26 22L51 3Z" fill="#327c93" />
+              </svg>
+            </div>
+          )}
           <button className="send" disabled={status === form.sending}>
             {status === form.sending ? form.sending : form.submit}
             <Arrow />

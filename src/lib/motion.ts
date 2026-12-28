@@ -90,6 +90,17 @@ export function activate() {
         scrollTrigger: { trigger: portrait, start: 'top 92%', once: true },
       },
     )
+    gsap.fromTo(
+      '.scan',
+      { clipPath: 'inset(0 0 0 0)' },
+      {
+        clipPath: 'inset(100% 0 0 0)',
+        duration: 1.15,
+        delay: 0.42,
+        ease: 'power2.inOut',
+        scrollTrigger: { trigger: portrait, start: 'top 92%', once: true },
+      },
+    )
     gsap.utils.toArray<HTMLElement>('.study-visual').forEach((visual) => {
       const layers = visual.querySelectorAll('.glass-layer')
       const strokes = visual.querySelectorAll('.sketch')

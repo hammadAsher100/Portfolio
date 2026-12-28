@@ -1,0 +1,459 @@
+.activity {
+  margin: clamp(36px, 7vw, 104px) auto;
+}
+.night-sky {
+  padding: clamp(18px, 3.3vw, 52px);
+  background-color: #041226;
+}
+.sky-row,
+.repo-row,
+.stand,
+.proof-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.sky-row span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.sky-row .mono {
+  font-size: 12px;
+  color: var(--accent);
+}
+.sky-row h3 {
+  margin-top: 10px;
+}
+.sky-row .modebar {
+  margin: 0;
+}
+.night-sky svg {
+  aspect-ratio: 800/276;
+  width: 100%;
+  display: block;
+  max-height: 420px;
+  cursor: crosshair;
+}
+.cinematic .night-sky svg {
+  animation: sky-in 0.52s var(--ease);
+}
+@keyframes sky-in {
+  from {
+    opacity: 0.35;
+    transform: scale(0.94);
+  }
+}
+.night-sky input {
+  accent-color: var(--accent);
+  border: none;
+  cursor: pointer;
+}
+.repo-row {
+  justify-content: start;
+  gap: 4px 22px;
+  margin-top: 10px;
+}
+.repo-row a {
+  font-size: 14px;
+  min-height: 32px;
+  align-content: center;
+}
+.repo-row a:first-child {
+  color: var(--accent);
+}
+.scan {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(100% 0 0 0);
+  background: linear-gradient(175deg, #075989cc, #04122233);
+  pointer-events: none;
+}
+.scan svg {
+  width: 100%;
+  height: 100%;
+}
+.cv {
+  padding: clamp(24px, 4vw, 60px);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+.cv .mono {
+  color: var(--accent);
+}
+.cv h3,
+.cv h4 {
+  margin-top: 30px;
+}
+.cv p {
+  margin-top: 6px;
+}
+.cv .row {
+  margin-top: 24px;
+}
+.stand {
+  justify-content: start;
+  gap: 2vw;
+}
+.stand svg,
+.stand span {
+  color: var(--accent);
+}
+.stand h4 {
+  font-size: clamp(24px, 3vw, 56px);
+  margin-top: 6px;
+}
+.podium {
+  margin-bottom: 6vh;
+  max-width: min(64vw, 940px);
+}
+.results {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 36px;
+  gap: 14px;
+}
+.results a {
+  position: relative;
+  border-top: 1px solid var(--line);
+  font-size: clamp(18px, 1.8vw, 29px);
+  letter-spacing: -0.04em;
+  padding-block: 18px;
+}
+.results a:before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+.results a span {
+  display: block;
+  font:
+    12px/1.9 Plex,
+    monospace;
+  color: var(--accent);
+  letter-spacing: 0.07em;
+}
+.award-copy {
+  isolation: isolate;
+  position: relative;
+}
+.award-copy:before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: -18px;
+  border-radius: 20px;
+  border: 1px solid #acdef932;
+  background:
+    radial-gradient(ellipse 260px 190px at var(--spot, 20% 20%), #40d9f326, transparent),
+    linear-gradient(128deg, #34699922, #6ffbfc08 50%, #f7cbff14);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.award-copy:is(:hover, :focus-within):before {
+  opacity: 1;
+}
+.award-banner {
+  position: relative;
+  overflow: clip;
+}
+.award-banner:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 35%,
+    #affdff38 46%,
+    #e5d7ff50 49%,
+    #9ffbff32 51%,
+    transparent 61%
+  );
+  transform: translateX(-82%);
+  transition: transform 1.1s var(--ease);
+}
+.award-copy:is(:hover, :focus-within) .award-banner:after {
+  transform: translateX(85%);
+}
+.award-photo {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.award-scan {
+  height: 100%;
+  width: 100%;
+  display: block;
+  cursor: zoom-in;
+}
+.award-scan:focus-visible {
+  outline-offset: -4px;
+}
+.award-scan[aria-pressed='true'] {
+  width: 220%;
+  height: 220%;
+  cursor: zoom-out;
+}
+.proof-actions {
+  justify-content: center;
+  gap: 25px;
+}
+.wildlife {
+  display: none;
+}
+.cinematic .wildlife {
+  display: block;
+  position: absolute;
+  top: 28%;
+  right: 0;
+  width: 37%;
+  opacity: 0.69;
+  pointer-events: none;
+}
+@media (min-width: 901px) and (min-height: 631px) {
+  .cinematic .species-2 {
+    width: min(29%, 39vh);
+    top: 19%;
+    right: 1%;
+  }
+}
+.wildlife svg {
+  width: 100%;
+  overflow: visible;
+}
+.wildlife:before {
+  content: '';
+  position: absolute;
+  inset: -32% 0 -20%;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    #85f6ff20 28%,
+    transparent 39%,
+    #7be6ff13 48%,
+    transparent 68%
+  );
+  mask-image: linear-gradient(transparent, black 36%, transparent);
+}
+.drifting svg {
+  animation: swimming 15s infinite alternate ease-in-out;
+}
+.drifting.species-2 svg {
+  animation: swimming 7s infinite alternate-reverse ease-in-out;
+}
+.plume {
+  position: absolute;
+  left: 36%;
+  top: 22%;
+  width: 34%;
+  height: 35%;
+}
+.plume i,
+.droplet {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid #adfbff8f;
+  background: radial-gradient(circle at 30% 20%, white, transparent 26%);
+  width: 10px;
+  height: 10px;
+}
+.drifting .plume {
+  animation: rising 5s ease-out infinite;
+}
+@keyframes swimming {
+  from {
+    transform: translate(3%, 6%) rotate(2deg);
+  }
+  to {
+    transform: translate(-11%, -8%) rotate(-4deg);
+  }
+}
+@keyframes rising {
+  from {
+    transform: translateY(135%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(-160%);
+    opacity: 0;
+  }
+}
+@media (max-width: 900px), (max-height: 630px) {
+  .cinematic .wildlife {
+    width: min(58%, 330px);
+    top: auto;
+    bottom: 5%;
+    opacity: 0.55;
+  }
+  .cinematic .wildlife svg {
+    max-height: 21svh;
+  }
+  .podium {
+    max-width: 100%;
+  }
+  .stand svg {
+    width: 72px;
+  }
+  .results {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 12px;
+  }
+  .results a {
+    padding-block: 14px;
+  }
+
+  .award-copy:before {
+    inset: -8px;
+  }
+}
+@media (max-width: 560px) {
+  .stand svg {
+    width: 58px;
+  }
+  .stand div {
+    flex: 1;
+  }
+  .stand h4 {
+    font-size: 21px;
+  }
+  .sky-row span {
+    font-size: 12px;
+  }
+  .sky-row {
+    gap: 6px;
+  }
+  .sky-row .modebar {
+    margin-top: 10px;
+  }
+  .night-sky svg {
+    margin: 15px auto;
+  }
+  .repo-row {
+    gap: 2px 12px;
+  }
+}
+.sent {
+  position: relative;
+  height: 108px;
+  overflow: hidden;
+  margin: 12px auto;
+  background: radial-gradient(ellipse at 82% 7%, #69d5ff26, transparent 55%);
+}
+.sent i {
+  position: absolute;
+  right: 12%;
+  top: 9%;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e6faff, #83efff40);
+  box-shadow: 0 0 22px #39deff77;
+}
+.sent svg {
+  position: absolute;
+  left: 4%;
+  bottom: 8%;
+  overflow: visible;
+  animation: send-letter 2.1s var(--ease) forwards;
+  color: #c6ffff;
+}
+.flap {
+  transform-origin: 50% 3px;
+  animation: fold-letter 0.62s ease-out;
+}
+@keyframes fold-letter {
+  from {
+    transform: scaleY(-1);
+  }
+}
+@keyframes send-letter {
+  0%,
+  26% {
+    transform: rotate(-7deg);
+  }
+  64% {
+    bottom: 61%;
+    transform: rotate(-13deg) scale(0.82);
+  }
+  100% {
+    left: calc(88% - 50px);
+    bottom: 46%;
+    transform: rotate(16deg) scale(0.13);
+    opacity: 0;
+  }
+}
+.droplet {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99;
+}
+.hero-links a:first-child,
+.send,
+.night-sky {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+}
+.hero-links a:first-child:hover {
+  background: var(--ice);
+}
+.hero-links a:first-child:before,
+.send:before,
+.night-sky:after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--accent);
+  border-radius: 40%;
+  transform: translateY(100%);
+  transition: transform 0.58s var(--ease);
+}
+.send:before {
+  background: var(--ice);
+}
+.hero-links a:first-child:is(:hover, :focus-visible):before,
+.send:is(:hover, :focus-visible):before {
+  transform: translateY(0) rotate(-12deg);
+}
+.night-sky:after {
+  background: linear-gradient(110deg, transparent 42%, #b4f4fc12, transparent 61%);
+  transform: translateX(-80%);
+  transition-duration: 1.4s;
+}
+.night-sky:hover:after {
+  transform: translateX(80%);
+}
+.action,
+.repo-row a {
+  background: linear-gradient(90deg, #73e6eb28, #84dbff09) no-repeat right bottom / 0 100%;
+  transition:
+    background-size 0.45s var(--ease),
+    color 0.25s;
+}
+.action:is(:hover, :focus-visible),
+.repo-row a:is(:hover, :focus-visible) {
+  background-size: 100% 100%;
+  background-position: left bottom;
+}
+.circle {
+  transition:
+    scale 0.45s cubic-bezier(0.2, 1.8, 0.48, 1),
+    background-color 0.25s;
+}
+.circle:active {
+  scale: 0.9;
+}
