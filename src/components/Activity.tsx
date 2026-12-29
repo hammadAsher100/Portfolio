@@ -261,7 +261,7 @@ export function Activity() {
     return () => observer.disconnect()
   }, [])
   return (
-    <div ref={ref} className="activity">
+    <div ref={ref} id="github-activity" tabIndex={-1} className="activity">
       <Calendar show={show} />
     </div>
   )

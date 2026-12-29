@@ -1,3 +1,4 @@
+import { ProjectIntro } from './ProjectIntro'
 import { WhalePass } from './OceanLife'
 import { useMotion } from '../hooks/useMotion'
 import { preview } from '../lib/preview'
@@ -400,13 +401,16 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
         {selected && (
           <>
             <div className="project" key={selected.title}>
-              <div className={selected.id === 'medimind' ? 'clinical-scan' : 'project-image'}>
+              <div
+                className={selected.id === 'medimind' ? 'clinical-scan' : 'project-image'}
+                style={{ viewTransitionName: 'preview-' + selected.id }}
+              >
                 <img
-                  style={{ viewTransitionName: 'preview-' + selected.id }}
                   {...selected.image}
                   {...preview(selected.image.src, 'full')}
                   {...dimensions[selected.image.src]}
                 />
+                <ProjectIntro id={selected.id} />
               </div>
               <div>
                 <span className="mono">{categoryLabel(selected)}</span>

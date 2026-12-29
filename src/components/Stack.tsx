@@ -48,6 +48,19 @@ const tools = {
   ],
 } as const
 
+// Each route follows a project implementation or labels a general concept.
+const paths = {
+  Python: ['Django', 'FastAPI', 'Flask'],
+  'Machine Learning': ['TensorFlow', 'PyTorch', 'MLflow'],
+  LangChain: ['Prompt', 'Tool call', 'Response'],
+  'Vector DBs': ['Embedding', 'Similarity search', 'Results'],
+  React: ['State', 'Components', 'Browser'],
+  FastAPI: ['Request', 'Validation', 'Prediction'],
+  Docker: ['Compose', 'Containers', 'EC2'],
+  'GitHub Actions': ['Push', 'Tests', 'Deploy'],
+  AWS: ['S3', 'EC2', 'FastAPI'],
+  MLflow: ['Training', 'Metrics', 'Registry'],
+} as const
 function SymbolPath({ name }: { name: keyof typeof tools }) {
   return (
     <path
@@ -130,15 +143,20 @@ export function Stack({ openProject }: { openProject: GalleryControls['open'] })
   const engineering = useEngineering()
   const { tools: seen } = useLog()
   const [index, setIndex] = useState(0)
+  const [framework, trace] = useState('')
   function select(i: number) {
+    trace('')
     setIndex(i)
     record('tools', profile.stack[i])
   }
   const name = profile.stack[index]
-  const examples =
-    name === 'Machine Learning'
+  const examples = framework
+    ? projects.filter((p) => p.tech.some((t) => t === framework))
+    : name === 'Machine Learning'
       ? [projectById('bank'), projectById('medimind')]
       : projects.filter((p) => p.tech.some((tech) => tech === name || tech.startsWith(name + ' ')))
+  const connected = (tool: string) =>
+    examples.some((p) => p.tech.some((t) => t === tool || t.startsWith(tool + ' ')))
   return (
     <section id="tech-stack" className="chapter">
       <Heading id="tech-stack" />
@@ -148,6 +166,7 @@ export function Stack({ openProject }: { openProject: GalleryControls['open'] })
             key={label}
             className="stack-key"
             data-connected={seen.includes(label)}
+            data-peer={connected(label)}
             aria-controls="stack-caption"
             aria-pressed={index === i}
             onClick={() => select(i)}
@@ -181,7 +200,9 @@ export function Stack({ openProject }: { openProject: GalleryControls['open'] })
                 y = 10 + (i % 5) * 20
               return (
                 <path
-                  key={label}
+                  key={label + name + framework}
+                  pathLength="100"
+                  data-active={index === i || connected(label)}
                   data-lit={seen.includes(label)}
                   d={'M' + x + ' ' + y + ' C50 ' + y + ' ' + x + ' 41 50 41'}
                 />
@@ -192,13 +213,48 @@ export function Stack({ openProject }: { openProject: GalleryControls['open'] })
           <div id="stack-caption" aria-live="polite" aria-atomic="true">
             <div key={name}>
               <strong>{name}</strong>
-              <p>{tools[name][1]}</p>
-              {engineering && (
+              <p>
+                {framework
+                  ? (
+                      {
+                        TensorFlow:
+                          'MediMind uses MobileNetV2 to classify chest X-rays and Grad-CAM to highlight image regions.',
+                        PyTorch: 'The MRI and CT projects use PyTorch for image classification.',
+                        MLflow: tools.MLflow[1],
+                        Django:
+                          'The MediMind patient portal sends requests to a FastAPI inference service.',
+                        FastAPI: 'FastAPI serves the MediMind and bank marketing models.',
+                        Flask:
+                          'MediCore manages appointments and staff access with Flask and PostgreSQL.',
+                      } as Record<string, string>
+                    )[framework]
+                  : tools[name][1]}
+              </p>
+              <div className="signal-chain tech-route">
+                {paths[name].map((part) =>
+                  ['Python', 'Machine Learning'].includes(name) ? (
+                    <button
+                      key={part}
+                      aria-pressed={framework === part}
+                      onClick={() => trace(framework === part ? '' : part)}
+                    >
+                      {part}
+                    </button>
+                  ) : (
+                    <span key={part}>{part}</span>
+                  ),
+                )}
+              </div>
+              {(engineering || examples.length > 0 || name === 'React') && (
                 <div className="linked-work">
                   {examples.length ? (
-                    examples.slice(0, 2).map((p) => (
+                    examples.slice(0, engineering ? 4 : 2).map((p) => (
                       <button key={p.id} onClick={() => openProject(p)}>
-                        {p.title} ↗
+                        {p.title
+                          .split(' — ')[0]
+                          .replace('Alzheimer’s MRI Classifier', 'MRI Classifier')
+                          .replace('Bank Marketing MLOps Pipeline', 'Bank Marketing')}{' '}
+                        ↗
                       </button>
                     ))
                   ) : name === 'React' ? (

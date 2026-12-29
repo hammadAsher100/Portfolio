@@ -26,6 +26,21 @@ export function activate() {
     if (document.startViewTransition) document.startViewTransition(reset)
     else reset()
   }
+  function deep(event: Event) {
+    event.preventDefault()
+    lenis.scrollTo(document.getElementById('about')!.offsetTop - innerHeight * 1.85, {
+      immediate: true,
+      force: true,
+    })
+  }
+  window.addEventListener('go-deep', deep)
+  function replay(event: Event) {
+    event.preventDefault()
+    const end = document.getElementById('about')!.offsetTop
+    lenis.scrollTo(end - innerHeight * 1.85, { immediate: true, force: true })
+    lenis.scrollTo(end, { duration: 2.6, lerp: 0, easing: (t) => t * t * (3 - 2 * t) })
+  }
+  window.addEventListener('replay-portal', replay)
   link.addEventListener('click', surface)
   const tick = (time: number) => {
     lenis.raf(time * 1000)
@@ -275,6 +290,8 @@ export function activate() {
     })
     gsap.ticker.remove(tick)
     link.removeEventListener('click', surface)
+    window.removeEventListener('replay-portal', replay)
+    window.removeEventListener('go-deep', deep)
     lenis.destroy()
   }
 }

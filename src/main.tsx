@@ -13,6 +13,7 @@ import { Navigation, Opening } from './components/Opening'
 import { compact, motion } from './config'
 import './loader.css'
 import './style.css'
+import './expedition.css'
 
 document.documentElement.style.setProperty('--ease', motion.ease)
 function App() {

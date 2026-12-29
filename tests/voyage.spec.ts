@@ -61,7 +61,7 @@ test('each lab responds to local input and explains its architecture', async ({ 
   await next()
   await expect(lab).toContainText('82.48%')
   await lab.getByText('Recall', { exact: true }).click()
-  await lab.getByText('Very mild').click()
+  await lab.getByRole('button', { name: 'Very mild', exact: true }).click()
   await expect(lab).toContainText('74.4%')
   await next()
   await lab.getByText('Tumor', { exact: true }).click()

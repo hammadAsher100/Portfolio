@@ -1,3 +1,4 @@
+import { FeatureMaps, SliceExplorer } from './ScanLab'
 import { useState, useEffect, useRef } from 'react'
 import { record } from '../lib/voyage'
 import { projects } from '../data/projects'
@@ -211,15 +212,17 @@ function Reveal({ value, set, label }: { value: number; set: (x: number) => void
   )
 }
 function MediMind() {
+  const [sample, setSample] = useState(0)
   const [task, choose] = useState(0)
   const [overlay, toggle] = useState(true)
   const [reveal, setReveal] = useState(69)
   return (
     <>
       <Choice labels={['X-ray CNN', 'Heart ANN', 'Report OCR']} selected={task} choose={choose} />
+      {task === 0 && <Choice labels={['X-ray 01', 'X-ray 02']} selected={sample} choose={setSample} />}
       <div className="split-view">
         <svg
-          key={task}
+          key={task + sample * 3}
           className="model-view"
           viewBox="0 0 360 154"
           fill="none"
@@ -247,10 +250,31 @@ function MediMind() {
                   ))}
                 </g>
               ))}
+              <ellipse
+                cx={sample ? 136 : 224}
+                cy={sample ? 62 : 98}
+                rx="23"
+                ry="15"
+                fill="#b5eeff44"
+                stroke="none"
+              />
               {overlay && (
                 <g clipPath="url(#scan-split)">
-                  <circle cx="224" cy="98" r="38" fill="url(#lung-light)" stroke="none" />
-                  <circle cx="147" cy="72" r="20" fill="url(#lung-light)" opacity=".45" stroke="none" />
+                  <circle
+                    cx={sample ? 136 : 224}
+                    cy={sample ? 62 : 98}
+                    r="38"
+                    fill="url(#lung-light)"
+                    stroke="none"
+                  />
+                  <circle
+                    cx={sample ? 211 : 147}
+                    cy="72"
+                    r="20"
+                    fill="url(#lung-light)"
+                    opacity=".45"
+                    stroke="none"
+                  />
                 </g>
               )}
             </g>
@@ -311,8 +335,8 @@ function MediMind() {
           {
             [
               overlay
-                ? 'The light shows which region influenced a sample classification.'
-                : 'Turn on the heatmap to see where the model focused.',
+                ? 'This simulated heatmap highlights a region in the selected illustration.'
+                : 'Show the simulated heatmap to inspect the example.',
               'The project’s research ANN passes encoded features through two hidden layers and a sigmoid output.',
               'The report workflow extracts text from a PDF or image before comparing it with earlier reports.',
             ][task]
@@ -320,18 +344,23 @@ function MediMind() {
         </p>
       </div>
       {task === 0 && (
-        <button onClick={() => toggle(!overlay)}>{overlay ? 'Hide heatmap' : 'Show heatmap'}</button>
+        <>
+          <button onClick={() => toggle(!overlay)}>{overlay ? 'Hide heatmap' : 'Show heatmap'}</button>
+          <FeatureMaps scan="Chest" slice={sample ? 3 : 7} />
+        </>
       )}
     </>
   )
 }
 function Kidney() {
+  const [slice, scan] = useState(5)
   const [route, choose] = useState(0)
   const [opacity, set] = useState(76)
   const [reveal, setReveal] = useState(76)
   return (
     <>
       <Choice labels={['Stone', 'Cyst', 'Tumor', 'Normal']} selected={route} choose={choose} />
+      <Dial label="CT slice" value={slice} min={1} max={9} set={scan} />
       <div className="split-view">
         <svg className="model-view" viewBox="0 0 360 154" fill="none" stroke="currentColor" aria-hidden>
           <defs>
@@ -339,37 +368,43 @@ function Kidney() {
               <rect width={3.6 * reveal} height="154" />
             </clipPath>
           </defs>
-          <ellipse cx="180" cy="77" rx="133" ry="70" fill="#07121d" stroke="#80a1b3" />
-          <ellipse cx="180" cy="77" rx="124" ry="62" stroke="#4a657b" strokeWidth="4" />
-          {[-1, 1].map((sign) => (
-            <g key={sign} transform={'translate(180 0) scale(' + sign + ' 1)'}>
-              <path d="M19 49Q40 3 88 45Q131 88 92 92Q63 93 19 49Z" fill="#395268" stroke="#5b778c" />
-              <path
-                d="M39 91C16 95 35 124 63 117C98 110 84 60 60 79Q51 88 39 91Z"
-                fill="#a3bccb"
-                stroke="#f8feff"
-              />
-              <path d="M40 97Q64 97 65 85Q72 104 43 109" fill="#506876" stroke="#48697e" />
-            </g>
-          ))}
-          <circle cx="180" cy="104" r="16" fill="#bdd1dd" stroke="#48697e" />
-          {route < 3 && (
-            <g
-              key={route}
-              opacity={opacity / 100}
-              fill="#00eefd"
-              stroke="white"
-              clipPath="url(#mask-split)"
-            >
-              {route === 0 ? (
-                <circle cx="237" cy="100" r="5" />
-              ) : route === 1 ? (
-                <circle cx="115" cy="92" r="12" />
-              ) : (
-                <path d="M222 96q7 -18 18 -5t-2 21t-16 -16" />
-              )}
-            </g>
-          )}
+          <g
+            transform={
+              'translate(180 77) scale(' + (1 - 0.012 * (slice - 5) ** 2) + ') translate(-180 -77)'
+            }
+          >
+            <ellipse cx="180" cy="77" rx="133" ry="70" fill="#07121d" stroke="#80a1b3" />
+            <ellipse cx="180" cy="77" rx="124" ry="62" stroke="#4a657b" strokeWidth="4" />
+            {[-1, 1].map((sign) => (
+              <g key={sign} transform={'translate(180 0) scale(' + sign + ' 1)'}>
+                <path d="M19 49Q40 3 88 45Q131 88 92 92Q63 93 19 49Z" fill="#395268" stroke="#5b778c" />
+                <path
+                  d="M39 91C16 95 35 124 63 117C98 110 84 60 60 79Q51 88 39 91Z"
+                  fill="#a3bccb"
+                  stroke="#f8feff"
+                />
+                <path d="M40 97Q64 97 65 85Q72 104 43 109" fill="#506876" stroke="#48697e" />
+              </g>
+            ))}
+            <circle cx="180" cy="104" r="16" fill="#bdd1dd" stroke="#48697e" />
+            {route < 3 && (
+              <g
+                key={route}
+                opacity={opacity / 100}
+                fill="#00eefd"
+                stroke="white"
+                clipPath="url(#mask-split)"
+              >
+                {route === 0 ? (
+                  <circle cx="237" cy="100" r="5" />
+                ) : route === 1 ? (
+                  <circle cx="115" cy="92" r="12" />
+                ) : (
+                  <path d="M222 96q7 -18 18 -5t-2 21t-16 -16" />
+                )}
+              </g>
+            )}
+          </g>
         </svg>
         {route !== 3 && <Reveal label="Mask" value={reveal} set={setReveal} />}
       </div>
@@ -389,6 +424,12 @@ function Kidney() {
             ? 'No specialist model runs on this path.'
             : 'The selected specialist returns a mask at the original image size.'}
         </p>
+      </div>
+      <FeatureMaps scan="CT" slice={slice} />
+      <div className="signal-chain" key={route}>
+        <span>CT slice</span>
+        <span>ResNet-18</span>
+        <span>{['U-Net', 'YOLO', 'U-Net++', 'No mask'][route]}</span>
       </div>
       {route !== 3 && (
         <Dial label="Overlay opacity" value={opacity} min={0} max={100} set={set} unit="%" />
@@ -447,6 +488,7 @@ function Lightbox() {
         </p>
       </div>
       <p>v3 · Results on the project’s reused test set.</p>
+      <SliceExplorer />
     </>
   )
 }
