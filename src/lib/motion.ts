@@ -13,6 +13,20 @@ export function activate() {
     stopInertiaOnNavigate: true,
     prevent: () => !!document.querySelector('dialog[open]'),
   })
+  const link = document.querySelector<HTMLAnchorElement>('.surface-link')!
+  function surface(event: MouseEvent) {
+    if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey || event.button !== 0) return
+    event.preventDefault()
+    event.stopPropagation()
+    const reset = () => {
+      lenis.scrollTo(0, { immediate: true, force: true })
+      history.replaceState(null, '', '#hero')
+      document.querySelector<HTMLElement>('.wordmark')?.focus({ preventScroll: true })
+    }
+    if (document.startViewTransition) document.startViewTransition(reset)
+    else reset()
+  }
+  link.addEventListener('click', surface)
   const tick = (time: number) => {
     lenis.raf(time * 1000)
     journey.velocity += (Math.tanh(lenis.velocity / 65) - journey.velocity) * 0.12
@@ -242,6 +256,7 @@ export function activate() {
       if (el.firstElementChild) el.firstElementChild.textContent = el.getAttribute('aria-label')
     })
     gsap.ticker.remove(tick)
+    link.removeEventListener('click', surface)
     lenis.destroy()
   }
 }

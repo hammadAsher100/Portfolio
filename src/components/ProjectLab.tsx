@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { projects } from '../data/projects'
 
 function Choice({
@@ -552,6 +552,18 @@ export function ProjectLab({ project }: { project: (typeof projects)[number] }) 
   const [demo, label, override, notes] = labs[project.id]
   const [step, pick] = useState(0)
   const nodes = override ?? project.details[2].replace(/\.$/, '').split(' -> ')
+  const pipeline = useRef<HTMLDivElement>(null!)
+  useEffect(() => {
+    const el = pipeline.current
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        el.classList.add('assembled')
+        observer.disconnect()
+      }
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
   const Demo = demo
   return (
     <div className="lab" id="lab">
@@ -570,10 +582,15 @@ export function ProjectLab({ project }: { project: (typeof projects)[number] }) 
           <p className="education-only">Educational display only. No medical assessment.</p>
         )}
       </div>
-      <div className="pipeline" id="project-flow">
+      <div className="pipeline" id="project-flow" ref={pipeline}>
         <span className="mono">Architecture · Select a step</span>
         {nodes.map((name, i) => (
-          <button key={name} aria-pressed={i === step} onClick={() => pick(i)}>
+          <button
+            key={name}
+            style={{ animationDelay: i * 65 + 'ms' }}
+            aria-pressed={i === step}
+            onClick={() => pick(i)}
+          >
             <svg viewBox="0 0 40 50" width="40" height="50" fill="none" aria-hidden>
               <path
                 d={'M20 ' + (i === 0 ? 25 : 0) + 'V' + (i === nodes.length - 1 ? 25 : 50)}

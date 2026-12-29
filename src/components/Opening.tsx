@@ -146,6 +146,73 @@ function NavigationLinks() {
     </div>
   )
 }
+
+const depths = ['Sky', '↓ 10 m', '100 m', '↑ 85 m', '70 m', '60 m', '45 m', '30 m', '15 m', 'Surface']
+function Sonar({
+  route,
+  menu,
+}: {
+  route: typeof chapterLinks
+  menu: React.RefObject<HTMLDialogElement | null>
+}) {
+  const [active, point] = useState(() =>
+    Math.max(
+      0,
+      route.findIndex((n) => n.href === location.hash),
+    ),
+  )
+  useEffect(() => {
+    const root = menu.current!
+    function track(e: Event) {
+      const link = (e.target as Element).closest('.route-list a')
+      if (link) point(route.findIndex((n) => n.href === link.getAttribute('href')))
+    }
+    root.addEventListener('focusin', track)
+    root.addEventListener('pointerover', track)
+    return () => {
+      root.removeEventListener('focusin', track)
+      root.removeEventListener('pointerover', track)
+    }
+  }, [route, menu])
+  return (
+    <div className="sonar-panel">
+      <div className="sonar-dial">
+        <div className="bearing" aria-hidden />
+        <div className="sweep" aria-hidden />
+        {route.map(({ href, label }, i) => {
+          const angle = (i / 10 - 0.25) * Math.PI * 2,
+            r = i % 2 ? 30 : 41
+          return (
+            <button
+              key={href}
+              className="blip"
+              aria-label={'Go to ' + label}
+              data-active={active === i}
+              style={{ left: 50 + r * Math.cos(angle) + '%', top: 50 + r * Math.sin(angle) + '%' }}
+              onPointerEnter={() => point(i)}
+              onFocus={() => point(i)}
+              onClick={() =>
+                menu.current
+                  ?.querySelector<HTMLAnchorElement>('.route-list a[href="' + href + '"]')
+                  ?.click()
+              }
+            >
+              {String(i + 1).padStart(2, '0')}
+            </button>
+          )
+        })}
+        <span className="crosshair" aria-hidden>
+          +
+        </span>
+      </div>
+      <div className="sonar-reading">
+        <span className="mono">Sonar / {String(active + 1).padStart(2, '0')}</span>
+        <strong>{route[active]?.label}</strong>
+        <span>{depths[active]}</span>
+      </div>
+    </div>
+  )
+}
 export function Navigation() {
   const moving = useMotion()
   const [map, setMap] = useState(false)
@@ -240,24 +307,8 @@ export function Navigation() {
             Dive map
           </button>
         </div>
+        {map && <Sonar route={destinations} menu={menu} />}
         <div className="route-list">
-          {map && (
-            <svg viewBox="0 0 80 500" preserveAspectRatio="none" aria-hidden>
-              <path
-                d="M40 25 Q-8 77 40 125 T40 225 T40 325 T40 425 Q64 450 40 475"
-                stroke="currentColor"
-                strokeDasharray="3 5"
-                fill="none"
-                strokeWidth="1.5"
-              />
-              {[40, 16, 40, 64, 40, 16, 40, 64, 40, 52].map((cx, i) => (
-                <g key={i} transform={'translate(' + cx + ' ' + (25 + 50 * i) + ')'}>
-                  <circle r="9" fill="#05233b" stroke="currentColor" />
-                  <circle r="3" fill="currentColor" />
-                </g>
-              ))}
-            </svg>
-          )}
           {destinations.map((n, i) => (
             <a
               href={n.href}
@@ -268,24 +319,7 @@ export function Navigation() {
               <span className="marker" aria-hidden />
               <small aria-hidden>{String(i + 1).padStart(2, '0')}</small>
               <RollingLabel text={n.label} />
-              {map && (
-                <small>
-                  {
-                    [
-                      'Sky',
-                      '↓ 10 m',
-                      '100 m',
-                      '↑ 85 m',
-                      '70 m',
-                      '60 m',
-                      '45 m',
-                      '30 m',
-                      '15 m',
-                      'Surface',
-                    ][i]
-                  }
-                </small>
-              )}
+              {map && <small>{depths[i]} </small>}
             </a>
           ))}
         </div>

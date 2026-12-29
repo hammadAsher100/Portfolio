@@ -1,4 +1,6 @@
-import { useEffect, useState, useRef, memo } from 'react'
+import { paths } from '../lib/monogram'
+import { ContributionCity } from './ContributionCity'
+import { useEffect, useState, useMemo, useRef, memo } from 'react'
 import snapshot from '../data/activity.json'
 import { projects } from '../data/projects'
 import { profile } from '../data/profile'
@@ -13,18 +15,6 @@ const format = new Intl.DateTimeFormat('en-GB', {
 const line =
   'M55 231 V47 L143 164 L231 47 V231 M322 47V231 M322 140H483 M483 47V231 M560 231L651 47L742 231 M591 169H711'
 // Walk the monogram strokes in chronological order. Jitter stays deterministic across visits.
-const paths = [
-  [55, 231, 55, 47],
-  [55, 47, 143, 164],
-  [143, 164, 231, 47],
-  [231, 47, 231, 231],
-  [322, 47, 322, 231],
-  [322, 140, 483, 140],
-  [483, 47, 483, 231],
-  [560, 231, 651, 47],
-  [651, 47, 742, 231],
-  [591, 169, 711, 169],
-]
 const grid = snapshot.counts.map((_, i) => [36 + (i % 53) * 14, 36 + Math.floor(i / 53) * 34])
 const points = snapshot.counts.map((_, i) => {
   const p = (i * paths.length) / 365
@@ -49,8 +39,22 @@ const Stars = memo(function Stars({ counts }: { counts: number[] }) {
 function Calendar({ show }: { show: boolean }) {
   const [data, update] = useState(snapshot)
   const [index, select] = useState(364)
-  const [logo, form] = useState(true)
+  const [mode, form] = useState('City')
+  const [reverse, turn] = useState(false)
+  const logo = mode === 'MHA'
   const total = data.counts.reduce((a, b) => a + b, 0)
+  const stats = useMemo(() => {
+    let streak = 0,
+      best = 0,
+      peak = 0
+    data.counts.forEach((value, i) => {
+      if (value > data.counts[peak]) peak = i
+      if (value) streak++
+      else if (i < 364) streak = 0
+      best = Math.max(best, streak)
+    })
+    return { streak, best, peak }
+  }, [data])
   const date = (i: number) => format.format(Date.parse(data.start) + day * i)
   useEffect(() => {
     if (
@@ -65,7 +69,11 @@ function Calendar({ show }: { show: boolean }) {
       .then((r) => r.json())
       .then((fresh) => {
         if (
+          Date.parse(fresh.updated) > Date.parse(snapshot.updated) &&
           Date.parse(fresh.start) >= Date.parse(snapshot.start) &&
+          [fresh.commits, fresh.contributions, fresh.year].every(
+            (n) => Number.isSafeInteger(n) && n >= 0,
+          ) &&
           fresh.counts?.length === 365 &&
           fresh.counts.every((n: number) => Number.isSafeInteger(n) && n >= 0)
         )
@@ -98,52 +106,92 @@ function Calendar({ show }: { show: boolean }) {
           <span className="mono">
             GitHub · {date(0)} — {date(364)}
           </span>
-          <h3>{total.toLocaleString('en-US')} contributions</h3>
+          <h3 key={data.updated}>{total.toLocaleString('en-US')} contributions</h3>
         </div>
         <div className="modebar">
-          <button aria-pressed={logo} onClick={() => form(true)}>
-            MHA
-          </button>
-          <button aria-pressed={!logo} onClick={() => form(false)}>
-            Calendar
-          </button>
+          {mode === 'City' && (
+            <button
+              className="rotate-city"
+              title="Rotate city"
+              aria-label="Rotate city"
+              aria-pressed={reverse}
+              onClick={() => turn(!reverse)}
+            >
+              <svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                aria-hidden
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              >
+                <path d="M7 14V7l5-3 5 3v7M7 7l5 3 5-3m-5 3v6M4 12C-3 19 16 23 21 16Q23 14 20 12m-5 3 6 1-1 5" />
+              </svg>
+            </button>
+          )}
+          {['City', 'MHA', 'Calendar'].map((name) => (
+            <button key={name} aria-pressed={mode === name} onClick={() => form(name)}>
+              {name}
+            </button>
+          ))}
         </div>
       </div>
-      <svg
-        key={String(logo)}
-        viewBox="0 0 800 276"
-        aria-hidden
-        onPointerMove={(e) => {
-          if (e.pointerType === 'mouse') locate(e)
-        }}
-        onPointerDown={locate}
-      >
-        {logo ? (
-          <>
-            <path d={line} stroke="#76eaff" strokeWidth="2" fill="none" opacity=".45" />
-            {show && <Stars counts={data.counts} />}
-          </>
+      {mode === 'City' ? (
+        show ? (
+          <ContributionCity
+            counts={data.counts}
+            index={index}
+            reverse={reverse}
+            select={select}
+            label={date(index) + ' · ' + data.counts[index]}
+          />
         ) : (
-          positions.map(([x, y], i) => (
-            <circle
-              key={i}
-              cx={x}
-              cy={y}
-              fill="#a3ffff"
-              r="5"
-              opacity={data.counts[i] ? Math.min(1, 0.4 + data.counts[i] * 0.06) : 0.16}
-            />
-          ))
-        )}
-        <circle cx={cx} cy={cy} r="14" stroke="#fff" strokeWidth="2" fill="#79edff44" />
-        <path d={'M' + cx + ' ' + cy + 'v-24'} stroke="white" />
-      </svg>
+          <div className="city-scene" />
+        )
+      ) : (
+        <svg
+          key={mode}
+          viewBox="0 0 800 276"
+          aria-hidden
+          onPointerMove={(e) => {
+            if (e.pointerType === 'mouse') locate(e)
+          }}
+          onPointerDown={locate}
+        >
+          {logo ? (
+            <>
+              <path d={line} stroke="#76eaff" strokeWidth="2" fill="none" opacity=".45" />
+              {show && <Stars counts={data.counts} />}
+            </>
+          ) : (
+            positions.map(([x, y], i) => (
+              <circle
+                key={i}
+                cx={x}
+                cy={y}
+                fill="#a3ffff"
+                r="5"
+                opacity={data.counts[i] ? Math.min(1, 0.4 + data.counts[i] * 0.06) : 0.16}
+              />
+            ))
+          )}
+          <circle cx={cx} cy={cy} r="14" stroke="#fff" strokeWidth="2" fill="#79edff44" />
+          <path d={'M' + cx + ' ' + cy + 'v-24'} stroke="white" />
+        </svg>
+      )}
       <div className="sky-row">
         <strong>
           {date(index)} · {data.counts[index]}{' '}
           {data.counts[index] === 1 ? 'contribution' : 'contributions'}
         </strong>
-        <span>Brighter stars mark busier days</span>
+        <span>
+          {mode === 'City'
+            ? 'Taller towers mark busier days'
+            : logo
+              ? 'Brighter stars mark busier days'
+              : 'Brighter dots mark busier days'}
+        </span>
       </div>
       <input
         aria-label="Explore GitHub activity by day"
@@ -154,6 +202,26 @@ function Calendar({ show }: { show: boolean }) {
         value={index}
         onChange={(e) => select(+e.target.value)}
       />
+      <div role="group" className="github-stats" aria-label="GitHub statistics" key={data.updated}>
+        {[
+          [data.year + ' commits', data.commits.toLocaleString('en-US')],
+          [data.year + ' contributions', data.contributions.toLocaleString('en-US')],
+          ['Current streak', stats.streak + (stats.streak === 1 ? ' day' : ' days')],
+          ['Best streak', stats.best + (stats.best === 1 ? ' day' : ' days')],
+          ['Busiest day', date(stats.peak) + ' · ' + data.counts[stats.peak]],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <span>{label}</span>
+            <b>{value}</b>
+          </div>
+        ))}
+      </div>
+      <div className="github-time">
+        Activity over 365 days · Updated{' '}
+        <time dateTime={data.updated}>
+          {format.format(Date.parse(data.updated))} · {data.updated.slice(11, 16)} UTC
+        </time>
+      </div>
       <div className="repo-row">
         <a
           href={profile.contact.find((c) => c.title === 'GitHub')!.link.href}

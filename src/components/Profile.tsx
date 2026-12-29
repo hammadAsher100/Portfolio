@@ -1,3 +1,4 @@
+import { StarReturn } from './StarReturn'
 import { preview } from '../lib/preview'
 import { StudyArt } from './StudyArt'
 import { Experience } from './Experience'
@@ -469,6 +470,7 @@ function Shoreline() {
   return (
     <div className="shoreline" aria-hidden>
       <div className="moon" />
+      <StarReturn />
       <div className="signature">
         {'Hammad Asher'.split('').map((letter, i) => (
           <span key={i} style={{ animationRangeStart: 'entry ' + i * 2.4 + '%' }}>

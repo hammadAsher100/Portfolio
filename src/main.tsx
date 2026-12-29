@@ -90,6 +90,7 @@ import './shore.css'
 import './lab.css'
 import './voyage.css'
 import './ocean.css'
+import './odyssey.css'
 
 // A small, short-lived wake follows pointer taps. Keyboard focus stays still.
 document.addEventListener('pointerdown', (event) => {

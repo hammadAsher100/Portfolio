@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useMotion } from '../hooks/useMotion'
+import { useEffect, useRef, useId, useState } from 'react'
 
 function Whale() {
+  const skin = useId()
   return (
     <svg viewBox="0 0 600 300" aria-hidden>
       <defs>
-        <linearGradient id="whale-skin" x2=".25" y2="1">
+        <linearGradient id={skin} x2=".25" y2="1">
           <stop stopColor="#84eaf4" />
           <stop offset=".2" stopColor="#277598" />
           <stop offset=".68" stopColor="#052940" />
@@ -14,7 +16,7 @@ function Whale() {
       <g transform="rotate(-12 300 150)">
         <path
           d="M25 106Q84 51 196 64Q228 63 249 46Q252 58 248 69C365 95 463 165 520 139Q564 86 593 108L550 156Q552 184 501 215L515 164C432 191 348 126 245 172Q96 210 30 131Q10 116 25 106"
-          fill="url(#whale-skin)"
+          fill={'url(#' + skin + ')'}
           stroke="#6abae0"
         />
         <path
@@ -40,7 +42,11 @@ function Whale() {
             strokeWidth="1.6"
           />
         ))}
-        <path d="M191 128Q208 168 351 239Q316 171 230 128" fill="url(#whale-skin)" stroke="#3d7994" />
+        <path
+          d="M191 128Q208 168 351 239Q316 171 230 128"
+          fill={'url(#' + skin + ')'}
+          stroke="#3d7994"
+        />
         <circle cx="123" cy="135" r="3" fill="#c6ffff" />
         <path d="M37 103Q112 58 197 67" stroke="#a4ffff" strokeWidth="2" fill="none" />
       </g>
@@ -48,8 +54,44 @@ function Whale() {
   )
 }
 function Shoal({ id }: { id: number }) {
+  const fish = useRef<SVGSVGElement>(null!)
+  const moving = useMotion()
+  useEffect(() => {
+    if (!moving) return
+    const svg = fish.current,
+      zone = svg.closest('article')!
+    const school = Array.from(svg.querySelectorAll('use'))
+    let frame = 0
+    function repel(e: PointerEvent) {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const matrix = svg.getScreenCTM()
+        if (!matrix) return
+        const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse())
+        for (const el of school) {
+          const pos = el.transform.baseVal.getItem(0).matrix
+          const dx = pos.e - point.x,
+            dy = pos.f - point.y,
+            d = Math.hypot(dx, dy)
+          const strength = (Math.max(0, 1 - d / 148) ** 2 * 96) / Math.max(1, d)
+          el.style.translate = strength ? dx * strength + 'px ' + dy * strength + 'px' : ''
+        }
+      })
+    }
+    function reset() {
+      cancelAnimationFrame(frame)
+      school.forEach((el) => el.style.removeProperty('translate'))
+    }
+    zone.addEventListener('pointermove', repel)
+    zone.addEventListener('pointerleave', reset)
+    return () => {
+      zone.removeEventListener('pointermove', repel)
+      zone.removeEventListener('pointerleave', reset)
+      reset()
+    }
+  }, [moving])
   return (
-    <svg viewBox="0 0 500 300" aria-hidden>
+    <svg ref={fish} viewBox="0 0 500 300" aria-hidden>
       <defs>
         <linearGradient id={'fish-fin' + id} x2=".1" y2="1">
           <stop stopColor="#a5ffff" />
@@ -128,7 +170,10 @@ export function OceanLife({ index }: { index: number }) {
   const ref = useRef<HTMLElement>(null!)
   useEffect(() => {
     const el = ref.current
-    const observer = new IntersectionObserver(([e]) => el.classList.toggle('drifting', e.isIntersecting))
+    const observer = new IntersectionObserver(([e]) => {
+      el.classList.toggle('drifting', e.isIntersecting)
+      if (e.isIntersecting) el.closest('article')?.classList.add('discovered')
+    })
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -144,5 +189,49 @@ export function OceanLife({ index }: { index: number }) {
         ))}
       </div>
     </aside>
+  )
+}
+
+export function WhalePass() {
+  const [ping, send] = useState(0)
+  const moving = useMotion()
+  return (
+    <>
+      <div className="whale-depth" aria-hidden>
+        <div className="whale-crossing">
+          <Whale />
+        </div>
+      </div>
+      <button
+        type="button"
+        className="send-ping mono"
+        onClick={() => send((n) => (moving ? n + 1 : n ? 0 : 1))}
+      >
+        <span aria-hidden /> {ping && !moving ? 'Hide echoes' : 'Ping sonar'}
+      </button>
+      {ping > 0 && (
+        <div
+          key={ping}
+          aria-hidden
+          className="sonar-echo"
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget) send(0)
+          }}
+        >
+          <i />
+          <svg viewBox="0 0 420 140" fill="currentColor">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <path
+                key={i}
+                transform={
+                  'translate(' + (48 + i * 58) + ' ' + (50 + 34 * Math.sin(i * 2)) + ') rotate(-14)'
+                }
+                d="M-30 -8 Q-24 -9 -8 -6 L-5 -12 L-3 -8 H3 L5 -12 L8 -6 Q24 -9 30 -8 C15 -1 13 7 2 10 L0 27 L-1 10 C-14 7 -15 -1 -30 -8"
+              />
+            ))}
+          </svg>
+        </div>
+      )}
+    </>
   )
 }

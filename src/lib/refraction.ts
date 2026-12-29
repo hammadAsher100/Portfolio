@@ -29,19 +29,24 @@ export function refraction() {
   )
   panel.frustumCulled = false
   scene.add(panel)
-  let frame = 0
+  let frame = 0,
+    until = 0
   const render = (time: number) => {
     uniforms.time.value = time * 0.001
     renderer.render(scene, camera)
-    frame = requestAnimationFrame(render)
+    frame = time < until ? requestAnimationFrame(render) : 0
   }
   function leave() {
     cancelAnimationFrame(frame)
+    frame = 0
     canvas.parentElement?.style.removeProperty('transform')
     canvas.remove()
   }
   function move(e: PointerEvent) {
     const el = e.currentTarget as HTMLElement
+    if (canvas.parentElement !== el) return
+    until = performance.now() + 680
+    if (!frame) frame = requestAnimationFrame(render)
     const rect = el.getBoundingClientRect()
     uniforms.pointer.value.set(
       (e.clientX - rect.left) / rect.width,
@@ -63,7 +68,6 @@ export function refraction() {
     renderer.setSize(image.clientWidth, image.clientHeight, false)
     el.append(canvas)
     move(e)
-    render(performance.now())
   }
   document.addEventListener('visibilitychange', leave)
   document.addEventListener('click', leave, true)

@@ -87,6 +87,18 @@ function Medal({ index }: { index: number }) {
           </text>
         )}
       </g>
+      {[27, 42].map((r, j) => (
+        <g className="award-dust" key={r} fill="#aaffff">
+          {Array.from({ length: 24 }, (_, i) => (
+            <circle
+              key={i}
+              cx={Math.sin(i * 2.4 + j) * r}
+              cy={Math.cos(i * 2.4 + j) * r}
+              r={0.7 + (i % 3) * 0.42}
+            />
+          ))}
+        </g>
+      ))}
     </svg>
   )
 }

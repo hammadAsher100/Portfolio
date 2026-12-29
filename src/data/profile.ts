@@ -527,7 +527,7 @@ export const profile = {
     ],
     lines: [
       'Designed & Built by Muhammad Hammad Asher',
-      '6 Projects · 15+ Technologies · 2 Competition Wins · 2 Runner-Up Finishes',
+      '8 Projects · 15+ Technologies · 2 Competition Wins · 2 Runner-Up Finishes',
       'AI & Data Science Diploma · SMIT · Completed July 2026',
       '© All rights reserved.',
     ],

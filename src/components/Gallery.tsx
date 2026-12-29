@@ -1,3 +1,4 @@
+import { WhalePass } from './OceanLife'
 import { useMotion } from '../hooks/useMotion'
 import { preview } from '../lib/preview'
 import { useReading } from '../hooks/useReading'
@@ -17,9 +18,15 @@ type Project = (typeof projects)[number]
 function categoryLabel(project: Project) {
   return project.category === 'medical' ? 'Medical AI' : project.category
 }
-function changeView(change: () => void) {
+function changeView(change: () => void, portal?: 'enter' | 'exit') {
   if (document.startViewTransition && !document.documentElement.classList.contains('paused')) {
-    document.startViewTransition(() => flushSync(change))
+    const root = document.documentElement
+    if (portal) root.dataset.portal = portal
+    const transition = document.startViewTransition(() => flushSync(change))
+    if (portal)
+      void transition.finished.then(() => {
+        if (root.dataset.portal === portal) delete root.dataset.portal
+      })
   } else change()
 }
 function Panel({ project, open }: { project: Project; open?: (heading?: string) => void }) {
@@ -161,6 +168,12 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
   }, [query, filter, moving])
   useImperativeHandle(ref, () => ({ open }))
   function open(p: Project, heading?: string) {
+    const button = document.activeElement?.closest('.artwork')
+    const rect = button?.getBoundingClientRect()
+    document.documentElement.style.setProperty(
+      '--portal-origin',
+      rect ? rect.x + rect.width / 2 + 'px ' + (rect.y + rect.height / 2) + 'px' : '50% 50%',
+    )
     changeView(() => {
       history.pushState({ caseStudy: true }, '', projectHash(p))
       select(p)
@@ -172,7 +185,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
             .getElementById(heading === 'Architecture' ? 'project-flow' : 'detail-' + heading)
             ?.scrollIntoView({ block: 'center' }),
         )
-    })
+    }, 'enter')
   }
   function close() {
     changeView(() => {
@@ -183,13 +196,14 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
         history.replaceState(null, '', '#projects')
         document.getElementById('projects')?.scrollIntoView()
       }
-    })
+    }, 'exit')
   }
   function matches(name: string) {
     return name.toLowerCase().includes(command.toLowerCase())
   }
   return (
     <section className="chapter" id="projects" data-layout={grid ? 'gallery' : 'details'}>
+      <WhalePass />
       <Heading id="projects" />
       <div className="row toolbar">
         <div className="row filters" role="group" aria-label="Filter projects">
@@ -354,12 +368,14 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
         {selected && (
           <>
             <div className="project" key={selected.title}>
-              <img
-                style={{ viewTransitionName: 'preview-' + selected.id }}
-                {...selected.image}
-                {...preview(selected.image.src, 'full')}
-                {...dimensions[selected.image.src]}
-              />
+              <div className={selected.id === 'medimind' ? 'clinical-scan' : 'project-image'}>
+                <img
+                  style={{ viewTransitionName: 'preview-' + selected.id }}
+                  {...selected.image}
+                  {...preview(selected.image.src, 'full')}
+                  {...dimensions[selected.image.src]}
+                />
+              </div>
               <div>
                 <span className="mono">{categoryLabel(selected)}</span>
                 <Panel project={selected} />

@@ -2,7 +2,8 @@ name: GitHub activity
 on:
   workflow_dispatch:
   schedule:
-    - cron: '34 2 * * 1'
+    - cron: '34 */6 * * *'
+concurrency: github-activity
 permissions:
   contents: write
 jobs:
