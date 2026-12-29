@@ -9,7 +9,7 @@ export function Heading({ id }: { id: keyof typeof profile.headings }) {
         <small className="mono">{number}</small>
         {title.split(' ').map((word, i) => (
           <span className="word" key={i}>
-            {word}{' '}
+            {word} <span aria-hidden className="echo-type" data-text={word} />
           </span>
         ))}
       </h2>

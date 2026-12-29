@@ -1,3 +1,4 @@
+import { DiveLog } from './DiveLog'
 import { StarReturn } from './StarReturn'
 import { preview } from '../lib/preview'
 import { StudyArt } from './StudyArt'
@@ -44,7 +45,12 @@ function Statement() {
     <div className="statement">
       <p>
         {line.split(' ').map((word, i) => (
-          <span key={i}>{word} </span>
+          <span
+            key={i}
+            data-highlight={['MediMind,', 'Tartarus,', 'AI', 'agents'].includes(word) || undefined}
+          >
+            {word}{' '}
+          </span>
         ))}
       </p>
     </div>
@@ -510,6 +516,7 @@ export function Footer() {
   return (
     <footer className="shore">
       <Shoreline />
+      <DiveLog />
       <div className="shore-links">
         <a className="surface-link" href="#hero" aria-label={p.footer.logo + ' ↑ Back to top of page'}>
           <span>{p.footer.logo}</span> Back to top{' '}

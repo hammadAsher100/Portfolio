@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { InstancedMesh, Object3D, ShaderMaterial, Vector2 } from 'three'
+import { view } from '../lib/voyage'
 import { journey, smooth } from '../lib/journey'
 import vertexShader from '../shaders/spires.vert.glsl?raw'
 import fragmentShader from '../shaders/spires.frag.glsl?raw'
@@ -33,6 +34,8 @@ export function City() {
     towers.current.visible = journey.portal > 0.65 && journey.rise < 1
     if (!towers.current.visible) return
     const u = glass.current.uniforms
+    u.engineering.value = view.engineering
+    u.lights.value = view.lights
     u.time.value = clock.elapsedTime
     u.visibility.value =
       smooth((journey.portal - 0.65) / 0.35) * (1 - smooth((journey.rise - 0.89) / 0.105))
@@ -47,7 +50,13 @@ export function City() {
         depthWrite
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
-        uniforms={{ time: { value: 0 }, visibility: { value: 0 }, cursor: { value: new Vector2() } }}
+        uniforms={{
+          engineering: { value: false },
+          lights: { value: 0 },
+          time: { value: 0 },
+          visibility: { value: 0 },
+          cursor: { value: new Vector2() },
+        }}
       />
     </instancedMesh>
   )

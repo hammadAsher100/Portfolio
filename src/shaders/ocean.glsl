@@ -1,6 +1,6 @@
 uniform sampler2D diver,canyon,cavern;uniform float track,surfaceY,viewHeight;
 uniform sampler2D sky;
-uniform bool stacked;
+uniform bool stacked,engineering;
 uniform float portal,route,velocity,detail;
 uniform vec2 cursor,actor;
 uniform float time,aspect,fall,depth,rise,impact;
@@ -64,10 +64,20 @@ vec3 abyss(vec2 p,out float shaft){
  float light=p.y*p.y/(1.+beam*beam*6.);
  shaft=shaftLight(beam,time);
  float rays=shaft*(.28+.72*p.y*p.y);
- float gate=smoothstep(.08,.94,portal);
- vec2 view=frameUV(p,.76);
+ // The event horizon holds its size, then overtakes the camera.
+ float gate=smoothstep(.51,.97,portal);
+ float aperture=.285*min(1.,aspect)*smoothstep(.0,.38,portal);
+ float radius=mix(aperture,length(vec2(aspect,1.))*.57,gate);
+ vec2 q=(p-.5)*vec2(aspect,1.);
+ float r=length(q),rim=r-radius;
+ float pull=smoothstep(.01,.24,portal)*(1.-smoothstep(.72,.97,portal));
+ vec2 bend=vec2(0.);
+ if(pull>0.){
+   bend=(q+vec2(-q.y,q.x)*.48)/max(.001,r)*ring(rim,0.,.24)*pull*.107/vec2(aspect,1.);
+ }
+ vec2 view=frameUV(p-bend,.76);
  vec2 deepUV=view*vec2(.95,.82)+vec2(.026,.18*(1.-depth+rise));
- vec3 rock=texture2D(canyon,deepUV).rgb;
+ vec3 rock=portal<.97 ? texture2D(canyon,deepUV).rgb : vec3(0.);
  vec3 water=rock*(.33+glow*.48);
  if(depth<1.){
    float shallow=1.-smoothstep(.0,.96,depth);
@@ -89,15 +99,7 @@ vec3 abyss(vec2 p,out float shaft){
    }
  }
  if(portal>0.){
-   vec2 q=(p-.5)*vec2(aspect,1.);
-   float r=length(q);
-   float rim=r-mix(-.1,length(vec2(aspect,1.))*.58,gate);
-   float wave=ring(rim,0.,.115);
-   float streaks=noise(q*64.+time*.24);
-   float fracture=(noise(q*12.+time*.12)-.5)*.04+(streaks-.5)*.013;
-   rim+=fracture;
-   float edge=ring(rim,0.,.006)+.44*ring(rim,fracture+.018,.003)+.17*ring(rim,-.035,.004);
-   vec2 bend=q/max(r,.001)*wave*(.065+.032*sin(80.*rim));
+   float wave=ring(rim,0.,.115)*pull;
    float pan=.60+.17*cos(route*1.5);
    vec2 sceneUV=frameUV(p+bend,pan);
    sceneUV=(sceneUV-.5)*(.90-.12*rise)+.5+vec2(.042*sin(route*1.6),.04*cos(route*1.35))+cursor*.034;
@@ -105,8 +107,39 @@ vec3 abyss(vec2 p,out float shaft){
    float fog=noise(sceneUV*5.+time*.022)*.6+noise(sceneUV*14.-time*.04)*.4;
    city=city*(.95-.24*fog)+vec3(.0004,.012,.022)*fog;
    city*=1.-.73*smoothstep(.72,1.,portal);
-   water=mix(water,city,1.-smoothstep(-.058,.058,rim));
-   water+=vec3(.2,.89,1.)*(wave*(.015+streaks*.095)+edge*(.48+1.05*streaks))*sin(portal*3.14159);
+   water=mix(water,city*smoothstep(.48,.78,portal),smoothstep(.0,.1,portal)*(1.-smoothstep(-.012,.012,rim)));
+   // A tilted band folds around the shadow. Only shade its narrow strip during transit.
+   if(pull>0. && portal<.8){
+     float x=q.x/max(.035,radius);
+     float orbit=q.y-.18*q.x+.14*radius/(.24+x*x);
+     float taper=(1.-smoothstep(.75,2.85,abs(x)))*pull*(1.-smoothstep(.42,.8,portal));
+     if(abs(orbit)<.09 && taper>.0){
+       float flow=noise(vec2(x*4.-time*.42,orbit*150.));
+       float strand=ring(orbit,.006*(flow-.5),.006)+.21*ring(orbit,.0,.071);
+       water+=vec3(.19,.85,1.)*strand*taper*(.18+.71*flow);
+     }
+   }
+   // Polar coordinates turn a single noise strip into orbiting filaments.
+   if(pull>0. && rim>-.035 && rim<.38){
+     float angle=atan(q.y,q.x+.00001);
+     float turn=angle+3.4*rim-time*.28-portal*2.;
+     float stream=noise(vec2(cos(turn),sin(turn))*4.+rim*39.);
+     float filament=ring(rim,.015+.011*stream,.009)*stream;
+     float glowRing=ring(rim,0.,.006)+filament+.35*ring(rim,.047,.003)*stream;
+     vec2 field=vec2(turn*14.0056,rim*47.+time*.48);
+     float star=hash(floor(field));
+     vec2 point=(fract(field)-.5)*vec2(.65,1.);
+     float dust=step(.83,star)*ring(length(point),0.,.11)*smoothstep(.005,.04,rim)*(1.-smoothstep(.04,.38,rim));
+     water+=vec3(.17,.82,1.)*((glowRing*.85+dust*.62)*pull+wave*smoothstep(-.035,.0,rim)*(.018+.19*stream));
+   }
+ }
+ if(engineering){
+   // Bathymetric contours sampled from the actual canyon and city luminance.
+   float elevation=sqrt(max(0.,water.g))*18.;
+   float contour=1.-smoothstep(0.,max(.045,fwidth(elevation)),abs(fract(elevation)-.5));
+   vec2 grid=abs(fract(q*12.)-.5);
+   float lines=1.-smoothstep(.0,.018,min(grid.x,grid.y));
+   water=water*.55+vec3(.012,.24,.35)*(.19*lines+.33*contour);
  }
  float ceiling=smoothstep(.72,1.,rise)*pow(max(0.,p.y),8.)*(.09+.44*shaft);
  return water+vec3(.0008,.003,.008)+ceiling*vec3(.1,.54,.76)+vec3(.018,.25,.34)*glow*(.09*light+rays*.53);
@@ -213,6 +246,10 @@ void main(){
  col+=vec3(.34,.59,.8)*ring(hit,.073,.073)*.086*veil;
  vec2 mouse=(vUv-.5-cursor)*vec2(aspect,1.);
  col+=vec3(.001,.062,.092)*exp(-10.*length(mouse))*wet;
+ if(portal>.0 && portal<.68){
+   float shadow=1.-smoothstep(.0,.28*min(1.,aspect),length((p-.5)*vec2(aspect,1.)));
+   col*=1.-.98*shadow*smoothstep(.0,.32,portal)*(1.-smoothstep(.45,.68,portal));
+ }
  col*=1.-.68*dot(vUv-.5,vUv-.5);
  // Retain texture detail in the dark fabrics and moon under the ACES shoulder.
  col+=.074*sqrt(max(col,vec3(0.)))*(1.-smoothstep(.04,.32,col.g));

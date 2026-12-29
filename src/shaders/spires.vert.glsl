@@ -1,9 +1,13 @@
 uniform float time;
+uniform int lights;
+varying float beacon;
 uniform vec2 cursor;
 varying vec3 local;
 varying vec3 eye;
 varying float light;
 void main(){
+ // Each row repeats two towers for each project.
+ beacon=float((lights >> (gl_InstanceID % 8)) & 1);
  vec4 world=instanceMatrix*vec4(position,1.);
  vec3 center=instanceMatrix[3].xyz;
  float seed=center.z*6.+center.x;

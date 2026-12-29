@@ -31,7 +31,7 @@ function App() {
         <Education key="education" openProject={openProject} />,
         <Certificates key="certificates" />,
         <Skills key="skills" openProject={openProject} />,
-        <Stack key="stack" />,
+        <Stack key="stack" openProject={openProject} />,
         <Contact key="contact" />,
       ],
     }
@@ -91,6 +91,7 @@ import './lab.css'
 import './voyage.css'
 import './ocean.css'
 import './odyssey.css'
+import './dive.css'
 
 // A small, short-lived wake follows pointer taps. Keyboard focus stays still.
 document.addEventListener('pointerdown', (event) => {

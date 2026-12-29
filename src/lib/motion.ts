@@ -60,6 +60,20 @@ export function activate() {
         })
       })
     gsap.utils.toArray<HTMLElement>('.chapter h2').forEach((trigger) => {
+      const copies = trigger.querySelectorAll('.echo-type')
+      if (copies.length) {
+        ScrollTrigger.create({
+          trigger,
+          start: 'top 98%',
+          end: 'bottom 15%',
+          onToggle(self) {
+            trigger.classList.toggle('trailing', self.isActive)
+            if (!self.isActive) return
+            const speed = Math.min(1, Math.abs(self.getVelocity()) / 2000)
+            trigger.style.setProperty('--slip', String(self.direction * (0.06 + 0.13 * speed)) + 'em')
+          },
+        })
+      }
       gsap.from(trigger.querySelectorAll('.word'), {
         yPercent: 42,
         opacity: 0.18,
@@ -151,7 +165,7 @@ export function activate() {
       statement.querySelectorAll('span'),
       { color: '#869eae' },
       {
-        color: '#f4fbff',
+        color: (_, el) => (el.dataset.highlight ? '#73f0ee' : '#f4fbff'),
         duration: 3,
         stagger: 1,
         ease: 'none',
@@ -252,6 +266,10 @@ export function activate() {
     clearTimeout(refresh)
     observer.disconnect()
     scope.revert()
+    document.querySelectorAll<HTMLElement>('.chapter h2').forEach((el) => {
+      el.classList.remove('trailing')
+      el.style.removeProperty('--slip')
+    })
     document.querySelectorAll<HTMLElement>('.metrics strong').forEach((el) => {
       if (el.firstElementChild) el.firstElementChild.textContent = el.getAttribute('aria-label')
     })

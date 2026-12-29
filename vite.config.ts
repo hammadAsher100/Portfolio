@@ -61,7 +61,12 @@ export default defineConfig({
           hd,
           sound,
         ]) {
-          if (file && existsSync(file)) cpSync(file, 'dist/' + file, { recursive: true })
+          if (file && existsSync(file))
+            cpSync(file, 'dist/' + file, {
+              recursive: true,
+              // Only ship the optimized portrait. Keep the local source out of Workers assets.
+              filter: (source) => !/[\\/]MyImage\.png$/i.test(source),
+            })
         }
       },
     },

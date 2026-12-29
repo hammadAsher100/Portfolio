@@ -7,7 +7,7 @@ const output = 'dist/site'
 const built = new Set(readdirSync(output))
 if (existsSync('site')) {
   for (const filename of readdirSync('site')) {
-    if (!built.has(filename) && /-[\w-]{8}\.(js|css|woff2|webp|glb)$/.test(filename))
+    if (!built.has(filename) && /-[\w-]{8}\.(js|css|woff2|webp|glb|mp3)$/.test(filename))
       unlinkSync('site/' + filename)
   }
 }

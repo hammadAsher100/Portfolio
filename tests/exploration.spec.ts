@@ -1,0 +1,62 @@
+import { test, expect } from '@playwright/test'
+
+test('engineering view, keyboard demos and local dive history work at 320px without motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 680 })
+  const audio: string[] = []
+  page.on('request', (r) => {
+    if (r.url().endsWith('.mp3')) audio.push(r.url())
+  })
+  await page.goto('./#projects')
+  const toggle = page.locator('#projects .view-switch')
+  await toggle.press('Space')
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  const art = page.locator('.artwork').first()
+  await expect(art.locator('.blueprint')).toContainText('FastAPI service')
+  await art.press('Enter')
+  const modal = page.locator('.project-modal')
+  await modal.getByRole('button', { name: 'Try interactive demo' }).click()
+  await modal.getByRole('button', { name: 'Hide heatmap' }).click()
+  await page.keyboard.press('Escape')
+  await page.locator('.stack-key').first().press('ArrowDown')
+  await expect(page.locator('.linked-work')).toContainText('MediMind')
+  await expect(page.locator('.dive-log p')).toContainText('1 demo')
+  await expect(page.locator('.dive-log p')).toContainText('1 tool explored')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await page.locator('.menu').click()
+  await expect(page.locator('#navigation .view-switch')).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('button', { name: 'Dive map' }).click()
+  await expect(page.locator('.blip[data-visited=true]').first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await expect(page.locator('.stack-key[data-connected=true]')).toHaveCount(1)
+  await expect(page.locator('.dive-log p')).toContainText('1 demo')
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
+  await page.locator('.dive-log button').click()
+  await expect(page.locator('.stack-key[data-connected=true]')).toHaveCount(0)
+  await expect(page.locator('.dive-log p')).toContainText('0 demos')
+  expect(audio).toEqual([])
+})
+
+test('the spatial call loads once at depth after sound consent', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const calls: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('/whale-')) calls.push(r.url())
+  })
+  await page.goto('./')
+  await page.locator('.sound').click()
+  await expect(page.locator('.sound')).toHaveAttribute('aria-pressed', 'true')
+  expect(calls).toEqual([])
+  const response = page.waitForResponse((r) => r.url().includes('/whale-'))
+  await page.locator('#about').evaluate((el) => el.scrollIntoView())
+  expect((await response).ok()).toBe(true)
+  await page.locator('.send-ping').click()
+  await page.locator('.stack-key').first().click()
+  await page.locator('#about').evaluate((el) => el.scrollIntoView())
+  await page.locator('.sound').click()
+  await expect(page.locator('.sound')).toHaveAttribute('aria-pressed', 'false')
+  expect(calls).toHaveLength(1)
+})

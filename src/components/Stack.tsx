@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useEngineering, useLog, record } from '../lib/voyage'
+import { projectById, projects } from '../data/projects'
+import type { GalleryControls } from './Gallery'
 import { profile } from '../data/profile'
 import { Heading } from './Chapters'
 
@@ -123,9 +126,19 @@ function Layers({ index }: { index: number }) {
   )
 }
 
-export function Stack() {
-  const [index, select] = useState(0)
+export function Stack({ openProject }: { openProject: GalleryControls['open'] }) {
+  const engineering = useEngineering()
+  const { tools: seen } = useLog()
+  const [index, setIndex] = useState(0)
+  function select(i: number) {
+    setIndex(i)
+    record('tools', profile.stack[i])
+  }
   const name = profile.stack[index]
+  const examples =
+    name === 'Machine Learning'
+      ? [projectById('bank'), projectById('medimind')]
+      : projects.filter((p) => p.tech.some((tech) => tech === name || tech.startsWith(name + ' ')))
   return (
     <section id="tech-stack" className="chapter">
       <Heading id="tech-stack" />
@@ -134,6 +147,7 @@ export function Stack() {
           <button
             key={label}
             className="stack-key"
+            data-connected={seen.includes(label)}
             aria-controls="stack-caption"
             aria-pressed={index === i}
             onClick={() => select(i)}
@@ -161,11 +175,41 @@ export function Stack() {
           </button>
         ))}
         <div className="stack-center">
+          <svg className="connections" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            {profile.stack.map((label, i) => {
+              const x = i < 5 ? 27 : 73,
+                y = 10 + (i % 5) * 20
+              return (
+                <path
+                  key={label}
+                  data-lit={seen.includes(label)}
+                  d={'M' + x + ' ' + y + ' C50 ' + y + ' ' + x + ' 41 50 41'}
+                />
+              )
+            })}
+          </svg>
           <Layers index={index} />
           <div id="stack-caption" aria-live="polite" aria-atomic="true">
             <div key={name}>
               <strong>{name}</strong>
               <p>{tools[name][1]}</p>
+              {engineering && (
+                <div className="linked-work">
+                  {examples.length ? (
+                    examples.slice(0, 2).map((p) => (
+                      <button key={p.id} onClick={() => openProject(p)}>
+                        {p.title} ↗
+                      </button>
+                    ))
+                  ) : name === 'React' ? (
+                    <a href="https://github.com/hammadAsher100/Portfolio">Portfolio source ↗</a>
+                  ) : (
+                    <button onClick={() => openProject(projectById('tartarus'))}>
+                      Related AI work · Tartarus ↗
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>

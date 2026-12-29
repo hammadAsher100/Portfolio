@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { record } from '../lib/voyage'
 import { projects } from '../data/projects'
 
 function Choice({
@@ -548,10 +549,13 @@ const labs = {
   ],
 } as const
 
+export function architecture(project: (typeof projects)[number]) {
+  return labs[project.id][2] ?? project.details[2].replace(/\.$/, '').split(' -> ')
+}
 export function ProjectLab({ project }: { project: (typeof projects)[number] }) {
-  const [demo, label, override, notes] = labs[project.id]
+  const [demo, label, , notes] = labs[project.id]
   const [step, pick] = useState(0)
-  const nodes = override ?? project.details[2].replace(/\.$/, '').split(' -> ')
+  const nodes = architecture(project)
   const pipeline = useRef<HTMLDivElement>(null!)
   useEffect(() => {
     const el = pipeline.current
@@ -567,7 +571,13 @@ export function ProjectLab({ project }: { project: (typeof projects)[number] }) 
   const Demo = demo
   return (
     <div className="lab" id="lab">
-      <div className="experiment">
+      <div
+        className="experiment"
+        onClick={(e) => {
+          if ((e.target as Element).closest('button')) record('demos', project.id)
+        }}
+        onInput={() => record('demos', project.id)}
+      >
         <span className="mono">
           Interactive demo ·{' '}
           {project.id === 'alzheimer'

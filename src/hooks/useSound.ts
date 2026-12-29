@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { assets, motion } from '../config'
+import whale from '../whale.mp3'
 import { journey } from '../lib/journey'
 import { profile } from '../data/profile'
 
@@ -47,20 +48,51 @@ function startOcean(url: string) {
     source.start(start)
     source.stop(start + length)
   }
-  function drop(hz: number, level: number, delay = 0) {
+  function drop(hz: number, level: number, delay = 0, pan = 0, echo = false) {
     const start = context.currentTime + delay
     const bubble = context.createOscillator()
     const gain = context.createGain()
     bubble.frequency.setValueAtTime(hz, start)
-    bubble.frequency.exponentialRampToValueAtTime(hz * 2.7, start + 0.092)
+    const length = echo ? 0.52 : 0.14
+    bubble.frequency.exponentialRampToValueAtTime(hz * (echo ? 0.96 : 2.7), start + 0.092)
     gain.gain.setValueAtTime(0, start)
     gain.gain.linearRampToValueAtTime(level, start + 0.007)
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14)
-    bubble.connect(gain).connect(meter)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + length)
+    bubble.connect(gain)
+    if (pan) {
+      const stereo = context.createStereoPanner()
+      stereo.pan.value = pan
+      gain.connect(stereo).connect(meter)
+    } else gain.connect(meter)
     bubble.start(start)
-    bubble.stop(start + 0.15)
+    bubble.stop(start + length + 0.01)
   }
 
+  // Resonant ocean noise gradually replaces the open surf in the city.
+  const hum = context.createBiquadFilter()
+  hum.type = 'bandpass'
+  hum.frequency.value = 155
+  hum.Q.value = 8
+  const city = context.createGain()
+  city.gain.value = 0
+  hum.connect(city).connect(meter)
+  let callStarted = false
+  const voice = context.createGain()
+  voice.gain.value = 0
+  voice.connect(meter)
+  async function call() {
+    const response = await fetch(whale, { signal })
+    if (!response.ok || signal.aborted) return
+    const buffer = await context.decodeAudioData(await response.arrayBuffer())
+    if (signal.aborted || journey.depth < 0.76 || journey.rise > 0.35) return
+    const source = context.createBufferSource()
+    source.buffer = buffer
+    const pan = context.createStereoPanner()
+    pan.pan.setValueAtTime(-0.67, context.currentTime)
+    pan.pan.linearRampToValueAtTime(0.55, context.currentTime + buffer.duration)
+    source.connect(pan).connect(voice)
+    source.start()
+  }
   let below = journey.fall >= motion.impact
   let chapter = Math.floor(journey.route)
   let lastY = scrollY
@@ -78,6 +110,15 @@ function startOcean(url: string) {
       wash(210, 2800, 0.8, 0.18, 0.19)
     }
     const submerged = below ? (0.58 + 0.42 * depth) * (1 - rise) : 0
+    if (!callStarted && depth > 0.76 && rise < 0.35) {
+      callStarted = true
+      void call().catch(() => {
+        /* The ocean still plays if the optional clip fails. */
+      })
+    }
+    voice.gain.setTargetAtTime(submerged * 1.55, now, 0.28)
+    city.gain.setTargetAtTime(journey.portal * (1 - rise) * 1.4, now, 0.32)
+    hum.frequency.setTargetAtTime(155 + route * 16, now, 0.4)
     water.frequency.setTargetAtTime(16500 * Math.pow(0.029, submerged), now, 0.14)
     if (Math.floor(route) !== chapter) {
       chapter = Math.floor(route)
@@ -120,9 +161,21 @@ function startOcean(url: string) {
     (e) => {
       const element = findControl(e.target)
       if (!element || element.matches('.sound,:disabled')) return
-      if (element.matches('a')) wash(650, 2400, 0.24, 0.115, 0.033)
+      if (element.matches('.send-ping,.blip,.stack-key')) {
+        const rect = element.getBoundingClientRect()
+        const pan = Math.max(-0.95, Math.min(0.95, ((rect.x + rect.width / 2) / innerWidth) * 2 - 1))
+        if (element.matches('.stack-key')) {
+          const hz = 320 + Number(element.querySelector('.mono')?.textContent) * 23
+          drop(hz, 0.044, 0, pan)
+          drop(hz * 1.4, 0.023, 0.09, -pan)
+        } else {
+          drop(810, 0.042, 0, pan, true)
+          drop(810, 0.018, 0.29, -0.73, true)
+          drop(810, 0.009, 0.58, 0.73, true)
+        }
+      } else if (element.matches('a')) wash(650, 2400, 0.24, 0.115, 0.033)
       else if (element.matches('[aria-haspopup],.close')) wash(1600, 260, 0.28, 0.15)
-      else drop(element.matches('.stack-key,.print') ? 380 : 290, 0.052)
+      else drop(element.matches('.print') ? 380 : 290, 0.052)
     },
     events,
   )
@@ -190,6 +243,7 @@ function startOcean(url: string) {
     waves.buffer = buffer
     waves.loop = true
     waves.connect(water)
+    waves.connect(hum)
     waves.start()
     // This field recording peaks at 0.22 with an RMS of 0.0097. Leave headroom for the splash.
     volume.gain.setTargetAtTime(1.9, context.currentTime, 0.36)

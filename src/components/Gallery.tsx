@@ -11,7 +11,9 @@ import { Arrow, chapterLinks } from './Opening'
 import { Heading } from './Chapters'
 import { Tags } from './Profile'
 import { Terminal } from './Terminal'
-import { ProjectLab } from './ProjectLab'
+import { useEngineering } from '../lib/voyage'
+import { ViewSwitch } from './DiveLog'
+import { ProjectLab, architecture } from './ProjectLab'
 import { CaseOptions, ProjectLink, projectHash } from './ProjectTools'
 
 type Project = (typeof projects)[number]
@@ -73,6 +75,7 @@ function Panel({ project, open }: { project: Project; open?: (heading?: string) 
 export type GalleryControls = { open: (p: Project) => void }
 export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
   const moving = useMotion()
+  const engineering = useEngineering()
   const [filter, setFilter] = useState('all')
   const [grid, setGrid] = useState(true)
   const [query, search] = useState('')
@@ -139,7 +142,11 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
     }
   }, [])
   useEffect(() => {
-    if (!moving || !matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches)
+    if (
+      engineering ||
+      !moving ||
+      !matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches
+    )
       return
     let cancelled = false
     let release: (() => void) | undefined
@@ -165,7 +172,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
       release?.()
       observer.disconnect()
     }
-  }, [query, filter, moving])
+  }, [query, filter, moving, engineering])
   useImperativeHandle(ref, () => ({ open }))
   function open(p: Project, heading?: string) {
     const button = document.activeElement?.closest('.artwork')
@@ -205,6 +212,10 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
     <section className="chapter" id="projects" data-layout={grid ? 'gallery' : 'details'}>
       <WhalePass />
       <Heading id="projects" />
+      <div className="inspect">
+        <ViewSwitch />
+        {engineering && <span>Inspect a preview to trace the architecture. Open it for details.</span>}
+      </div>
       <div className="row toolbar">
         <div className="row filters" role="group" aria-label="Filter projects">
           {profile.filters.map((f) => (
@@ -296,6 +307,17 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
             </div>
             <button
               className="artwork"
+              onPointerMove={
+                engineering && moving
+                  ? (e) => {
+                      if (e.pointerType !== 'mouse') return
+                      const el = e.currentTarget,
+                        rect = el.getBoundingClientRect()
+                      el.style.setProperty('--scan-x', e.clientX - rect.left + 'px')
+                      el.style.setProperty('--scan-y', e.clientY - rect.top + 'px')
+                    }
+                  : undefined
+              }
               aria-label={p.title}
               aria-haspopup="dialog"
               onClick={() => open(p)}
@@ -318,6 +340,16 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
                   {...dimensions[p.image.src]}
                 />
               </span>
+              {engineering && (
+                <span aria-hidden className="blueprint">
+                  {architecture(p).map((name, i) => (
+                    <span key={name}>
+                      <b>{String(i + 1).padStart(2, '0')}</b>
+                      {name}
+                    </span>
+                  ))}
+                </span>
+              )}
               {grid && (
                 <span className="enlarge" aria-hidden>
                   <Arrow />

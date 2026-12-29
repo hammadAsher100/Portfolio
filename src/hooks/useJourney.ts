@@ -1,3 +1,4 @@
+import { record } from '../lib/voyage'
 import { choreography } from '../config/poses'
 import { useLayoutEffect } from 'react'
 import { clamp, journey } from '../lib/journey'
@@ -7,7 +8,11 @@ export function useJourney(animated: boolean, started: boolean) {
     root.style.setProperty('--flight', choreography.airborneScreens * 100 + 'svh')
     root.classList.toggle('cinematic', animated)
     // Do not trigger layout inside skipped chapters until the visitor starts navigating.
-    if (animated && !started) return
+    if (animated && !started) {
+      const timer = window.setTimeout(() => record('stops', '#hero'), 500)
+      return () => clearTimeout(timer)
+    }
+    let visit = 0
     const award = document.querySelector<HTMLElement>('#achievements')!
     const end = document.querySelector<HTMLElement>('#about')!
     const experience = document.getElementById('experience')!
@@ -66,6 +71,8 @@ export function useJourney(animated: boolean, started: boolean) {
           else a.removeAttribute('aria-current')
         })
         previous = menuTarget
+        clearTimeout(visit)
+        visit = window.setTimeout(() => record('stops', '#' + menuTarget), 500)
       }
       const meter = String(Math.round((journey.depth - journey.rise) * 100)).padStart(3, '0') + ' M'
       if (reading && reading.value !== meter) reading.value = meter
@@ -97,6 +104,7 @@ export function useJourney(animated: boolean, started: boolean) {
     window.addEventListener('resize', layout)
     layout()
     return () => {
+      clearTimeout(visit)
       observer.disconnect()
       window.removeEventListener('scroll', measure)
       window.removeEventListener('resize', layout)

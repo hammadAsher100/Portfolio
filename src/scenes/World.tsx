@@ -24,6 +24,7 @@ import {
 import skySrc from '../ocean.webp'
 import { choreography } from '../config/poses'
 import { assets, motion } from '../config'
+import { view } from '../lib/voyage'
 import { journey, smooth } from '../lib/journey'
 import { makeWake } from '../lib/plankton'
 import { loadAvatar, type Model } from '../lib/loadAvatar'
@@ -88,6 +89,7 @@ function Environment({
       surfaceY: { value: surfaceY },
       viewHeight: { value: viewHeight },
       portal: { value: 0 },
+      engineering: { value: false },
       route: { value: 0 },
       velocity: { value: 0 },
       actor: { value: new Vector2() },
@@ -110,6 +112,7 @@ function Environment({
     uniforms.fall.value = journey.fall
     uniforms.depth.value = journey.depth
     uniforms.rise.value = journey.rise
+    uniforms.engineering.value = view.engineering
     uniforms.portal.value = journey.portal
     uniforms.route.value = journey.route
     uniforms.velocity.value = journey.velocity

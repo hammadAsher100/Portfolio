@@ -1,3 +1,5 @@
+import { chapterLinks, route, useLog } from '../lib/voyage'
+import { ViewSwitch } from './DiveLog'
 import { useMotion, toggleMotion } from '../hooks/useMotion'
 import { preview } from '../lib/preview'
 import { projects } from '../data/projects'
@@ -22,13 +24,7 @@ export function Arrow({ down = false }: { down?: boolean }) {
     </svg>
   )
 }
-export const chapterLinks = [
-  ...p.nav.slice(0, 3),
-  { label: 'Experience', href: '#experience' },
-  ...p.nav.slice(3, 7),
-  { label: 'Tech Stack', href: '#tech-stack' },
-  p.nav[7],
-]
+export { chapterLinks } from '../lib/voyage'
 function RollingLabel({ text }: { text: string }) {
   return (
     <span className="rolling">
@@ -155,6 +151,7 @@ function Sonar({
   route: typeof chapterLinks
   menu: React.RefObject<HTMLDialogElement | null>
 }) {
+  const { stops } = useLog()
   const [active, point] = useState(() =>
     Math.max(
       0,
@@ -188,6 +185,7 @@ function Sonar({
               className="blip"
               aria-label={'Go to ' + label}
               data-active={active === i}
+              data-visited={stops.includes(href)}
               style={{ left: 50 + r * Math.cos(angle) + '%', top: 50 + r * Math.sin(angle) + '%' }}
               onPointerEnter={() => point(i)}
               onFocus={() => point(i)}
@@ -208,7 +206,9 @@ function Sonar({
       <div className="sonar-reading">
         <span className="mono">Sonar / {String(active + 1).padStart(2, '0')}</span>
         <strong>{route[active]?.label}</strong>
-        <span>{depths[active]}</span>
+        <span>
+          {depths[active]} · {stops.includes(route[active].href) ? 'Visited' : 'Unexplored'}
+        </span>
       </div>
     </div>
   )
@@ -216,18 +216,6 @@ function Sonar({
 export function Navigation() {
   const moving = useMotion()
   const [map, setMap] = useState(false)
-  const route = [
-    '#hero',
-    '#achievements',
-    '#about',
-    '#projects',
-    '#education',
-    '#experience',
-    '#certificates',
-    '#skills',
-    '#tech-stack',
-    '#contact',
-  ]
   const destinations = map ? route.map((id) => chapterLinks.find((n) => n.href === id)!) : chapterLinks
   const menu = useRef<HTMLDialogElement>(null)
   const { playing, toggleSound, error } = useSound()
@@ -324,6 +312,7 @@ export function Navigation() {
           ))}
         </div>
         <div className="menu-tools">
+          <ViewSwitch />
           <button
             onClick={() => {
               menu.current?.close()
