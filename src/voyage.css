@@ -7,8 +7,8 @@
   --glint: #b4fffa;
 }
 :root[data-sky='Dusk'] {
-  --sky: #e6867759;
-  --glint: #ffd5b8;
+  --sky: #305db33b;
+  --glint: #a0eaff;
 }
 #hero:after,
 .menu-panel:before,

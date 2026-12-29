@@ -135,3 +135,28 @@ test('flagship links, comparison, image controls and project history work on mob
   await expect(dialog).toBeHidden()
   await expect(page.locator('#projects')).toBeInViewport()
 })
+
+test('the full portrait stays visible and dusk uses cool lighting', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await page.locator('.menu').click()
+  const sky = page.getByLabel('Karachi light')
+  await sky.selectOption('Dusk')
+  const dusk = await page
+    .locator('html')
+    .evaluate((el) => getComputedStyle(el).getPropertyValue('--sky').trim())
+  await sky.selectOption('Night')
+  const night = await page
+    .locator('html')
+    .evaluate((el) => getComputedStyle(el).getPropertyValue('--sky').trim())
+  expect(dusk).toBe(night)
+  await page.keyboard.press('Escape')
+  const portrait = page.locator('.portrait-frame .portrait')
+  await portrait.scrollIntoViewIfNeeded()
+  await portrait.evaluate((el: HTMLImageElement) => el.decode())
+  await expect(portrait).toHaveCSS('object-fit', 'contain')
+  await expect(portrait).toHaveCSS('scale', 'none')
+  const frame = await page.locator('.portrait-frame').boundingBox()
+  expect(frame!.width).toBeCloseTo(frame!.height, 0)
+})
