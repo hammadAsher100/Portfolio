@@ -180,6 +180,15 @@ test('the camera follows after contact and joins the canyon without a cut', () =
   for (let i = 1; i <= 100; i++) assert.ok(follow(i / 100) > follow((i - 1) / 100))
 })
 
+test('camera travel carries through impact and settles smoothly on a reverse seek', () => {
+  const h = 1e-6
+  const speed = (3 * (1 - c.approachEnd)) / c.approachEnd
+  assert.ok(Math.abs(follow(h) / h - speed) < 0.001)
+  assert.ok((follow(1) - follow(1 - h)) / h < 0.001)
+  const samples = Array.from({ length: 201 }, (_, i) => follow(i / 200))
+  for (let i = 200; i >= 0; i--) assert.equal(follow(i / 200), samples[i])
+})
+
 test('the diver stays within the vertical field of view during the crossing', () => {
   for (let i = 0; i <= 100; i++) {
     const fall = c.approachEnd + ((1 - c.approachEnd) * i) / 100

@@ -16,17 +16,34 @@ void main(){
  alpha=0.;
  bubble=0.;
  air=0.;
- if(seed.z<.67 && hit>=0. && t<.62){
+ if(seed.z<.67 && hit>=0. && t<.32){
   float along=(seed.z-.38)*2.65;
   float s=t-.036*along*along-.064*pow(z,3.);
   float speed=2.5+seed.y*5.6+1.23*sin(a*9.)+sin(a*17.)+1.9*exp(-15.*(along+.46)*(along+.46));
-  float radius=.12+s*(1.2+3.83*r);
+  speed*=.94-.18*sin(a)+.11*cos(a);
+  float radialSpeed=1.2+3.83*r;
+  float radius=.12+s*radialSpeed;
   float y=s*(speed-18.4*s);
   // Low spray carries the backwash while larger droplets maintain their ballistic arcs.
   bool mist=seed.z<.08;
   if(mist){
     radius*=1.4;
     y*=.38;
+  }
+  // At the second root of the ballistic arc, reuse a subset of quads as
+  // expanding rings on the water plane, anchored at the actual landing point.
+  float landing=speed/18.4;
+  float elapsed=s-landing;
+  if(elapsed>=0.){
+    if(!mist && f>.85 && elapsed<.105 && t<.31){
+      float reach=.12+landing*radialSpeed;
+      vec2 centre=vec2(along,0.)+vec2(cos(a),sin(a))*reach;
+      vec2 plane=.58*centre+tex*(.028+elapsed*2.3);
+      gl_Position=projectionMatrix*viewMatrix*vec4(plane.x,surfaceY,plane.y,1.);
+      bubble=1.;
+      alpha=.43*(1.-smoothstep(.0,.105,elapsed))*(1.-smoothstep(.22,.31,t));
+    }else gl_Position=vec4(2.,2.,2.,1.);
+    return;
   }
   vec3 point=vec3(.58*(along+cos(a)*radius),surfaceY+.72*y,.58*sin(a)*radius);
   vec4 eye=viewMatrix*vec4(point,1.);
@@ -35,7 +52,8 @@ void main(){
   if(mist)size*=5.8;
   vec2 plane=vec2(v.y,-v.x)*tex.x+v*tex.y*(1.+abs(speed-36.8*s)*.145);
   eye.xy+=plane*size;
-  alpha=step(0.,s)*smoothstep(-.018,.026,y)*(1.-smoothstep(.22,.34,t))*(.32+.56*r);
+  alpha=step(0.,s)*smoothstep(-.018,.026,y)*(1.-smoothstep(.19,.31,t))*(.26+.51*r);
+  alpha*=.35+.65*smoothstep(.03,.72,abs(point.x));
   if(mist)alpha*=.067;
   air=1.;
   gl_Position=projectionMatrix*eye;
@@ -49,15 +67,26 @@ void main(){
    quad.y+=wind*.024*r;
    alpha=step(.75,seed.z)*(.26+.18*sin(time+seed.y*62.))*(1.-smoothstep(impact-.11,impact,fall));
  }else{
-   bubble=smoothstep(.25,.45,t);
+   bubble=smoothstep(.22,.4,t);
    float b=fract(seed.y+time*.086+depth*3.);
    float x=actor.x;
    vec2 plume=vec2(x+(.019+b*.08)*(1.-depth*.4)*sin(a+time*.52)/aspect,actor.y+.045+b*.69);
    float burst=1.-smoothstep(.0,.075,depth);
-   vec2 wake=vec2(.5+cos(a)*(.048+r*.13)*(t+.32)/aspect,.09+seed.y*.89+(t-.53)*.96);
+   // Air clings to the cavity wall before the column pinches shut.
+   float height=seed.y*.91;
+   float pinch=smoothstep(.26,.8,t)*sin(height*3.14159);
+   float width=(.12+height*.16)*(1.-.79*pinch)*(.84+.32*r);
+   vec2 wake=vec2(actor.x+(cos(a)*width+.026*height*sin(9.*height+t*6.))/aspect,
+                  actor.y+.024+height+.14*smoothstep(.45,1.,t));
    c=mix(c,mix(plume,wake,burst),step(seed.z,.83)*(1.-smoothstep(.91,1.,depth)));
    quad*=1.+bubble*(.55+2.75*pow(f,7.));
-   alpha=(.12+.39*r)*bubble*max(burst*.52,step(.68,seed.z));
+   alpha=(.12+.39*r)*bubble*max(burst*.42,step(.68,seed.z));
+   if(seed.z<.67)alpha*=smoothstep(.32,.48,t);
+   if(t<.51)alpha*=smoothstep(.015,.08,waterlineAt((c.x-.5)*aspect,t)-c.y);
+   if(depth<1. && alpha>0.){
+    float beam=shaftLight(shaftCoord(c,aspect,time,depth),time);
+    alpha*=.68+1.55*beam;
+   }
    if(seed.z>.966){quad*=4.;alpha*=.27;bubble*=.1;}
    if(depth>vanish.x && depth<1. && seed.z>.68){
     float k=smoothstep(vanish.x,1.,depth);

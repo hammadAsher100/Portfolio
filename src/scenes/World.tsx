@@ -2,7 +2,7 @@ import { Impact } from './Impact'
 import canyonSrc from '../canyon.webp'
 import cavernSrc from '../cavern.webp'
 import { City } from './City'
-import { fieldOfView, cameraDistance, viewHeight, follow, phase, surfaceY } from '../lib/entry'
+import { fieldOfView, cameraDistance, viewHeight, phase, surfaceY } from '../lib/entry'
 import { EffectComposer, Bloom, DepthOfField, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode, type DepthOfFieldEffect } from 'postprocessing'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
@@ -24,7 +24,7 @@ import {
 import skySrc from '../ocean.webp'
 import { choreography } from '../config/poses'
 import { assets, motion } from '../config'
-import { journey } from '../lib/journey'
+import { journey, smooth } from '../lib/journey'
 import { loadAvatar, type Model } from '../lib/loadAvatar'
 
 import { Avatar } from './Avatar'
@@ -32,6 +32,10 @@ import fullscreen from '../shaders/fullscreen.glsl?raw'
 import ocean from '../shaders/ocean.glsl?raw'
 import sprayVertex from '../shaders/spray.vert.glsl?raw'
 import sprayFragment from '../shaders/spray.frag.glsl?raw'
+import moonlight from '../shaders/moonlight.glsl?raw'
+
+const waterShader = moonlight + '\n' + ocean
+const sprayShader = moonlight + '\n' + sprayVertex
 
 type Props = { ready: () => void; fail: () => void }
 type Resources = { sky: Texture; canyon: Texture; cavern: Texture; model: Model | null }
@@ -75,6 +79,7 @@ function Environment({
       cavern: { value: cavern },
       diver: { value: diver },
       track: { value: 0 },
+      detail: { value: 0 },
       surfaceY: { value: surfaceY },
       viewHeight: { value: viewHeight },
       portal: { value: 0 },
@@ -89,9 +94,10 @@ function Environment({
     particles = useRef<ShaderMaterial>(null!)
   useEffect(() => () => spray.dispose(), [spray])
   const first = useRef(true)
-  useFrame(({ clock, size }) => {
+  useFrame(({ clock, size, camera }) => {
     sea.current.uniforms = particles.current.uniforms = uniforms
     uniforms.time.value = clock.elapsedTime
+    uniforms.detail.value = quality
     uniforms.aspect.value = size.width / size.height
     uniforms.stacked.value = size.width <= 650 && size.height > 500
     uniforms.actor.value.set(journey.actorX, journey.actorY)
@@ -104,10 +110,11 @@ function Environment({
     const cursor = uniforms.cursor.value
     cursor.x += (journey.pointerX - cursor.x) * 0.075
     cursor.y += (journey.pointerY - cursor.y) * 0.075
-    uniforms.track.value = follow(phase(journey.fall))
-    spray.instanceCount = Math.floor(
-      quality * (journey.fall >= motion.impact && phase(journey.fall) < 0.68 ? 6800 : 2300),
-    )
+    // Sample the projected waterline after the camera update, including the entry recoil.
+    uniforms.track.value = journey.fall < motion.impact ? 0 : -camera.position.y - 3
+    const t = phase(journey.fall)
+    const burst = t < 0 ? 0 : 1 - smooth((t - 0.36) / 0.32)
+    spray.instanceCount = Math.floor(quality * (2300 + 4500 * burst))
     if (first.current) {
       first.current = false
       requestAnimationFrame(ready)
@@ -117,7 +124,12 @@ function Environment({
     <>
       <mesh renderOrder={-10} frustumCulled={false}>
         <planeGeometry />
-        <shaderMaterial depthWrite={false} ref={sea} vertexShader={fullscreen} fragmentShader={ocean} />
+        <shaderMaterial
+          depthWrite={false}
+          ref={sea}
+          vertexShader={fullscreen}
+          fragmentShader={waterShader}
+        />
       </mesh>
       <mesh geometry={spray} renderOrder={10} frustumCulled={false}>
         <shaderMaterial
@@ -125,7 +137,7 @@ function Environment({
           depthWrite={false}
           depthTest={false}
           ref={particles}
-          vertexShader={sprayVertex}
+          vertexShader={sprayShader}
           fragmentShader={sprayFragment}
         />
       </mesh>

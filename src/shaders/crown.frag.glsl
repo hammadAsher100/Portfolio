@@ -34,7 +34,7 @@ void main(){
  vec3 liquid=mix(deep*.73+vec3(.007,.062,.094),environment*1.35+vec3(.12,.31,.39),fresnel);
  vec3 colour=mix(liquid,vec3(.8,.96,1.),foam)+glint*1.26;
  float alpha=(.37+foam*.49+.16*fresnel)*max(lace,.052*lip)*sheet;
- if(detail.y<0.)alpha*=.68;
+ alpha*=.78+.22*abs(detail.x);
  gl_FragColor=vec4(colour,alpha);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

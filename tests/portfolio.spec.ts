@@ -40,6 +40,8 @@ test('cinematic loads, visits all sections and returns to the surface', async ({
     .locator('#achievements')
     .evaluate((el) => (el as HTMLElement).offsetTop - innerHeight * 0.55)
   const hit = choreography.approachEnd
+  const { default: sharp } = await import('sharp')
+  const waterSamples: number[] = []
   for (const fraction of [0.22, hit - 0.02, hit, hit + 0.065, 0.71, 0.96, 1.25, 0.69, hit, 0.26]) {
     const y = end * fraction
     await page.evaluate(async (y) => {
@@ -49,7 +51,16 @@ test('cinematic loads, visits all sections and returns to the surface', async ({
       )
     }, y)
     await expect(page.locator('.stage.live canvas')).toBeVisible()
+    if (fraction === hit || fraction === 0.96) {
+      // A live canvas can still show a frozen sky after a quality change.
+      // Sample the moonlit horizon away from the diver in both scroll directions.
+      const strip = await page.screenshot({ clip: { x: 735, y: 370, width: 115, height: 48 } })
+      const stats = await sharp(strip).stats()
+      waterSamples.push(stats.channels[0].mean)
+    }
   }
+  const [entry, underwater, reverse] = waterSamples
+  expect(Math.min(entry, reverse)).toBeGreaterThan(underwater + 20)
   await expect(page.locator('.flight-note')).toBeInViewport()
   await expect(page.locator('.flight-note')).toHaveCSS('opacity', '1')
   const chapters = page.locator('main section')
