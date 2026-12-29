@@ -87,3 +87,51 @@ test('each lab responds to local input and explains its architecture', async ({ 
   await next()
   await expect(lab).toContainText('Explore MediMind')
 })
+
+test('flagship links, comparison, image controls and project history work on mobile', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 680 })
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (url: string) => {
+          document.documentElement.dataset.link = url
+        },
+      },
+    }),
+  )
+  await page.goto('./')
+  await page.getByRole('button', { name: 'View flagship project' }).click()
+  const dialog = page.locator('.project-modal')
+  await expect(page).toHaveURL(/#project\/medimind$/)
+  await dialog.getByRole('button', { name: 'Copy link' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-link', page.url())
+  await dialog.getByText('Engineering decisions', { exact: true }).click()
+  await expect(dialog.getByText('Separate inference from the patient workspace')).toBeVisible()
+  await dialog.getByText('Compare projects', { exact: true }).click()
+  await dialog.getByRole('combobox').selectOption('kidney')
+  await expect(dialog.locator('.case-pair h4')).toHaveText(['MediMind AI', 'Kidney CT Analyzer'])
+  await expect(dialog.locator('.case-comparison [role=status]')).toContainText('Grad-CAM')
+  expect(await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
+  const slider = dialog.getByRole('slider', { name: 'Heatmap' })
+  await slider.press('Home')
+  await expect(dialog.locator('#scan-split rect')).toHaveAttribute('width', '0')
+  await slider.press('End')
+  await expect(dialog.locator('#scan-split rect')).toHaveAttribute('width', '360')
+  await dialog.getByRole('button', { name: 'Next project' }).click()
+  await expect(page).toHaveURL(/#project\/alzheimer$/)
+  await page.goBack()
+  await expect(dialog).toBeHidden()
+  await page.goForward()
+  await expect(dialog).toHaveAccessibleName('Alzheimer’s MRI Classifier')
+  await page.goto('./#project/kidney')
+  await page.reload()
+  await expect(dialog).toHaveAccessibleName('Kidney CT Analyzer')
+  await dialog.getByRole('slider', { name: 'Mask' }).press('Home')
+  await expect(dialog.locator('#mask-split rect')).toHaveAttribute('width', '0')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('#projects')).toBeInViewport()
+})

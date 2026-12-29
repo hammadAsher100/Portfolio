@@ -173,7 +173,7 @@
         }
       ],
       "portrait": {
-        "src": "images/MyImage.jpeg",
+        "src": "images/MyImage.webp",
         "alt": "Muhammad Hammad Asher professional profile photo"
       },
       "snippets": [
@@ -192,7 +192,7 @@
     },
     "about": {
       "photo": {
-        "src": "images/MyImage.jpeg",
+        "src": "images/MyImage.webp",
         "alt": "Muhammad Hammad Asher profile photo"
       },
       "bio": [

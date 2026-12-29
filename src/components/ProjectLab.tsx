@@ -188,87 +188,120 @@ function CinemaSeats() {
     </>
   )
 }
+function Reveal({ value, set, label }: { value: number; set: (x: number) => void; label: string }) {
+  return (
+    <>
+      <i className="split-line" style={{ left: value + '%' }} aria-hidden />
+      <input
+        className="split-range"
+        aria-label={label}
+        aria-valuetext={value + ' percent revealed'}
+        type="range"
+        min="0"
+        max="100"
+        value={value}
+        onChange={(e) => set(e.target.valueAsNumber)}
+      />
+      <div className="split-labels mono" aria-hidden>
+        <span>{label}</span>
+        <span>Original</span>
+      </div>
+    </>
+  )
+}
 function MediMind() {
   const [task, choose] = useState(0)
   const [overlay, toggle] = useState(true)
+  const [reveal, setReveal] = useState(69)
   return (
     <>
       <Choice labels={['X-ray CNN', 'Heart ANN', 'Report OCR']} selected={task} choose={choose} />
-      <svg
-        key={task}
-        className="model-view"
-        viewBox="0 0 360 154"
-        fill="none"
-        stroke="currentColor"
-        aria-hidden
-      >
-        {task === 0 ? (
-          <g>
-            <defs>
-              <radialGradient id="lung-light">
-                <stop stopColor="white" />
-                <stop offset=".38" stopColor="#70fbfd" />
-                <stop offset="1" stopColor="#0acaff" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            {[-1, 1].map((sign) => (
-              <g key={sign} transform={'translate(180 0) scale(' + sign + ' 1)'}>
-                <path d="M11 80C10 22 36 6 52 25S95 123 72 135Q51 145 17 119Z" fill="#1d728455" />
-                <path d="M0 4V54L32 86M16 70L46 61M23 78L25 100" strokeWidth="3" />
-                {Array.from({ length: 7 }, (_, i) => (
-                  <path key={i} d={'M4 ' + (30 + i * 13) + 'q52 -19 81 12'} opacity=".43" />
-                ))}
-              </g>
-            ))}
-            {overlay && <circle cx="224" cy="98" r="38" fill="url(#lung-light)" stroke="none" />}
-          </g>
-        ) : task === 1 ? (
-          <g>
-            {[5, 7, 4, 1].map((count, i) => (
-              <g key={i}>
-                {Array.from({ length: count }, (_, j) => {
-                  const y = 77 + (j - (count - 1) / 2) * 20,
-                    x = 52 + i * 86
-                  const next = [7, 4, 1, 0][i]
-                  return (
-                    <g key={j}>
-                      {Array.from({ length: next }, (_, k) => (
-                        <line
-                          key={k}
-                          x1={x}
-                          y1={y}
-                          x2={x + 86}
-                          y2={77 + (k - (next - 1) / 2) * 20}
-                          opacity=".3"
+      <div className="split-view">
+        <svg
+          key={task}
+          className="model-view"
+          viewBox="0 0 360 154"
+          fill="none"
+          stroke="currentColor"
+          aria-hidden
+        >
+          {task === 0 ? (
+            <g>
+              <defs>
+                <radialGradient id="lung-light">
+                  <stop stopColor="white" />
+                  <stop offset=".38" stopColor="#70fbfd" />
+                  <stop offset="1" stopColor="#0acaff" stopOpacity="0" />
+                </radialGradient>
+                <clipPath id="scan-split">
+                  <rect width={3.6 * reveal} height="154" />
+                </clipPath>
+              </defs>
+              {[-1, 1].map((sign) => (
+                <g key={sign} transform={'translate(180 0) scale(' + sign + ' 1)'}>
+                  <path d="M11 80C10 22 36 6 52 25S95 123 72 135Q51 145 17 119Z" fill="#1d728455" />
+                  <path d="M0 4V54L32 86M16 70L46 61M23 78L25 100" strokeWidth="3" />
+                  {Array.from({ length: 7 }, (_, i) => (
+                    <path key={i} d={'M4 ' + (30 + i * 13) + 'q52 -19 81 12'} opacity=".43" />
+                  ))}
+                </g>
+              ))}
+              {overlay && (
+                <g clipPath="url(#scan-split)">
+                  <circle cx="224" cy="98" r="38" fill="url(#lung-light)" stroke="none" />
+                  <circle cx="147" cy="72" r="20" fill="url(#lung-light)" opacity=".45" stroke="none" />
+                </g>
+              )}
+            </g>
+          ) : task === 1 ? (
+            <g>
+              {[5, 7, 4, 1].map((count, i) => (
+                <g key={i}>
+                  {Array.from({ length: count }, (_, j) => {
+                    const y = 77 + (j - (count - 1) / 2) * 20,
+                      x = 52 + i * 86
+                    const next = [7, 4, 1, 0][i]
+                    return (
+                      <g key={j}>
+                        {Array.from({ length: next }, (_, k) => (
+                          <line
+                            key={k}
+                            x1={x}
+                            y1={y}
+                            x2={x + 86}
+                            y2={77 + (k - (next - 1) / 2) * 20}
+                            opacity=".3"
+                          />
+                        ))}
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={i === 3 ? 10 : 5}
+                          fill={i === 3 ? 'currentColor' : '#075670'}
                         />
-                      ))}
-                      <circle
-                        cx={x}
-                        cy={y}
-                        r={i === 3 ? 10 : 5}
-                        fill={i === 3 ? 'currentColor' : '#075670'}
-                      />
-                    </g>
-                  )
-                })}
-              </g>
-            ))}
-          </g>
-        ) : (
-          <g>
-            <rect x="84" y="10" width="102" height="134" rx="8" fill="#104258" />
-            {Array.from({ length: 6 }, (_, i) => (
-              <path
-                key={i}
-                d={'M101 ' + (30 + i * 18) + 'h' + (i % 3 === 0 ? 32 : 66)}
-                strokeWidth="4"
-              />
-            ))}
-            <path d="M187 74h43l-8 -8m8 8l-8 8" />
-            <path d="M241 46h52M241 72h39M241 98h54" strokeWidth="6" />
-          </g>
-        )}
-      </svg>
+                      </g>
+                    )
+                  })}
+                </g>
+              ))}
+            </g>
+          ) : (
+            <g>
+              <rect x="84" y="10" width="102" height="134" rx="8" fill="#104258" />
+              {Array.from({ length: 6 }, (_, i) => (
+                <path
+                  key={i}
+                  d={'M101 ' + (30 + i * 18) + 'h' + (i % 3 === 0 ? 32 : 66)}
+                  strokeWidth="4"
+                />
+              ))}
+              <path d="M187 74h43l-8 -8m8 8l-8 8" />
+              <path d="M241 46h52M241 72h39M241 98h54" strokeWidth="6" />
+            </g>
+          )}
+        </svg>
+        {task === 0 && overlay && <Reveal label="Heatmap" value={reveal} set={setReveal} />}
+      </div>
       <div role="status">
         <b>
           {['MobileNetV2 · Grad-CAM', 'Dense network · 64 → 32 → 1', 'Document → extracted text'][task]}
@@ -294,36 +327,51 @@ function MediMind() {
 function Kidney() {
   const [route, choose] = useState(0)
   const [opacity, set] = useState(76)
+  const [reveal, setReveal] = useState(76)
   return (
     <>
       <Choice labels={['Stone', 'Cyst', 'Tumor', 'Normal']} selected={route} choose={choose} />
-      <svg className="model-view" viewBox="0 0 360 154" fill="none" stroke="currentColor" aria-hidden>
-        <ellipse cx="180" cy="77" rx="133" ry="70" fill="#07121d" stroke="#80a1b3" />
-        <ellipse cx="180" cy="77" rx="124" ry="62" stroke="#4a657b" strokeWidth="4" />
-        {[-1, 1].map((sign) => (
-          <g key={sign} transform={'translate(180 0) scale(' + sign + ' 1)'}>
-            <path d="M19 49Q40 3 88 45Q131 88 92 92Q63 93 19 49Z" fill="#395268" stroke="#5b778c" />
-            <path
-              d="M39 91C16 95 35 124 63 117C98 110 84 60 60 79Q51 88 39 91Z"
-              fill="#a3bccb"
-              stroke="#f8feff"
-            />
-            <path d="M40 97Q64 97 65 85Q72 104 43 109" fill="#506876" stroke="#48697e" />
-          </g>
-        ))}
-        <circle cx="180" cy="104" r="16" fill="#bdd1dd" stroke="#48697e" />
-        {route < 3 && (
-          <g key={route} opacity={opacity / 100} fill="#00eefd" stroke="white">
-            {route === 0 ? (
-              <circle cx="237" cy="100" r="5" />
-            ) : route === 1 ? (
-              <circle cx="115" cy="92" r="12" />
-            ) : (
-              <path d="M222 96q7 -18 18 -5t-2 21t-16 -16" />
-            )}
-          </g>
-        )}
-      </svg>
+      <div className="split-view">
+        <svg className="model-view" viewBox="0 0 360 154" fill="none" stroke="currentColor" aria-hidden>
+          <defs>
+            <clipPath id="mask-split">
+              <rect width={3.6 * reveal} height="154" />
+            </clipPath>
+          </defs>
+          <ellipse cx="180" cy="77" rx="133" ry="70" fill="#07121d" stroke="#80a1b3" />
+          <ellipse cx="180" cy="77" rx="124" ry="62" stroke="#4a657b" strokeWidth="4" />
+          {[-1, 1].map((sign) => (
+            <g key={sign} transform={'translate(180 0) scale(' + sign + ' 1)'}>
+              <path d="M19 49Q40 3 88 45Q131 88 92 92Q63 93 19 49Z" fill="#395268" stroke="#5b778c" />
+              <path
+                d="M39 91C16 95 35 124 63 117C98 110 84 60 60 79Q51 88 39 91Z"
+                fill="#a3bccb"
+                stroke="#f8feff"
+              />
+              <path d="M40 97Q64 97 65 85Q72 104 43 109" fill="#506876" stroke="#48697e" />
+            </g>
+          ))}
+          <circle cx="180" cy="104" r="16" fill="#bdd1dd" stroke="#48697e" />
+          {route < 3 && (
+            <g
+              key={route}
+              opacity={opacity / 100}
+              fill="#00eefd"
+              stroke="white"
+              clipPath="url(#mask-split)"
+            >
+              {route === 0 ? (
+                <circle cx="237" cy="100" r="5" />
+              ) : route === 1 ? (
+                <circle cx="115" cy="92" r="12" />
+              ) : (
+                <path d="M222 96q7 -18 18 -5t-2 21t-16 -16" />
+              )}
+            </g>
+          )}
+        </svg>
+        {route !== 3 && <Reveal label="Mask" value={reveal} set={setReveal} />}
+      </div>
       <div role="status">
         <b>
           {
@@ -532,8 +580,13 @@ export function ProjectLab({ project }: { project: (typeof projects)[number] }) 
                 stroke="currentColor"
                 opacity=".38"
               />
-              {i < nodes.length - 1 && (
-                <path className="flow" d="M20 25V50" stroke="currentColor" strokeWidth="2" />
+              {(step === i || step === i + 1) && (
+                <path
+                  className="flow"
+                  d={'M20 ' + (i === 0 ? 25 : 0) + 'V' + (i === nodes.length - 1 ? 25 : 50)}
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
               )}
               <circle cx="20" cy="25" r="7" fill="#031627" stroke="currentColor" />
               {step === i && <circle cx="20" cy="25" r="4" fill="currentColor" />}

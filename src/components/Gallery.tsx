@@ -11,6 +11,7 @@ import { Heading } from './Chapters'
 import { Tags } from './Profile'
 import { Terminal } from './Terminal'
 import { ProjectLab } from './ProjectLab'
+import { CaseOptions, ProjectLink, projectHash } from './ProjectTools'
 
 type Project = (typeof projects)[number]
 function categoryLabel(project: Project) {
@@ -88,10 +89,25 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
   function advance(direction: number) {
     const next = sequence[(position + direction + sequence.length) % sequence.length]
     changeView(() => {
+      history.replaceState(history.state, '', projectHash(next))
       select(next)
       dialog.current.scrollTop = 0
     })
   }
+  useEffect(() => {
+    // A fragment works at the root Worker URL and the Pages subdirectory.
+    function restore() {
+      const project = projects.find((p) => projectHash(p) === location.hash)
+      select(project)
+      if (project) {
+        if (!dialog.current.open) dialog.current.showModal()
+        dialog.current.scrollTop = 0
+      } else if (dialog.current.open) dialog.current.close()
+    }
+    restore()
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [])
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
       if (
@@ -146,6 +162,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
   useImperativeHandle(ref, () => ({ open }))
   function open(p: Project, heading?: string) {
     changeView(() => {
+      history.pushState({ caseStudy: true }, '', projectHash(p))
       select(p)
       dialog.current.showModal()
       dialog.current.scrollTop = 0
@@ -161,6 +178,11 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
     changeView(() => {
       dialog.current.close()
       select(undefined)
+      if (history.state?.caseStudy) history.back()
+      else {
+        history.replaceState(null, '', '#projects')
+        document.getElementById('projects')?.scrollIntoView()
+      }
     })
   }
   function matches(name: string) {
@@ -205,6 +227,9 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
             </button>
           )}
         </div>
+        <button className="flagship-link" onClick={() => open(projects[0])} aria-haspopup="dialog">
+          View flagship project <Arrow />
+        </button>
         <div className="layout-switch" role="group" aria-label="Project layout">
           {['Gallery', 'Details'].map((label, index) => (
             <button
@@ -271,7 +296,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
               >
                 <img
                   style={{
-                    viewTransitionName: selected === p ? 'none' : 'preview-' + projects.indexOf(p),
+                    viewTransitionName: selected === p ? 'none' : 'preview-' + p.id,
                   }}
                   loading="lazy"
                   {...p.image}
@@ -311,6 +336,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
             {String(position + 1).padStart(2, '0')} / {String(sequence.length).padStart(2, '0')}{' '}
             <span>{selected?.title}</span>
           </span>
+          {selected && <ProjectLink key={selected.id} project={selected} />}
           {sequence.length > 1 && (
             <>
               <button className="circle" aria-label="Previous project" onClick={() => advance(-1)}>
@@ -329,7 +355,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
           <>
             <div className="project" key={selected.title}>
               <img
-                style={{ viewTransitionName: 'preview-' + projects.indexOf(selected) }}
+                style={{ viewTransitionName: 'preview-' + selected.id }}
                 {...selected.image}
                 {...preview(selected.image.src, 'full')}
                 {...dimensions[selected.image.src]}
@@ -349,6 +375,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
                 </button>
               </div>
             </div>
+            <CaseOptions project={selected} key={'tools-' + selected.id} />
             <ProjectLab project={selected} key={'lab-' + selected.title} />
             <div className="case" key={'details-' + selected.title}>
               {profile.detailLabels.map((title, i) => (

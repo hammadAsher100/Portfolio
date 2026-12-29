@@ -15,33 +15,27 @@ float noise(vec2 p){
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
 float ring(float d,float radius,float w){return 1.-smoothstep(0.,w,abs(d-radius));}
-vec3 surface(vec2 p){
+vec3 surface(vec2 p,float hit){
  float portrait=stacked?1.:0.;
  float scale=mix(1.,mix(.61,1.,smoothstep(0.,.09,fall)),portrait);
  vec2 uv=(p-vec2(.5,1.-portrait*.045))/scale+vec2(.5,1.);
  float anchor=mix(.5,.72,1.-smoothstep(.75,1.35,aspect));
  uv.x=(uv.x-anchor)*min(aspect*.5,1.)+anchor;
  uv.y=(uv.y-.5)*min(2./aspect,1.)+.5;
- float approach=clamp(fall/impact,0.,1.);
- float drop=smoothstep(.02,1.,approach*(.7+.3*approach));
- // Near mist moves faster than the moon. Ease the horizon down on approach.
- float glide=drop*(1.-drop)*4.;
+ float drop=smoothstep(.02,impact,fall);
  uv=mix(uv,vec2(.64,.24)+(p-vec2(.5,.416))*vec2(aspect,2.)*min(.35,.70/aspect),drop);
- uv+=cursor*vec2(.013,.009)*(1.-drop)+glide*vec2(.012,-.018);
+ uv+=cursor*vec2(.013,.009)*(1.-drop);
  float darken=smoothstep(-.075,.07,uv.y);
  float sea=1.-smoothstep(.2,.25,uv.y);
   // Translucent foreground vapor splits independently of the distant moon.
  vec2 cloud=vec2(p.x*aspect,p.y*3.);
- cloud.x-=tanh((p.x-.5)*16.)*drop*.63;
- cloud.y-=.26*glide;
+ cloud.x-=tanh((p.x-.5)*16.)*drop*.46;
  float mist=noise(cloud*4.+time*.05)*.47+noise(cloud*11.)*.3+noise(cloud*26.+time*.1)*.23;
  mist=smoothstep(.32,.87,mist)*ring(p.y,.46,.19)*sin(drop*3.14159);
  uv.y+=sea*.002*sin(uv.x*91.+time+sin(uv.y*311.+time));
  uv.y=abs(uv.y);
  vec3 col=texture2D(sky,clamp(uv,.001,.999)).rgb;
- col+=vec3(.017,.046,.084)*mist;
- float path=ring(p.x,.80,.19)*sea*drop;
- col+=min(col,vec3(.35))*path*.54;
+ col+=vec3(.015,.04,.073)*mist;
  // Fine windblown ice in the moonlight.
  vec2 air=vec2(p.x*aspect,p.y);
  air.x+=.32*air.y;
@@ -165,7 +159,7 @@ void main(){
  }else if(t>=.52) wet=1.;
  float shaft=0.;
  vec3 col=vec3(0.);
- if(wet<1.)col=surface(p-vec2(0.,track*.12));
+ if(wet<1.)col=surface(p-vec2(0.,track*.12),hit);
  if(wet>0.)col=mix(col,abyss(p,shaft),wet);
  if(rise>.9){
    vec2 horizon=frameUV(p,.72);

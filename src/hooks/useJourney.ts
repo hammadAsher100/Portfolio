@@ -78,6 +78,11 @@ export function useJourney(animated: boolean, started: boolean) {
         const appear = clamp((journey.fall - (phone ? 0.19 : 0.17)) / 0.07)
         const leave = clamp((journey.fall - 0.36) / 0.09)
         note.style.opacity = String(appear * (1 - leave))
+        if (appear > 0 && leave < 1) {
+          note.style.setProperty('--trace', String(clamp((journey.fall - 0.17) / 0.102)))
+          note.style.setProperty('--network', String(clamp((journey.fall - 0.259) / 0.066)))
+          note.style.setProperty('--scatter', String(leave))
+        }
         note.style.translate = '0 ' + (Math.min(y, 2 * h) - h) * (phone ? 1 : 0.79) + 'px'
         const faded = clamp((y / h) * (phone ? 3.6 : 1.55))
         hero.classList.toggle('faded', faded === 1)

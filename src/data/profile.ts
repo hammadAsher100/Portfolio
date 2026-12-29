@@ -169,7 +169,7 @@ export const profile = {
       },
     ],
     portrait: {
-      src: 'images/MyImage.jpeg',
+      src: 'images/MyImage.webp',
       alt: 'Muhammad Hammad Asher professional profile photo',
     },
     snippets: ['RAG + Vector DB', 'MLflow / DVC', 'FastAPI'],
@@ -184,7 +184,7 @@ export const profile = {
   },
   about: {
     photo: {
-      src: 'images/MyImage.jpeg',
+      src: 'images/MyImage.webp',
       alt: 'Muhammad Hammad Asher profile photo',
     },
     bio: [

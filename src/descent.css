@@ -209,7 +209,7 @@ html:not(.cinematic) #descent {
 @media (max-width: 650px) {
   .cinematic .flight-note {
     width: 85vw;
-    top: max(15svh, 96px);
+    top: max(12svh, 84px);
   }
   .flight-note p {
     font-size: clamp(20px, min(6.4vw, 3.5svh), 32px);
@@ -222,6 +222,40 @@ html:not(.cinematic) #descent {
 }
 .flight-note .tag {
   letter-spacing: 0.075em;
+}
+.pulse-network {
+  display: block;
+  width: min(94%, 38svh, 400px);
+  margin-top: clamp(8px, 2vh, 20px);
+  color: #7dfff4;
+  overflow: visible;
+}
+.pulse-network > * {
+  transform-origin: center;
+}
+.ecg {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--trace, 0));
+  opacity: calc(1 - var(--network, 0));
+  transform: scaleY(calc(1 - var(--network, 0)));
+}
+.neural {
+  opacity: var(--network, 0);
+  transform: scaleY(var(--network, 0));
+}
+.neural path {
+  opacity: calc(1 - var(--scatter, 0) * 2);
+}
+.neural circle {
+  transform: translateY(calc(var(--scatter, 0) * -32px));
+}
+.neural g:nth-child(even) circle {
+  transform: translate(calc(var(--scatter, 0) * 28px), calc(var(--scatter, 0) * 26px));
+}
+@media (max-width: 650px), (max-height: 500px) {
+  .pulse-network {
+    width: min(65%, 24svh);
+  }
 }
 
 @media (max-height: 500px) {

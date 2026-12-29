@@ -25,6 +25,7 @@ import skySrc from '../ocean.webp'
 import { choreography } from '../config/poses'
 import { assets, motion } from '../config'
 import { journey, smooth } from '../lib/journey'
+import { makeWake } from '../lib/plankton'
 import { loadAvatar, type Model } from '../lib/loadAvatar'
 
 import { Avatar } from './Avatar'
@@ -64,9 +65,13 @@ function Environment({
   ready,
 }: Omit<Resources, 'model'> & { diver: Texture; quality: number; ready: () => void }) {
   const spray = useMemo(createSpray, [])
+  const wake = useMemo(makeWake, [])
+  useEffect(wake.listen, [wake])
   const uniforms = useMemo(
     () => ({
       time: { value: 0 },
+      wakeTime: { value: 0 },
+      sparks: { value: wake.samples },
       fall: { value: 0 },
       impact: { value: motion.impact },
       vanish: { value: new Vector2(...choreography.vanish) },
@@ -88,7 +93,7 @@ function Environment({
       actor: { value: new Vector2() },
       cursor: { value: new Vector2() },
     }),
-    [sky, canyon, cavern, diver],
+    [sky, canyon, cavern, diver, wake],
   )
   const sea = useRef<ShaderMaterial>(null!),
     particles = useRef<ShaderMaterial>(null!)
@@ -97,6 +102,7 @@ function Environment({
   useFrame(({ clock, size, camera }) => {
     sea.current.uniforms = particles.current.uniforms = uniforms
     uniforms.time.value = clock.elapsedTime
+    uniforms.wakeTime.value = performance.now() / 1000
     uniforms.detail.value = quality
     uniforms.aspect.value = size.width / size.height
     uniforms.stacked.value = size.width <= 650 && size.height > 500

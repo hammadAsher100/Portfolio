@@ -1,4 +1,7 @@
 attribute vec3 seed;
+uniform vec4 sparks[10];
+uniform float wakeTime;
+varying float glowPoint;
 uniform float portal,route,surfaceY;
 uniform vec2 cursor,vanish,actor;
 uniform float time,aspect,fall,depth,rise,impact;
@@ -16,6 +19,42 @@ void main(){
  alpha=0.;
  bubble=0.;
  air=0.;
+ glowPoint=0.;
+ // Repurpose spent droplets. Ten dedicated instances can draw tap rings.
+ if(t>.46 && (seed.z<.18 || gl_InstanceID<10) && rise<.9){
+   vec4 mark=sparks[gl_InstanceID%10];
+   float age=wakeTime-mark.z;
+   if(age<0. || age>=1.12){
+     // A few slow, intermittent clusters mark the current when the pointer rests.
+     float group=float(gl_InstanceID%3);
+     float phase=time*.47+group*2.094+depth*2.;
+     float bloom=smoothstep(.64,1.,sin(phase));
+     if(bloom<=0. || seed.z>.09){gl_Position=vec4(2.,2.,2.,1.);return;}
+     vec2 centre=vec2(.5+.32*cos(group*2.35+time*.06),.46+.26*sin(time*.16+group*3.));
+     vec2 drift=vec2((r-.5)*.21,.025*sin(r*7.+phase*2.)+.065*(f-.5));
+     vec2 spot=centre+(drift+tex*(.008+.021*z))/vec2(aspect,1.);
+     alpha=.42*bloom*smoothstep(.54,.85,t)*(1.-smoothstep(.56,.9,rise));
+     glowPoint=1.;
+     gl_Position=vec4(spot*2.-1.,0.,1.);
+     return;
+   }
+   float pulse=smoothstep(0.,.045,age)*(1.-smoothstep(.06,1.12,age));
+   float strength=abs(mark.w)*pulse*smoothstep(.46,.62,t)*(1.-smoothstep(.79,.9,rise));
+   float reach=(.008+.051*r+age*(.024+.093*abs(mark.w)))*(.35+.65*f);
+   vec2 offset=vec2(cos(a),sin(a))*reach+vec2(.019*sin(age*3.+a),age*.061);
+   float size=(.008+.029*f*f)*(.8+.2*sin(6.*age+a));
+   glowPoint=1.;
+   alpha=strength*(.5+.5*r);
+   if(mark.w<0. && gl_InstanceID<10){
+     size=.044+.42*age;
+     offset=vec2(0.);
+     glowPoint=2.;
+     alpha*=.52;
+   }
+   vec2 p=mark.xy+(offset+tex*size)/vec2(aspect,1.);
+   gl_Position=vec4(2.*p-1.,0.,1.);
+   return;
+ }
  if(seed.z<.67 && hit>=0. && t<.32){
   float along=(seed.z-.38)*2.65;
   float s=t-.036*along*along-.064*pow(z,3.);

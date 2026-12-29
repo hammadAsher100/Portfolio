@@ -1,5 +1,5 @@
 import { profile } from '../data/profile'
-import { projects } from '../data/projects'
+import { projectById } from '../data/projects'
 import { Awards } from './Awards'
 export function Heading({ id }: { id: keyof typeof profile.headings }) {
   const { number, title, subtitle } = profile.headings[id]
@@ -17,18 +17,43 @@ export function Heading({ id }: { id: keyof typeof profile.headings }) {
     </header>
   )
 }
+function PulseNetwork() {
+  const layers = [[40], [25, 55], [10, 40, 70], [21, 59], [40]]
+  return (
+    <svg className="pulse-network" viewBox="0 0 324 80" aria-hidden fill="none" stroke="currentColor">
+      <path
+        className="ecg"
+        pathLength="1"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        d="M2 40H33l8 -8 8 8h12l6 10 9 -44 11 64 9 -30h22q9 -18 18 0h59l9 -9 7 9h11l5 8 8 -37 10 53 10 -24h18q11 -15 22 0H322"
+      />
+      <g className="neural">
+        {layers.map((nodes, i) =>
+          nodes.map((y) => (
+            <g key={i + '-' + y} transform={'translate(' + (i * 78 + 6) + ' ' + y + ')'}>
+              {layers[i + 1]?.map((next) => (
+                <path key={next} strokeOpacity=".6" d={'M0 0 Q38 0 78 ' + (next - y)} />
+              ))}
+              <circle r="4" fill="#092334" strokeWidth="1.6" />
+              <circle r="1" fill="currentColor" />
+            </g>
+          )),
+        )}
+      </g>
+    </svg>
+  )
+}
 export function Descent() {
   return (
     <>
       <div id="descent" className="fall">
         <div className="flight-note">
-          <span className="tag mono">
-            {projects.find((project) => project.image.src === 'images/Tatrus.png')?.title}
-          </span>
+          <span className="tag mono">{projectById('medimind').title} · Flagship</span>
           <p>
-            I built a team of AI agents that <em>question each other</em> to catch faulty sensor
-            readings.
+            I built a <em>CNN</em> for chest X-rays and an <em>ANN</em> for heart disease research.
           </p>
+          <PulseNetwork />
         </div>
       </div>
       <aside className="gauge mono" aria-hidden>
