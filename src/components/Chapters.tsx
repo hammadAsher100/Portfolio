@@ -1,6 +1,7 @@
 import { profile } from '../data/profile'
 import { projectById } from '../data/projects'
 import { Awards } from './Awards'
+import { Abyss } from './Abyss'
 export function Heading({ id }: { id: keyof typeof profile.headings }) {
   const { number, title, subtitle } = profile.headings[id]
   return (
@@ -74,6 +75,7 @@ export function Descent() {
         <span id="main-content" tabIndex={-1} />
         <Heading id="achievements" />
         <Awards />
+        <Abyss />
       </section>
     </>
   )

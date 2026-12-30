@@ -302,7 +302,7 @@ html:not(.paused) .award-viewer[open] .award-photo:after {
     opacity: 0;
   }
 }
-html:not(.paused) .pipeline.assembled button {
+html:not(.paused) .pipeline.assembled .system-steps:not(.separated) button {
   animation: assemble 0.39s var(--ease) backwards;
 }
 @keyframes assemble {

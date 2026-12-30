@@ -1,5 +1,6 @@
 import { FeatureMaps, SliceExplorer } from './ScanLab'
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
+import { Architecture } from './Architecture'
 import { record } from '../lib/voyage'
 import { projects } from '../data/projects'
 
@@ -596,20 +597,6 @@ export function architecture(project: (typeof projects)[number]) {
 }
 export function ProjectLab({ project }: { project: (typeof projects)[number] }) {
   const [demo, label, , notes] = labs[project.id]
-  const [step, pick] = useState(0)
-  const nodes = architecture(project)
-  const pipeline = useRef<HTMLDivElement>(null!)
-  useEffect(() => {
-    const el = pipeline.current
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        el.classList.add('assembled')
-        observer.disconnect()
-      }
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
   const Demo = demo
   return (
     <div className="lab" id="lab">
@@ -634,38 +621,7 @@ export function ProjectLab({ project }: { project: (typeof projects)[number] }) 
           <p className="education-only">Educational display only. No medical assessment.</p>
         )}
       </div>
-      <div className="pipeline" id="project-flow" ref={pipeline}>
-        <span className="mono">Architecture · Select a step</span>
-        {nodes.map((name, i) => (
-          <button
-            key={name}
-            style={{ animationDelay: i * 65 + 'ms' }}
-            aria-pressed={i === step}
-            onClick={() => pick(i)}
-          >
-            <svg viewBox="0 0 40 50" width="40" height="50" fill="none" aria-hidden>
-              <path
-                d={'M20 ' + (i === 0 ? 25 : 0) + 'V' + (i === nodes.length - 1 ? 25 : 50)}
-                stroke="currentColor"
-                opacity=".38"
-              />
-              {(step === i || step === i + 1) && (
-                <path
-                  className="flow"
-                  d={'M20 ' + (i === 0 ? 25 : 0) + 'V' + (i === nodes.length - 1 ? 25 : 50)}
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-              )}
-              <circle cx="20" cy="25" r="7" fill="#031627" stroke="currentColor" />
-              {step === i && <circle cx="20" cy="25" r="4" fill="currentColor" />}
-            </svg>
-            <small className="mono">0{i + 1}</small>
-            {name}
-          </button>
-        ))}
-        <p role="status">{notes[step]}</p>
-      </div>
+      <Architecture project={project} nodes={architecture(project)} notes={notes} />
     </div>
   )
 }

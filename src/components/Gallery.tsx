@@ -211,7 +211,7 @@ export function Gallery({ ref }: { ref: Ref<GalleryControls> }) {
   }
   return (
     <section className="chapter" id="projects" data-layout={grid ? 'gallery' : 'details'}>
-      <WhalePass />
+      <WhalePass openProject={open} />
       <Heading id="projects" />
       <div className="inspect">
         <ViewSwitch />

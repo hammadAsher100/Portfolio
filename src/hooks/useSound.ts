@@ -161,7 +161,12 @@ function startOcean(url: string) {
     (e) => {
       const element = findControl(e.target)
       if (!element || element.matches('.sound,:disabled')) return
-      if (element.matches('.send-ping,.blip,.stack-key')) {
+      if (element.matches('.abyss-call[aria-pressed="false"]')) {
+        wash(275, 44, 3.4, 0.32, 0.56)
+        drop(147, 0.034, 0.08, 0.5, true)
+        drop(76, 0.043, 0.71, -0.2, true)
+        drop(74, 0.021, 1.45, -0.62, true)
+      } else if (element.matches('.send-ping,.blip,.stack-key')) {
         const rect = element.getBoundingClientRect()
         const pan = Math.max(-0.95, Math.min(0.95, ((rect.x + rect.width / 2) / innerWidth) * 2 - 1))
         if (element.matches('.stack-key')) {

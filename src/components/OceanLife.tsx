@@ -1,4 +1,6 @@
 import { useMotion } from '../hooks/useMotion'
+import { CircuitCity } from './CircuitCity'
+import type { GalleryControls } from './Gallery'
 import { useEffect, useRef, useId, useState } from 'react'
 
 function Whale() {
@@ -192,9 +194,14 @@ export function OceanLife({ index }: { index: number }) {
   )
 }
 
-export function WhalePass() {
-  const [ping, send] = useState(0)
+export function WhalePass({ openProject }: { openProject: GalleryControls['open'] }) {
+  const [ping, send] = useState(false)
   const moving = useMotion()
+  useEffect(() => {
+    if (!moving || !ping) return
+    const timer = setTimeout(() => send(false), 4800)
+    return () => clearTimeout(timer)
+  }, [ping, moving])
   return (
     <>
       <div className="whale-depth" aria-hidden>
@@ -202,36 +209,36 @@ export function WhalePass() {
           <Whale />
         </div>
       </div>
-      <button
-        type="button"
-        className="send-ping mono"
-        onClick={() => send((n) => (moving ? n + 1 : n ? 0 : 1))}
-      >
-        <span aria-hidden /> {ping && !moving ? 'Hide echoes' : 'Ping sonar'}
-      </button>
-      {ping > 0 && (
-        <div
-          key={ping}
-          aria-hidden
-          className="sonar-echo"
-          onAnimationEnd={(e) => {
-            if (e.target === e.currentTarget) send(0)
-          }}
-        >
-          <i />
-          <svg viewBox="0 0 420 140" fill="currentColor">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <path
-                key={i}
-                transform={
-                  'translate(' + (48 + i * 58) + ' ' + (50 + 34 * Math.sin(i * 2)) + ') rotate(-14)'
-                }
-                d="M-30 -8 Q-24 -9 -8 -6 L-5 -12 L-3 -8 H3 L5 -12 L8 -6 Q24 -9 30 -8 C15 -1 13 7 2 10 L0 27 L-1 10 C-14 7 -15 -1 -30 -8"
-              />
-            ))}
-          </svg>
+      <div className="sonar-strip" data-scanning={ping}>
+        <div className="sonar-bar">
+          <button
+            type="button"
+            className="send-ping mono"
+            aria-pressed={ping}
+            onClick={() => send(!ping)}
+          >
+            <span aria-hidden /> {ping ? 'Hide echoes' : 'Ping sonar'}
+          </button>
+          <span className="mono"> {ping ? 'Circuit scan' : 'Submerged city'} / 08</span>
         </div>
-      )}
+        <CircuitCity openProject={openProject} />
+        {ping && (
+          <div aria-hidden className="sonar-echo">
+            <i />
+            <svg viewBox="0 0 420 140" fill="currentColor">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <path
+                  key={i}
+                  transform={
+                    'translate(' + (48 + i * 58) + ' ' + (50 + 34 * Math.sin(i * 2)) + ') rotate(-14)'
+                  }
+                  d="M-30 -8 Q-24 -9 -8 -6 L-5 -12 L-3 -8 H3 L5 -12 L8 -6 Q24 -9 30 -8 C15 -1 13 7 2 10 L0 27 L-1 10 C-14 7 -15 -1 -30 -8"
+                />
+              ))}
+            </svg>
+          </div>
+        )}
+      </div>
     </>
   )
 }

@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, useRef, memo } from 'react'
 import snapshot from '../data/activity.json'
 import { projects } from '../data/projects'
 import { profile } from '../data/profile'
+import { useMotion } from '../hooks/useMotion'
 
 const day = 86400000
 const format = new Intl.DateTimeFormat('en-GB', {
@@ -41,8 +42,69 @@ function Calendar({ show }: { show: boolean }) {
   const [index, select] = useState(364)
   const [mode, form] = useState('City')
   const [reverse, turn] = useState(false)
+  const moving = useMotion()
+  const [playing, play] = useState(false)
+  const [replay, trace] = useState(false)
+  const city = useRef<HTMLDivElement>(null)
+  const startDay = useRef(0)
+  function toggleReplay() {
+    if (playing) {
+      play(false)
+      return
+    }
+    const from = replay && index < 364 ? index : 0
+    startDay.current = from
+    select(from)
+    trace(true)
+    play(moving)
+  }
+  function fullYear() {
+    trace(false)
+    play(false)
+    select(364)
+  }
+  useEffect(() => {
+    if (!playing) return
+    if (!moving) {
+      play(false)
+      return
+    }
+    let frame = 0,
+      previous = -1
+    const start = performance.now()
+    function tick(now: number) {
+      const next = startDay.current + Math.floor(Math.max(0, now - start) / 32)
+      if (next >= 364) {
+        fullYear()
+        return
+      }
+      if (next !== previous) {
+        previous = next
+        select(next)
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    const pause = () => {
+      if (document.hidden) play(false)
+    }
+    document.addEventListener('visibilitychange', pause)
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) play(false)
+    })
+    observer.observe(city.current!.querySelector('.city-scene')!)
+    frame = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('visibilitychange', pause)
+      observer.disconnect()
+    }
+  }, [playing, moving])
   const logo = mode === 'MHA'
-  const total = data.counts.reduce((a, b) => a + b, 0)
+  const totals = useMemo(() => {
+    let sum = 0
+    return data.counts.map((value) => (sum += value))
+  }, [data])
+  const total = totals[364]
   const stats = useMemo(() => {
     let streak = 0,
       best = 0,
@@ -100,7 +162,7 @@ function Calendar({ show }: { show: boolean }) {
     if (active !== index) select(active)
   }
   return (
-    <div className="night-sky">
+    <div className="night-sky" ref={city}>
       <div className="sky-row">
         <div>
           <span className="mono">
@@ -131,7 +193,14 @@ function Calendar({ show }: { show: boolean }) {
             </button>
           )}
           {['City', 'MHA', 'Calendar'].map((name) => (
-            <button key={name} aria-pressed={mode === name} onClick={() => form(name)}>
+            <button
+              key={name}
+              aria-pressed={mode === name}
+              onClick={() => {
+                if (replay) fullYear()
+                form(name)
+              }}
+            >
               {name}
             </button>
           ))}
@@ -141,9 +210,11 @@ function Calendar({ show }: { show: boolean }) {
         show ? (
           <ContributionCity
             counts={data.counts}
+            through={replay ? index : 364}
+            playing={playing}
             index={index}
             reverse={reverse}
-            select={select}
+            select={replay ? undefined : select}
             label={date(index) + ' · ' + data.counts[index]}
           />
         ) : (
@@ -180,17 +251,22 @@ function Calendar({ show }: { show: boolean }) {
           <path d={'M' + cx + ' ' + cy + 'v-24'} stroke="white" />
         </svg>
       )}
-      <div className="sky-row">
+      <div className="sky-row day-reading">
         <strong>
           {date(index)} · {data.counts[index]}{' '}
           {data.counts[index] === 1 ? 'contribution' : 'contributions'}
         </strong>
         <span>
-          {mode === 'City'
-            ? 'Taller towers mark busier days'
-            : logo
-              ? 'Brighter stars mark busier days'
-              : 'Brighter dots mark busier days'}
+          {replay
+            ? totals[index].toLocaleString('en-US') +
+              ' of ' +
+              total.toLocaleString('en-US') +
+              ' contributions'
+            : mode === 'City'
+              ? 'Taller towers mark busier days'
+              : logo
+                ? 'Brighter stars mark busier days'
+                : 'Brighter dots mark busier days'}
         </span>
       </div>
       <input
@@ -200,8 +276,29 @@ function Calendar({ show }: { show: boolean }) {
         min="0"
         max="364"
         value={index}
-        onChange={(e) => select(+e.target.value)}
+        onChange={(e) => {
+          play(false)
+          select(+e.target.value)
+        }}
       />
+      {mode === 'City' && (
+        <div className="replay-bar">
+          <button onClick={!moving && replay ? fullYear : toggleReplay}>
+            <i className={playing ? 'pause-icon' : 'play-icon'} aria-hidden />
+            {!moving && replay
+              ? 'Show full year'
+              : playing
+                ? 'Pause replay'
+                : replay && index !== 364
+                  ? 'Resume replay'
+                  : moving
+                    ? 'Replay my year'
+                    : 'Step through year'}
+          </button>
+          {moving && replay && <button onClick={fullYear}>Show full year</button>}
+          <span className="mono">{replay ? 'Day ' + (index + 1) + ' / 365' : '365 days'}</span>
+        </div>
+      )}
       <div role="group" className="github-stats" aria-label="GitHub statistics" key={data.updated}>
         {[
           [data.year + ' commits', data.commits.toLocaleString('en-US')],

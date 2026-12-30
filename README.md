@@ -38,6 +38,14 @@ Keep asset paths relative to the site root and preserve case, punctuation and sp
 
 [The content inventory](tests/original.json) records the reviewed profile, project details, certificates, URLs and asset checksums. Update the relevant records and assertions together. Run `npm run previews` after changing images, then `npm run pages`. Commit the generated previews with the site. [Release checks](QUALITY.md) describe the test coverage and gaps.
 
+## Explore the interactive features
+
+- In Projects, use **Ping sonar** to reveal the circuits, then select a district to open its project. The eight links work before, during and after the scan.
+- Choose **Disassemble** in a project’s Architecture panel and select a layer. The diagram follows the steps in [ProjectLab](src/components/ProjectLab.tsx). The drawings are in [Architecture](src/components/Architecture.tsx).
+- Use **Test a failure** in MediMind, MediCore, Tartarus, Bank Marketing or Weather. These are [local scenarios](src/components/FailureLab.tsx) with sample inputs and illustrative recovery steps. They never submit a booking, run a model or contact a production API.
+- In About, **Replay my year** uses the same 365 daily contribution counts as the city. Moving the date slider pauses playback. Reduced motion provides **Step through year**.
+- With motion enabled, open Ctrl or Cmd + K, choose Terminal and enter `deepsea`. At 100 m, select **Trace unknown signal**. The static version appears after Achievements. Sound remains opt-in.
+
 ## Inspect the fall
 
 The figure starts suspended against the moon. Scroll Down introduces the sensor project. View Projects and Get In Touch jump directly to their sections. Open the menu to drag the satellite or move it with the arrow keys.

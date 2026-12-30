@@ -13,7 +13,7 @@ test('map, lighting, terminal, GitHub and proof controls work without animation'
   await page.getByRole('button', { name: 'Preview résumé' }).click()
   await expect(page.locator('.cv a[download]')).toHaveAttribute('href', profile.resume.href)
   await page.keyboard.press('Escape')
-  await page.locator('.night-sky button').last().click()
+  await page.locator('.night-sky').getByRole('button', { name: 'MHA', exact: true }).click()
   const slider = page.locator('.night-sky input')
   await slider.press('Home')
   await expect(slider).toHaveValue('0')
