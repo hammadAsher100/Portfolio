@@ -32,7 +32,14 @@ function startOcean(url: string) {
   const samples = noise.getChannelData(0)
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
 
-  function wash(from: number, to: number, length: number, level: number, attack = 0.006) {
+  function wash(
+    from: number,
+    to: number,
+    length: number,
+    level: number,
+    attack = 0.006,
+    output: AudioNode = meter,
+  ) {
     const start = context.currentTime
     const source = context.createBufferSource()
     source.buffer = noise
@@ -44,7 +51,7 @@ function startOcean(url: string) {
     gain.gain.setValueAtTime(0, start)
     gain.gain.linearRampToValueAtTime(level, start + attack)
     gain.gain.exponentialRampToValueAtTime(0.0001, start + length)
-    source.connect(band).connect(gain).connect(meter)
+    source.connect(band).connect(gain).connect(output)
     source.start(start)
     source.stop(start + length)
   }
@@ -97,6 +104,20 @@ function startOcean(url: string) {
   let chapter = Math.floor(journey.route)
   let lastY = scrollY
   let lastWash = -1
+  // Fade the scroll-only channel as soon as movement stops.
+  const scrollSound = context.createGain()
+  scrollSound.gain.value = 0
+  scrollSound.connect(meter)
+  let scrollQuiet = 0
+  function scrollSwish() {
+    const now = context.currentTime
+    scrollSound.gain.cancelScheduledValues(now)
+    scrollSound.gain.setTargetAtTime(1, now, 0.018)
+    clearTimeout(scrollQuiet)
+    scrollQuiet = window.setTimeout(() => {
+      scrollSound.gain.setTargetAtTime(0, context.currentTime, 0.025)
+    }, 65)
+  }
   function tide() {
     const { fall, depth, rise, route } = journey
     const now = context.currentTime
@@ -122,13 +143,14 @@ function startOcean(url: string) {
     water.frequency.setTargetAtTime(16500 * Math.pow(0.029, submerged), now, 0.14)
     if (Math.floor(route) !== chapter) {
       chapter = Math.floor(route)
-      drop(240, 0.034)
+      drop(240, 0.015)
     }
-    if (Math.abs(scrollY - lastY) > 55 && now - lastWash > 0.5) {
-      wash(320, scrollY > lastY ? 980 : 180, 0.42, 0.06, 0.095)
+    if (Math.abs(scrollY - lastY) > 70 && now - lastWash > 0.22) {
+      wash(260, scrollY > lastY ? 420 : 190, 0.17, 0.012, 0.045, scrollSound)
       lastWash = now
       lastY = scrollY
     }
+    scrollSwish()
   }
   let lastTick = -1
   function tick() {
@@ -196,7 +218,13 @@ function startOcean(url: string) {
   document.addEventListener(
     'scroll',
     (e) => {
-      if (e.target instanceof Element && e.target.matches('.rail-track,.print-view,.work-index')) tick()
+      if (e.target instanceof Element && e.target.matches('.rail-track,.print-view,.work-index')) {
+        scrollSwish()
+        if (context.currentTime - lastWash > 0.22) {
+          wash(260, 340, 0.17, 0.012, 0.045, scrollSound)
+          lastWash = context.currentTime
+        }
+      }
     },
     events,
   )
@@ -256,6 +284,7 @@ function startOcean(url: string) {
   return {
     ready,
     stop() {
+      clearTimeout(scrollQuiet)
       clearInterval(visualize)
       bars.forEach((bar) => bar.style.removeProperty('transform'))
       controller.abort()
